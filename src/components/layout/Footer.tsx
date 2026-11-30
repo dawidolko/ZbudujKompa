@@ -54,11 +54,11 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           </nav>
         </div>
 
-        <div className="grid border-x border-b border-border-default sm:grid-cols-3">
-          <p className="spec-label border-b border-border-default p-4 sm:border-r sm:border-b-0">
+        <div className="grid border-x border-b border-border-default sm:grid-cols-2 lg:grid-cols-4">
+          <p className="spec-label border-b border-border-default p-4 sm:border-r lg:border-b-0">
             © {year} {site.name}
           </p>
-          <p className="border-b border-border-default p-4 sm:border-r sm:border-b-0">
+          <p className="border-b border-border-default p-4 lg:border-r lg:border-b-0">
             <a
               href={site.authorUrl}
               target="_blank"
@@ -72,7 +72,7 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
               <span className="sr-only">({dict.common.externalLink})</span>
             </a>
           </p>
-          <p className="p-4">
+          <p className="border-b border-border-default p-4 sm:border-r sm:border-b-0">
             <a
               href={site.repository}
               target="_blank"
@@ -80,6 +80,18 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
               className="spec-label inline-flex min-h-6 items-center gap-1.5 rounded-xs transition-colors hover:text-text-brand focus-ring"
             >
               GitHub
+              <ExternalIcon className="size-3.5" />
+              <span className="sr-only">({dict.common.externalLink})</span>
+            </a>
+          </p>
+          <p className="p-4">
+            <a
+              href={site.sponsorUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="spec-label inline-flex min-h-6 items-center gap-1.5 rounded-xs transition-colors hover:text-text-brand focus-ring"
+            >
+              {dict.common.support}
               <ExternalIcon className="size-3.5" />
               <span className="sr-only">({dict.common.externalLink})</span>
             </a>

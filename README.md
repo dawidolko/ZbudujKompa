@@ -356,6 +356,10 @@ Photographs are credited in [`public/photos/CREDITS.md`](public/photos/CREDITS.m
 
 ---
 
+## 💖 Support
+
+ZbudujKompa is free, has no ads and no tracking. If it helped you choose parts, you can support further work through [GitHub Sponsors](https://github.com/sponsors/dawidolko). The same link sits in the footer of every page.
+
 ## 📄 License
 
 This project is open source and available under the [MIT License](LICENSE).

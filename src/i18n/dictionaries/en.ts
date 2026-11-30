@@ -994,6 +994,7 @@ export const en = {
     close: 'Close',
     loading: 'Loading…',
     externalLink: 'Opens in a new tab',
+    support: 'Support the project',
     lastUpdated: 'Last updated',
     notFoundTitle: 'Page not found',
     notFoundLead: 'This page does not exist. It may have been moved or renamed.',

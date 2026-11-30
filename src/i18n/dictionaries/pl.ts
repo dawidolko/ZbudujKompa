@@ -1024,6 +1024,7 @@ export const pl: Dictionary = {
     close: 'Zamknij',
     loading: 'Wczytywanie…',
     externalLink: 'Otwiera się w nowej karcie',
+    support: 'Wesprzyj projekt',
     lastUpdated: 'Ostatnia aktualizacja',
     notFoundTitle: 'Nie znaleziono strony',
     notFoundLead: 'Ta strona nie istnieje. Mogła zostać przeniesiona lub przemianowana.',
