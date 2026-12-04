@@ -11,8 +11,18 @@ export const MIN_OFFERS = 3;
 /* Bringing back a part with no price takes more evidence than updating one. */
 export const RESTORE_MIN_OFFERS = 5;
 
-/* Below this share of priced parts refreshed, a run has failed and writes nothing. */
+/* Below this share of priced parts refreshed, a run is reported as a shortfall. */
 const MIN_REFRESHED_SHARE = 0.5;
+
+/*
+ * The free plan has 250 searches a month. A run spends at most this many, oldest
+ * checks first, so two scheduled runs and a few manual ones stay inside the plan.
+ * Every priced part is still checked well within the 45-day age limit.
+ */
+export const MAX_SEARCHES_PER_RUN = 60;
+
+/* Searches left untouched on the account, for a manual check by hand. */
+export const SEARCH_RESERVE = 5;
 
 /* Offers this far from the median are treated as a wrong match or a mistake. */
 const OUTLIER_LOW = 0.6;
@@ -284,14 +294,47 @@ export function mergeRefresh(records, outcomes, { today, tierFor }) {
 }
 
 /*
- * Why a run must not be written, or null when it may. A key that stopped working
- * or a shop feed that broke shows up as most parts failing, and that run says
- * nothing about the prices it missed, so all of it is thrown away.
+ * Picks the parts one run searches. Priced parts come first, the oldest check
+ * first, so the prices closest to the age limit are refreshed before anything
+ * else; parts with no price follow. The run never spends more than the account
+ * has left, less a reserve, so the plan's monthly cap is never reached.
+ * `searchesLeft` is null when the account could not be read: the cap still holds.
  */
-export function refusalReason({ refreshed, pricedRefreshed, pricedQueued }) {
+export function planQueue(
+  records,
+  queries,
+  { searchesLeft = null, cap = MAX_SEARCHES_PER_RUN, reserve = SEARCH_RESERVE } = {},
+) {
+  const candidates = Object.entries(records)
+    .filter(([id, record]) => !record.manual && queries[id])
+    .sort(([, a], [, b]) => {
+      const unpriced = Number(a.min === null) - Number(b.min === null);
+      if (unpriced !== 0) return unpriced;
+      return String(a.checkedAt ?? '').localeCompare(String(b.checkedAt ?? ''));
+    });
+  const allowance = Math.max(
+    0,
+    searchesLeft === null ? cap : Math.min(cap, searchesLeft - reserve),
+  );
+  const queue = candidates.slice(0, allowance);
+  return { queue, deferred: candidates.length - queue.length };
+}
+
+/*
+ * Why a run must not be written, or null when it may. Only a run that refreshed
+ * nothing is thrown away. A part that missed keeps its previous record and date
+ * either way, and a part that got a band passed the offer count and jump checks,
+ * so keeping the parts that did refresh cannot overwrite good data.
+ */
+export function refusalReason({ refreshed }) {
   if (refreshed === 0) return 'Nothing could be refreshed.';
-  if (pricedRefreshed < pricedQueued * MIN_REFRESHED_SHARE) {
-    return `Only ${pricedRefreshed} of ${pricedQueued} priced parts were refreshed.`;
+  return null;
+}
+
+/* A note when most searched priced parts missed, which points at the matching or the feed. */
+export function shortfall({ pricedRefreshed, pricedQueued }) {
+  if (pricedQueued > 0 && pricedRefreshed < pricedQueued * MIN_REFRESHED_SHARE) {
+    return `Only ${pricedRefreshed} of ${pricedQueued} searched priced parts were refreshed.`;
   }
   return null;
 }

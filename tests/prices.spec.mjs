@@ -19,9 +19,12 @@ import {
   matchesPart,
   median,
   mergeRefresh,
+  planQueue,
   refusalReason,
   rejectOutliers,
   renderPricesModule,
+  SEARCH_RESERVE,
+  shortfall,
 } from '../scripts/lib/price-matching.mjs';
 import { latestPrice, renderEnergyModule } from '../scripts/lib/energy-price.mjs';
 import { electricityPrice } from '../src/lib/energy-price.ts';
@@ -395,20 +398,54 @@ report(
 console.log('\nRefusing a run');
 
 report(
-  refusalReason({ refreshed: 0, pricedRefreshed: 0, pricedQueued: 100 }) !== null &&
-    refusalReason({ refreshed: 49, pricedRefreshed: 49, pricedQueued: 100 }) !== null,
-  'a run that fails for most parts is refused',
-  'a mostly failed run would have been written',
+  refusalReason({ refreshed: 0, pricedRefreshed: 0, pricedQueued: 100 }) !== null,
+  'a run that refreshed nothing is refused',
+  'an empty run would have been written',
 );
 report(
-  refusalReason({ refreshed: 60, pricedRefreshed: 3, pricedQueued: 100 }) !== null,
-  'restored parts do not make up for failed priced parts',
-  'restorations hid a failed run',
+  refusalReason({ refreshed: 32, pricedRefreshed: 32, pricedQueued: 89 }) === null &&
+    shortfall({ pricedRefreshed: 32, pricedQueued: 89 }) !== null,
+  'a partial run keeps what it found and reports the shortfall',
+  'a partial run was thrown away or passed silently',
 );
 report(
-  refusalReason({ refreshed: 80, pricedRefreshed: 80, pricedQueued: 100 }) === null,
-  'a mostly complete run is accepted',
-  'a good run was refused',
+  shortfall({ pricedRefreshed: 80, pricedQueued: 100 }) === null,
+  'a mostly complete run reports no shortfall',
+  'a good run reported a shortfall',
+);
+
+console.log('\nPlanning the searches');
+
+const planRecords = {
+  old: { min: 100, max: 120, checkedAt: '2026-11-06' },
+  fresh: { min: 100, max: 120, checkedAt: '2026-11-21' },
+  older: { min: 100, max: 120, checkedAt: '2026-10-30' },
+  gone: { min: null, max: null, checkedAt: '2026-10-01' },
+  fixed: { min: 100, max: 120, checkedAt: '2026-10-01', manual: true },
+  unqueried: { min: 100, max: 120, checkedAt: '2026-10-01' },
+};
+const planQueries = { old: {}, fresh: {}, older: {}, gone: {}, fixed: {} };
+const plannedIds = (plan) => plan.queue.map(([id]) => id).join(',');
+
+report(
+  plannedIds(planQueue(planRecords, planQueries, { cap: 10 })) === 'older,old,fresh,gone',
+  'priced parts are searched oldest check first, then unpriced, skipping manual and unqueried',
+  `unexpected order: ${plannedIds(planQueue(planRecords, planQueries, { cap: 10 }))}`,
+);
+report(
+  planQueue(planRecords, planQueries, { cap: 2 }).queue.length === 2 &&
+    planQueue(planRecords, planQueries, { cap: 2 }).deferred === 2,
+  'a run spends no more than its cap and defers the rest',
+  'the per-run cap was ignored',
+);
+report(
+  plannedIds(planQueue(planRecords, planQueries, { cap: 10, searchesLeft: SEARCH_RESERVE + 1 })) ===
+    'older' &&
+    planQueue(planRecords, planQueries, { cap: 10, searchesLeft: SEARCH_RESERVE }).queue.length ===
+      0 &&
+    planQueue(planRecords, planQueries, { cap: 10, searchesLeft: 0 }).queue.length === 0,
+  'a run never touches the reserve, so the monthly cap is never reached',
+  'a run would have spent the reserve or gone past the cap',
 );
 
 console.log('\nPrice tiers');

@@ -7,16 +7,19 @@
  *
  * Run it with: node --experimental-strip-types scripts/update-prices.mjs
  *
- * The free plan allows 250 searches a month and 50 an hour, so the script spends
- * one search per part and waits between searches to stay under the hourly limit.
+ * The free plan allows 250 searches a month and 50 an hour. Before searching, the
+ * script reads how many searches the account has left (that read is free) and
+ * spends at most MAX_SEARCHES_PER_RUN of them, oldest checks first, always
+ * leaving a reserve, so the plan's cap is never reached and nothing is ever
+ * billed. It waits between searches to stay under the hourly limit.
  *
  * A part keeps its previous record when too few offers match it, or when the
  * offers would move its price further than a real price moves between runs,
  * which is what a whole computer or a bundle in the results looks like. A part with no
  * price gets one back when enough reliable offers return, and a part's tier
- * follows its price. A run that fails for most parts writes nothing and exits
- * with an error; one that stops late keeps what it found and still exits with
- * an error, so the workflow fails either way.
+ * follows its price. A run that refreshes nothing writes nothing and exits with
+ * an error; otherwise it keeps what it found, and a run that stopped early still
+ * exits with an error.
  */
 import { writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -27,11 +30,14 @@ import {
   bandsDiffer,
   CATEGORY_NOT,
   describeMiss,
+  MAX_SEARCHES_PER_RUN,
   MIN_OFFERS,
   mergeRefresh,
+  planQueue,
   refusalReason,
   renderPricesModule,
   RESTORE_MIN_OFFERS,
+  shortfall,
 } from './lib/price-matching.mjs';
 import { priceQueries } from '../src/lib/parts/price-queries.ts';
 import { tierAfter } from '../src/lib/parts/price-tiers.ts';
@@ -41,6 +47,8 @@ import { allParts } from '../src/lib/parts/selection.ts';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT = join(ROOT, 'src/lib/parts/prices.ts');
 const ENDPOINT = process.env.SERPAPI_ENDPOINT ?? 'https://serpapi.com/search';
+const ACCOUNT_ENDPOINT = process.env.SERPAPI_ACCOUNT_ENDPOINT ?? 'https://serpapi.com/account.json';
+const MAX_SEARCHES = Number(process.env.PRICE_MAX_SEARCHES ?? MAX_SEARCHES_PER_RUN);
 
 /* 75 seconds a search is 48 an hour, just inside the free plan's limit of 50. */
 const DELAY_MS = Number(process.env.PRICE_DELAY_MS ?? 75_000);
@@ -75,17 +83,49 @@ async function search(query) {
   return body;
 }
 
+/*
+ * Reads the searches the account has left. SerpApi does not count this call.
+ * Returns null when the answer cannot be read; the per-run cap still applies.
+ */
+async function searchesLeft() {
+  const url = new URL(ACCOUNT_ENDPOINT);
+  url.search = new URLSearchParams({ api_key: apiKey }).toString();
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (!response.ok) return null;
+    const account = await response.json();
+    const left = account.total_searches_left ?? account.plan_searches_left;
+    return Number.isFinite(left) ? left : null;
+  } catch {
+    return null;
+  }
+}
+
 const today = new Date().toISOString().slice(0, 10);
 const categoryOf = new Map(allParts.map((part) => [part.id, part.category]));
 
-/* Priced parts first, so a quota that runs out costs the restorations rather
-   than the prices the site is showing. */
-const queue = Object.entries(priceRecords)
-  .filter(([id, record]) => !record.manual && priceQueries[id])
-  .sort(([, a], [, b]) => Number(a.min === null) - Number(b.min === null));
+const left = await searchesLeft();
+console.log(
+  left === null
+    ? `Could not read the searches left; spending at most ${MAX_SEARCHES}.`
+    : `The account has ${left} searches left this month; spending at most ${MAX_SEARCHES}.`,
+);
+
+/* Priced parts first, oldest check first, within the run's allowance. */
+const { queue, deferred } = planQueue(priceRecords, priceQueries, {
+  searchesLeft: left,
+  cap: MAX_SEARCHES,
+});
 const pricedQueued = queue.filter(([, record]) => record.min !== null).length;
 
-console.log(`Searching ${queue.length} parts, ${pricedQueued} of them priced.`);
+if (queue.length === 0) {
+  console.log('::notice::No searches to spare this month, so part prices were not refreshed.');
+  process.exit(0);
+}
+
+console.log(
+  `Searching ${queue.length} parts, ${pricedQueued} of them priced; ${deferred} wait for the next run.`,
+);
 
 const outcomes = [];
 let stoppedBy = null;
@@ -134,7 +174,7 @@ for (const hold of run.held) console.log(`::warning::Held, check by hand: ${hold
 
 /* A failed run writes nothing: the file keeps its good data, and the failure
    reaches the workflow through the exit code. */
-const refusal = refusalReason({ ...run, pricedQueued });
+const refusal = refusalReason(run);
 if (refusal) {
   console.error(`::error::Prices left unchanged. ${refusal}${stoppedBy ? ` ${stoppedBy}` : ''}`);
   process.exit(1);
@@ -144,8 +184,11 @@ if (refusal) {
    a confirmed price to expire. */
 await writeFile(OUTPUT, renderPricesModule(run.next));
 
-/* Most of the catalogue made it, so that is kept, but the run still reports the
-   failure instead of passing for a complete one. */
+const short = shortfall({ ...run, pricedQueued });
+if (short) console.log(`::warning::${short} The rest keep their previous check.`);
+
+/* What was found is kept, but the run still reports the failure instead of
+   passing for a complete one. */
 if (stoppedBy) {
   console.error(`::error::The refresh stopped early. ${stoppedBy}`);
   process.exitCode = 1;

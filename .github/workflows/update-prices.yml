@@ -3,8 +3,9 @@ name: Update prices
 on:
   schedule:
     # The 3rd and the 17th: at most 17 days between runs, so a part has to miss
-    # two refreshes in a row before it reaches the 45-day limit. Two runs of
-    # about 100 searches fit the free plan's 250 a month.
+    # two refreshes in a row before it reaches the 45-day limit. A run spends at
+    # most 60 searches, oldest checks first, and never more than the account has
+    # left minus a reserve, so the free plan's 250 a month is never reached.
     - cron: '17 4 3,17 * *'
   workflow_dispatch:
 
