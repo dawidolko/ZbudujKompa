@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
  * ZbudujKompa logo.
  *
  * The mark is a stylised CPU: a rounded square die with contact pins on each
- * edge and a copper build-arrow rising through the middle — "build" plus
+ * edge in the pride stripes and a build-arrow rising through the middle — "build" plus
  * "computer" in one shape, which is what the name says.
  *
  * Drawn as inline SVG rather than loaded as a file so it inherits the current
@@ -22,8 +22,19 @@ export function LogoMark({ className }: { className?: string }) {
       aria-hidden="true"
       focusable="false"
     >
+      <defs>
+        <linearGradient id="zk-pride" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#e40303" />
+          <stop offset="0.2" stopColor="#ff8c00" />
+          <stop offset="0.4" stopColor="#ffed00" />
+          <stop offset="0.6" stopColor="#008026" />
+          <stop offset="0.8" stopColor="#004dff" />
+          <stop offset="1" stopColor="#750787" />
+        </linearGradient>
+      </defs>
+
       {/* Contact pins on all four edges */}
-      <g fill="currentColor" opacity="0.45">
+      <g fill="url(#zk-pride)">
         <rect x="10" y="1" width="2" height="4" rx="0.5" />
         <rect x="15" y="1" width="2" height="4" rx="0.5" />
         <rect x="20" y="1" width="2" height="4" rx="0.5" />
@@ -45,7 +56,7 @@ export function LogoMark({ className }: { className?: string }) {
         width="22"
         height="22"
         rx="3.5"
-        stroke="currentColor"
+        stroke="url(#zk-pride)"
         strokeWidth="2"
         fill="none"
       />

@@ -12,8 +12,8 @@ export function BuildBoard({ selection }: { selection: BuildSelection }) {
     <rect
       {...rect(box)}
       rx={rx}
-      fill={on ? 'var(--mask-copper)' : 'var(--color-mask-800)'}
-      stroke={on ? 'var(--mask-copper)' : 'var(--color-silk-300)'}
+      fill={on ? 'var(--mask-rose)' : 'var(--color-mask-800)'}
+      stroke={on ? 'var(--mask-rose)' : 'var(--color-silk-300)'}
     />
   );
 
@@ -23,7 +23,7 @@ export function BuildBoard({ selection }: { selection: BuildSelection }) {
         {...rect(board)}
         rx="3"
         fill="none"
-        stroke={filled('motherboard') ? 'var(--mask-copper)' : 'var(--color-silk-300)'}
+        stroke={filled('motherboard') ? 'var(--mask-rose)' : 'var(--color-silk-300)'}
         strokeWidth={filled('motherboard') ? 3 : 1}
         strokeDasharray={filled('motherboard') ? undefined : '6 4'}
       />

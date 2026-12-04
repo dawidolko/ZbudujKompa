@@ -49,7 +49,7 @@ export function VideoCard({
           aria-hidden="true"
           className="absolute inset-0 flex items-center justify-center bg-black/25 transition-colors group-hover:bg-black/10"
         >
-          <span className="flex size-11 items-center justify-center bg-[var(--mask-copper)] text-[#0a241c]">
+          <span className="flex size-11 items-center justify-center bg-[var(--mask-rose)] text-[#1f0f2b]">
             <svg viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 size-5">
               <path d="M8 5.5v13l11-6.5z" />
             </svg>

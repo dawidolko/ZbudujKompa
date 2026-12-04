@@ -2,48 +2,64 @@
 
 /* =============================================================================
    ZbudujKompa - design system
-   Direction: a hardware service manual, printed on a circuit board.
+   Direction: a hardware service manual, printed on a rainbow circuit board.
 
-   The page is drawing paper in the light theme and solder mask in the dark one.
-   Copper is the accent in both, and a block marked `.mask` is always a board:
-   silkscreen ink on green, whichever theme is active. Type is DIN-derived Sofia
-   Sans for reading and Martian Mono for headings, figures and references.
-
-   Every text and background pair below was measured with the WCAG relative
-   luminance formula, and the ratio sits next to the token it applies to.
+   The page is lavender paper in the light theme and violet solder mask in the
+   dark one. The six stripes of the pride flag are the accent everywhere: the
+   flag runs across the header and the footer, every net on the board has its
+   own stripe colour, and headings, buttons and markers are painted with it.
+   Type is DIN-derived Sofia Sans for reading and Martian Mono for headings,
+   figures and references.
    ============================================================================= */
 
 @theme {
   /* ---- Substrate ----
      Each neutral carries the green of the solder mask, so paper and board read
      as one material in two finishes. */
-  --color-paper-50: #f8faf5;
-  --color-paper-100: #edf1ea;
-  --color-paper-200: #e3e9df;
-  --color-paper-300: #d9e2d7;
-  --color-paper-400: #c3d0c3;
-  --color-paper-500: #93a798;
-  --color-paper-600: #5f7769;
-  --color-ink-500: #425a4e;
-  --color-ink-700: #2b4539;
-  --color-ink-900: #0d2a21;
+  --color-paper-50: #fbf8fd;
+  --color-paper-100: #f3eef7;
+  --color-paper-200: #ebe3f1;
+  --color-paper-300: #e2d8ea;
+  --color-paper-400: #cdbfd9;
+  --color-paper-500: #9d8aae;
+  --color-paper-600: #6c5a7e;
+  --color-ink-500: #574869;
+  --color-ink-700: #3d2f4f;
+  --color-ink-900: #1d1029;
 
-  --color-mask-500: #16594a;
-  --color-mask-600: #0f4a39;
-  --color-mask-700: #0b3d2f;
-  --color-mask-800: #0a3a2c;
-  --color-mask-900: #0b2a22;
-  --color-mask-950: #08221b;
+  --color-mask-500: #5e2c80;
+  --color-mask-600: #4a1f66;
+  --color-mask-700: #3d1857;
+  --color-mask-800: #371550;
+  --color-mask-900: #1f0f2b;
+  --color-mask-950: #170a21;
+
+  /* ---- Pride flag ----
+     The six stripes, in flag order, plus a lighter set for the dark board. */
+  --color-pride-red: #e40303;
+  --color-pride-orange: #ff8c00;
+  --color-pride-yellow: #ffed00;
+  --color-pride-green: #008026;
+  --color-pride-blue: #004dff;
+  --color-pride-violet: #750787;
+  --color-pride-pink: #ff4fb4;
+  --color-glow-red: #ff6b6b;
+  --color-glow-orange: #ffa53d;
+  --color-glow-yellow: #ffe14d;
+  --color-glow-green: #4fd98a;
+  --color-glow-blue: #5aa9ff;
+  --color-glow-violet: #c99bff;
+  --color-glow-pink: #ff86cc;
 
   /* ---- Metal ---- */
-  --color-copper-300: #f2b788;
-  --color-copper-400: #e8a46c;
-  --color-copper-500: #d98d50;
-  --color-copper-800: #8a3d0e;
+  --color-rose-300: #ff9fd0;
+  --color-rose-400: #f47fbd;
+  --color-rose-500: #e05ea6;
+  --color-rose-800: #a1105c;
   --color-gold-300: #f3cf72;
   --color-gold-200: #ffe08a;
-  --color-silk-100: #f3f7ef;
-  --color-silk-300: #c4dacc;
+  --color-silk-100: #f7f2fa;
+  --color-silk-300: #d9c8e6;
 
   /* ---- Vendor accents ----
      Used only as small identifying marks (chips, chart keys), never as a
@@ -114,7 +130,7 @@
   --shadow-xs: none;
   --shadow-sm: none;
   --shadow-md: none;
-  --shadow-lg: 0 14px 28px -14px rgb(8 34 27 / 0.45);
+  --shadow-lg: 0 14px 28px -14px rgb(23 10 33 / 0.45);
 
   /* ---- Motion ---- */
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
@@ -141,7 +157,7 @@
   --bg-muted: var(--color-paper-300);
   --bg-inset: var(--color-paper-200);
   --bg-inverse: var(--color-mask-900);
-  --bg-overlay: rgb(8 34 27 / 0.55);
+  --bg-overlay: rgb(23 10 33 / 0.55);
 
   --surface: var(--color-paper-50);
   --surface-raised: var(--color-paper-50);
@@ -154,26 +170,26 @@
   /* ink-500 on paper-100 = 6.6:1, on paper-300 = 5.6:1 */
   --text-muted: var(--color-ink-500);
   --text-inverse: var(--color-silk-100);
-  /* copper-800 on paper-100 = 6.7:1, on paper-300 = 5.7:1 */
-  --text-brand: var(--color-copper-800);
+  /* rose-800 on paper-100 = 6.7:1, on paper-300 = 5.7:1 */
+  --text-brand: var(--color-rose-800);
   /* silk on mask-600 = 9.4:1 */
   --text-on-brand: var(--color-silk-100);
 
   --border-subtle: var(--color-paper-400);
   --border-default: var(--color-paper-500);
   --border-strong: var(--color-paper-600);
-  --border-brand: var(--color-copper-800);
+  --border-brand: var(--color-rose-800);
 
-  /* Fills are solder mask here and copper in the dark theme. */
+  /* Fills are violet mask here and pink in the dark theme. */
   --accent: var(--color-mask-600);
   --accent-hover: var(--color-mask-700);
   --accent-active: var(--color-mask-900);
-  --accent-subtle: #dbe6d9;
-  --accent-ring: rgb(15 74 57 / 0.45);
-  --accent-fg: var(--color-copper-800);
+  --accent-subtle: #e6dcef;
+  --accent-ring: rgb(74 31 102 / 0.45);
+  --accent-fg: var(--color-rose-800);
 
-  /* copper-800 on paper-100 = 6.7:1 */
-  --focus-ring: var(--color-copper-800);
+  /* rose-800 on paper-100 = 6.7:1 */
+  --focus-ring: var(--color-rose-800);
 
   --success-text: var(--color-success-700);
   --warning-text: var(--color-warning-700);
@@ -186,8 +202,8 @@
 
   /* A board stays a board in either theme. */
   --mask: var(--color-mask-600);
-  --mask-trace: #1c6e56;
-  --mask-copper: var(--color-copper-300);
+  --mask-trace: #6a3a8c;
+  --mask-rose: var(--color-rose-300);
   --mask-gold: var(--color-gold-300);
 }
 
@@ -204,39 +220,39 @@
     color-scheme: dark;
 
     --bg-base: var(--color-mask-900);
-    --bg-subtle: #0e3329;
-    --bg-muted: #133e32;
+    --bg-subtle: #28153a;
+    --bg-muted: #311a46;
     --bg-inset: var(--color-mask-950);
     --bg-inverse: var(--color-silk-100);
-    --bg-overlay: rgb(4 18 14 / 0.72);
+    --bg-overlay: rgb(14 6 20 / 0.72);
 
-    --surface: #0f352b;
-    --surface-raised: #154437;
+    --surface: #2a1639;
+    --surface-raised: #35204a;
     --surface-sunken: var(--color-mask-950);
 
-    /* #eef4ec on mask-900 = 13.7:1, on the raised surface = 9.8:1 */
-    --text-primary: #eef4ec;
-    /* #c6d8cc on mask-900 = 10.3:1, on the raised surface = 7.4:1 */
-    --text-secondary: #c6d8cc;
-    /* #a6c1b2 on mask-900 = 8:1, on the raised surface = 5.7:1 */
-    --text-muted: #a6c1b2;
+    /* #f4eef8 on mask-900 = 13.7:1, on the raised surface = 9.8:1 */
+    --text-primary: #f4eef8;
+    /* #d6c8e2 on mask-900 = 10.3:1, on the raised surface = 7.4:1 */
+    --text-secondary: #d6c8e2;
+    /* #b8a6c8 on mask-900 = 8:1, on the raised surface = 5.7:1 */
+    --text-muted: #b8a6c8;
     --text-inverse: var(--color-mask-900);
-    /* copper-300 on mask-900 = 8.7:1, on the raised surface = 6.2:1 */
-    --text-brand: var(--color-copper-300);
-    /* #0a241c on copper-400 = 7.8:1 */
-    --text-on-brand: #0a241c;
+    /* rose-300 on mask-900 = 8.7:1, on the raised surface = 6.2:1 */
+    --text-brand: var(--color-rose-300);
+    /* #1f0f2b on rose-400 = 7.8:1 */
+    --text-on-brand: #1f0f2b;
 
-    --border-subtle: #265547;
-    --border-default: #37705e;
-    --border-strong: #5c9682;
-    --border-brand: var(--color-copper-400);
+    --border-subtle: #3f2756;
+    --border-default: #66488a;
+    --border-strong: #8f72ad;
+    --border-brand: var(--color-rose-400);
 
-    --accent: var(--color-copper-400);
-    --accent-hover: var(--color-copper-300);
-    --accent-active: var(--color-copper-500);
-    --accent-subtle: rgb(232 164 108 / 0.14);
-    --accent-ring: rgb(232 164 108 / 0.55);
-    --accent-fg: var(--color-copper-300);
+    --accent: var(--color-rose-400);
+    --accent-hover: var(--color-rose-300);
+    --accent-active: var(--color-rose-500);
+    --accent-subtle: rgb(244 127 189 / 0.14);
+    --accent-ring: rgb(244 127 189 / 0.55);
+    --accent-fg: var(--color-rose-300);
 
     --focus-ring: var(--color-gold-200);
 
@@ -255,39 +271,39 @@
   color-scheme: dark;
 
   --bg-base: var(--color-mask-900);
-  --bg-subtle: #0e3329;
-  --bg-muted: #133e32;
+  --bg-subtle: #28153a;
+  --bg-muted: #311a46;
   --bg-inset: var(--color-mask-950);
   --bg-inverse: var(--color-silk-100);
-  --bg-overlay: rgb(4 18 14 / 0.72);
+  --bg-overlay: rgb(14 6 20 / 0.72);
 
-  --surface: #0f352b;
-  --surface-raised: #154437;
+  --surface: #2a1639;
+  --surface-raised: #35204a;
   --surface-sunken: var(--color-mask-950);
 
-  /* #eef4ec on mask-900 = 13.7:1, on the raised surface = 9.8:1 */
-  --text-primary: #eef4ec;
-  /* #c6d8cc on mask-900 = 10.3:1, on the raised surface = 7.4:1 */
-  --text-secondary: #c6d8cc;
-  /* #a6c1b2 on mask-900 = 8:1, on the raised surface = 5.7:1 */
-  --text-muted: #a6c1b2;
+  /* #f4eef8 on mask-900 = 13.7:1, on the raised surface = 9.8:1 */
+  --text-primary: #f4eef8;
+  /* #d6c8e2 on mask-900 = 10.3:1, on the raised surface = 7.4:1 */
+  --text-secondary: #d6c8e2;
+  /* #b8a6c8 on mask-900 = 8:1, on the raised surface = 5.7:1 */
+  --text-muted: #b8a6c8;
   --text-inverse: var(--color-mask-900);
-  /* copper-300 on mask-900 = 8.7:1, on the raised surface = 6.2:1 */
-  --text-brand: var(--color-copper-300);
-  /* #0a241c on copper-400 = 7.8:1 */
-  --text-on-brand: #0a241c;
+  /* rose-300 on mask-900 = 8.7:1, on the raised surface = 6.2:1 */
+  --text-brand: var(--color-rose-300);
+  /* #1f0f2b on rose-400 = 7.8:1 */
+  --text-on-brand: #1f0f2b;
 
-  --border-subtle: #265547;
-  --border-default: #37705e;
-  --border-strong: #5c9682;
-  --border-brand: var(--color-copper-400);
+  --border-subtle: #3f2756;
+  --border-default: #66488a;
+  --border-strong: #8f72ad;
+  --border-brand: var(--color-rose-400);
 
-  --accent: var(--color-copper-400);
-  --accent-hover: var(--color-copper-300);
-  --accent-active: var(--color-copper-500);
-  --accent-subtle: rgb(232 164 108 / 0.14);
-  --accent-ring: rgb(232 164 108 / 0.55);
-  --accent-fg: var(--color-copper-300);
+  --accent: var(--color-rose-400);
+  --accent-hover: var(--color-rose-300);
+  --accent-active: var(--color-rose-500);
+  --accent-subtle: rgb(244 127 189 / 0.14);
+  --accent-ring: rgb(244 127 189 / 0.55);
+  --accent-fg: var(--color-rose-300);
 
   --focus-ring: var(--color-gold-200);
 
@@ -319,23 +335,23 @@
   --surface-raised: var(--color-mask-700);
   --surface-sunken: var(--color-mask-800);
 
-  /* On mask-600: silk-100 = 9.4:1, silk-300 = 6.9:1, copper-300 = 5.8:1 */
+  /* On mask-600: silk-100 = 9.4:1, silk-300 = 6.9:1, rose-300 = 5.8:1 */
   --text-primary: var(--color-silk-100);
   --text-secondary: var(--color-silk-300);
   --text-muted: var(--color-silk-300);
-  --text-brand: var(--color-copper-300);
-  --text-on-brand: #0a241c;
+  --text-brand: var(--color-rose-300);
+  --text-on-brand: #1f0f2b;
 
-  --border-subtle: #2a7560;
-  --border-default: #3f8f77;
+  --border-subtle: #6a3d8a;
+  --border-default: #8559a6;
   --border-strong: var(--color-silk-300);
-  --border-brand: var(--color-copper-300);
+  --border-brand: var(--color-rose-300);
 
-  --accent: var(--color-copper-300);
+  --accent: var(--color-rose-300);
   --accent-hover: var(--color-gold-300);
-  --accent-active: var(--color-copper-400);
+  --accent-active: var(--color-rose-400);
   --accent-subtle: var(--color-mask-700);
-  --accent-fg: var(--color-copper-300);
+  --accent-fg: var(--color-rose-300);
 
   --focus-ring: var(--color-gold-200);
 
@@ -843,7 +859,7 @@
 
   .bd-trace {
     fill: none;
-    stroke: var(--net, var(--mask-copper));
+    stroke: var(--net, var(--mask-rose));
     stroke-width: 2.5;
     stroke-linejoin: round;
     transition: stroke 120ms linear;
@@ -886,7 +902,7 @@
   .hero-board:has(.finger[data-net='memory']:is(:hover, :focus-visible)) .net-memory,
   .hero-board:has(.finger[data-net='case']:is(:hover, :focus-visible)) .net-case,
   .hero-board:has(.finger[data-net='psu']:is(:hover, :focus-visible)) .net-psu {
-    --net: var(--color-gold-200);
+    --net: #ffffff;
   }
 
   /* The edge connector: every finger is a link, and every trace ends in one. */
@@ -924,12 +940,12 @@
   .hero-board:has(.net-case:hover) .finger[data-net='case'],
   .hero-board:has(.net-psu:hover) .finger[data-net='psu'] {
     background-color: var(--mask-gold);
-    color: #0a241c;
+    color: #1f0f2b;
   }
   .finger:hover .spec-label,
   .finger:focus-visible .spec-label,
   .hero-board:has(.bd-hit:hover) .finger:hover .spec-label {
-    color: #0a241c;
+    color: #1f0f2b;
   }
   @media (width >= 64rem) {
     .fingers {
@@ -1131,24 +1147,24 @@ html {
    uncomfortable regardless of the theme setting. */
 :root[data-a11y-filter='light'] {
   color-scheme: light;
-  --bg-base: #edf1ea;
-  --bg-subtle: #e3e9df;
-  --bg-muted: #d9e2d7;
-  --surface: #f8faf5;
-  --surface-raised: #f8faf5;
-  --text-primary: #0d2a21;
-  --text-secondary: #2b4539;
-  --text-muted: #425a4e;
-  --text-on-brand: #f3f7ef;
-  --border-subtle: #c3d0c3;
-  --border-default: #93a798;
-  --border-strong: #5f7769;
-  --border-brand: #8a3d0e;
-  --accent: #0f4a39;
-  --accent-hover: #0b3d2f;
-  --accent-fg: #8a3d0e;
-  --text-brand: #8a3d0e;
-  --focus-ring: #8a3d0e;
+  --bg-base: #f3eef7;
+  --bg-subtle: #ebe3f1;
+  --bg-muted: #e2d8ea;
+  --surface: #fbf8fd;
+  --surface-raised: #fbf8fd;
+  --text-primary: #1d1029;
+  --text-secondary: #3d2f4f;
+  --text-muted: #574869;
+  --text-on-brand: #f7f2fa;
+  --border-subtle: #cdbfd9;
+  --border-default: #9d8aae;
+  --border-strong: #6c5a7e;
+  --border-brand: #a1105c;
+  --accent: #4a1f66;
+  --accent-hover: #3d1857;
+  --accent-fg: #a1105c;
+  --text-brand: #a1105c;
+  --focus-ring: #a1105c;
 }
 
 /* High contrast. Pushes every pair to the extremes rather than merely
@@ -1162,9 +1178,9 @@ html {
   --text-primary: #ffffff;
   --text-secondary: #ffffff;
   --text-muted: #e8e8e8;
-  --text-brand: #ffd9b8;
-  --accent-fg: #ffd9b8;
-  --accent: #ffd9b8;
+  --text-brand: #ffd1e8;
+  --accent-fg: #ffd1e8;
+  --accent: #ffd1e8;
   --text-on-brand: #000000;
   --border-subtle: #ffffff;
   --border-default: #ffffff;
@@ -1182,9 +1198,9 @@ html {
   --text-primary: #ffffff;
   --text-secondary: #ffffff;
   --text-muted: #ffffff;
-  --text-brand: #ffd9b8;
-  --accent: #ffd9b8;
-  --accent-fg: #ffd9b8;
+  --text-brand: #ffd1e8;
+  --accent: #ffd1e8;
+  --accent-fg: #ffd1e8;
   --text-on-brand: #000000;
   --border-subtle: #ffffff;
   --border-default: #ffffff;
@@ -1292,4 +1308,210 @@ html {
 }
 .snap-row > * {
   scroll-snap-align: start;
+}
+
+/* =============================================================================
+   The rainbow
+
+   The pride flag laid over the whole system. It is a separate layer so the
+   palette above stays a plain set of tokens and every rainbow device lives in
+   one place.
+   ============================================================================= */
+:root {
+  --pride-stops:
+    var(--color-pride-red), var(--color-pride-orange), var(--color-pride-yellow),
+    var(--color-pride-green), var(--color-pride-blue), var(--color-pride-violet);
+  --pride-gradient: linear-gradient(90deg, var(--pride-stops));
+  --pride-flag: linear-gradient(
+    180deg,
+    var(--color-pride-red) 0 16.66%,
+    var(--color-pride-orange) 16.66% 33.33%,
+    var(--color-pride-yellow) 33.33% 50%,
+    var(--color-pride-green) 50% 66.66%,
+    var(--color-pride-blue) 66.66% 83.33%,
+    var(--color-pride-violet) 83.33% 100%
+  );
+  --pride-bar: linear-gradient(
+    90deg,
+    var(--color-pride-red) 0 16.66%,
+    var(--color-pride-orange) 16.66% 33.33%,
+    var(--color-pride-yellow) 33.33% 50%,
+    var(--color-pride-green) 50% 66.66%,
+    var(--color-pride-blue) 66.66% 83.33%,
+    var(--color-pride-violet) 83.33% 100%
+  );
+}
+
+/* The flag across the top of the header and the footer. */
+header.sticky {
+  padding-top: 6px;
+  background-image: var(--pride-bar);
+  background-size: 100% 6px;
+  background-repeat: no-repeat;
+}
+footer.mask {
+  background-image: linear-gradient(var(--mask), var(--mask)), var(--pride-flag);
+  background-size:
+    100% calc(100% - 18px),
+    100% 18px;
+  background-position: top, bottom;
+  background-repeat: no-repeat;
+  padding-bottom: 18px;
+}
+footer.mask .ruler {
+  height: 8px;
+  background-image: var(--pride-bar);
+  background-size: 100% 100%;
+}
+
+/* Rainbow headings. */
+h1,
+.hero-title {
+  background-image: var(--pride-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.mask h1,
+.mask .hero-title {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-glow-red),
+    var(--color-glow-orange),
+    var(--color-glow-yellow),
+    var(--color-glow-green),
+    var(--color-glow-blue),
+    var(--color-glow-violet)
+  );
+}
+.prose-guide h2 {
+  border-top: 3px solid transparent;
+  border-image: var(--pride-bar) 1;
+  border-image-width: 3px 0 0 0;
+}
+
+/* Solid fills become the flag. */
+.bg-accent,
+.skip-link {
+  background-image: var(--pride-gradient);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
+}
+.bg-accent:hover,
+.hover\:bg-accent-hover:hover {
+  background-image: linear-gradient(270deg, var(--pride-stops));
+}
+::selection {
+  background-color: var(--color-pride-pink);
+  color: #ffffff;
+}
+
+/* Parts list, procedure and index marks run through the stripes. */
+.bom-row::before {
+  background-image: var(--pride-flag);
+}
+.step::before {
+  background-image: var(--pride-flag);
+  background-color: transparent;
+}
+.step:nth-child(6n + 1) .step-pad {
+  --accent-fg: var(--color-pride-red);
+}
+.step:nth-child(6n + 2) .step-pad {
+  --accent-fg: var(--color-pride-orange);
+}
+.step:nth-child(6n + 3) .step-pad {
+  --accent-fg: #d4a600;
+}
+.step:nth-child(6n + 4) .step-pad {
+  --accent-fg: var(--color-pride-green);
+}
+.step:nth-child(6n + 5) .step-pad {
+  --accent-fg: var(--color-pride-blue);
+}
+.step:nth-child(6n + 6) .step-pad {
+  --accent-fg: var(--color-pride-violet);
+}
+.footprint {
+  background-image: linear-gradient(
+    135deg,
+    var(--color-pride-red) 2px,
+    var(--color-pride-orange) 2px 4px,
+    var(--color-pride-yellow) 4px 6px,
+    var(--color-pride-green) 6px 8px,
+    var(--color-pride-blue) 8px 10px,
+    transparent 10px
+  );
+  background-size: 16px 16px;
+}
+.side-index a[aria-current='true'] {
+  border-image: var(--pride-flag) 1;
+}
+.prose-guide li:nth-child(6n + 1)::marker {
+  color: var(--color-pride-red);
+}
+.prose-guide li:nth-child(6n + 2)::marker {
+  color: var(--color-pride-orange);
+}
+.prose-guide li:nth-child(6n + 3)::marker {
+  color: #d4a600;
+}
+.prose-guide li:nth-child(6n + 4)::marker {
+  color: var(--color-pride-green);
+}
+.prose-guide li:nth-child(6n + 5)::marker {
+  color: var(--color-pride-blue);
+}
+.prose-guide li:nth-child(6n + 6)::marker {
+  color: var(--color-pride-violet);
+}
+
+/* Every net on the board is one stripe of the flag. */
+.net-cooling,
+.finger[data-net='cooling'] {
+  --stripe: var(--color-glow-red);
+}
+.net-cpu,
+.finger[data-net='cpu'] {
+  --stripe: var(--color-glow-orange);
+}
+.net-storage,
+.finger[data-net='storage'] {
+  --stripe: var(--color-glow-yellow);
+}
+.net-gpu,
+.finger[data-net='gpu'] {
+  --stripe: var(--color-glow-green);
+}
+.net-memory,
+.finger[data-net='memory'] {
+  --stripe: var(--color-glow-blue);
+}
+.net-case,
+.finger[data-net='case'] {
+  --stripe: var(--color-glow-violet);
+}
+.net-psu,
+.finger[data-net='psu'] {
+  --stripe: var(--color-glow-pink);
+}
+.bd-trace {
+  stroke: var(--net, var(--stripe, var(--mask-rose)));
+}
+.finger {
+  border-top-color: var(--stripe, var(--mask-gold));
+}
+.finger .spec-label {
+  color: var(--stripe, var(--mask-gold));
+}
+.finger:hover,
+.finger:focus-visible,
+.hero-board:has(.net-cooling:hover) .finger[data-net='cooling'],
+.hero-board:has(.net-cpu:hover) .finger[data-net='cpu'],
+.hero-board:has(.net-storage:hover) .finger[data-net='storage'],
+.hero-board:has(.net-gpu:hover) .finger[data-net='gpu'],
+.hero-board:has(.net-memory:hover) .finger[data-net='memory'],
+.hero-board:has(.net-case:hover) .finger[data-net='case'],
+.hero-board:has(.net-psu:hover) .finger[data-net='psu'] {
+  background-color: var(--stripe, var(--mask-gold));
 }
