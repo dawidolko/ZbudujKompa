@@ -5,40 +5,65 @@
  * `not` decide whether an offer's title really is this part: every `must` entry
  * has to appear, as a whole token, and no `not` entry may. An array inside `must`
  * means any one of those spellings is enough. Whole tokens are what keep a
- * Ryzen 5 7600X out of a search for the 7600.
+ * Ryzen 5 7600X out of a search for the 7600. Titles and terms are compared
+ * after normalising case, diacritics, "Wi-Fi" and the spaces or hyphens between
+ * words and between a number and its unit (scripts/lib/price-matching.mjs). A
+ * term given as a regular expression is tested against that normalised title.
+ *
+ * Processor searches start with "Procesor", because Google Shopping otherwise
+ * fills the first page with gaming computers named after their processor.
  */
+type Term = string | RegExp;
+
 export type PriceQuery = {
   q: string;
-  must: (string | string[])[];
-  not?: string[];
+  must: (Term | Term[])[];
+  not?: Term[];
 };
 
 const mhz = (speed: number) => [`${speed}`, `${speed}MHz`, `${speed}MT/s`];
 const cl = (latency: number) => [`CL${latency}`, `C${latency}`];
-const tb = (size: number) => [`${size} TB`, `${size * 1000} GB`];
+
+/*
+ * A drive size. Google Shopping often drops the unit from a drive title, as in
+ * "Crucial T705 2 NVMe PCIe 5.0" or "Kingston NV3 Dysk SSD 2 2280", so a bare
+ * number counts when an interface or a form factor follows it. It must not be a
+ * PCIe generation ("PCIe 4 NVMe", "Gen 4 NVMe") or part of "M.2" or "4.0".
+ */
+const tb = (size: number): Term[] => [
+  `${size} TB`,
+  `${size * 1000} GB`,
+  new RegExp(
+    `(?<![a-z0-9.])(?<!(?:gen|gen\\.|pcie) )${size}(?= (?:nvme|pcie|2280|2230|m\\.2|sata|ssd)(?![a-z0-9]))`,
+  ),
+];
 
 export const priceQueries: Record<string, PriceQuery> = {
   /* ---------------------------------------------------------------- CPUs --- */
-  'ryzen-5-7600': { q: 'AMD Ryzen 5 7600', must: ['Ryzen 5', '7600'] },
-  'ryzen-7-7800x3d': { q: 'AMD Ryzen 7 7800X3D', must: ['7800X3D'] },
-  'ryzen-7-9700x': { q: 'AMD Ryzen 7 9700X', must: ['9700X'] },
-  'ryzen-9-9950x': { q: 'AMD Ryzen 9 9950X', must: ['9950X'] },
-  'ryzen-7-8700g': { q: 'AMD Ryzen 7 8700G', must: ['8700G'] },
-  'ryzen-5-5600': { q: 'AMD Ryzen 5 5600', must: ['Ryzen 5', '5600'] },
-  'ryzen-7-5800x3d': { q: 'AMD Ryzen 7 5800X3D', must: ['5800X3D'] },
-  'core-ultra-5-245k': { q: 'Intel Core Ultra 5 245K', must: ['Ultra 5', '245K'] },
-  'core-ultra-7-265k': { q: 'Intel Core Ultra 7 265K', must: ['Ultra 7', '265K'] },
-  'core-i5-14400f': { q: 'Intel Core i5-14400F', must: ['14400F'] },
-  'core-i5-14600k': { q: 'Intel Core i5-14600K', must: ['14600K'] },
-  'ryzen-5-9600x': { q: 'AMD Ryzen 5 9600X', must: ['9600X'] },
-  'ryzen-9-7900x3d': { q: 'AMD Ryzen 9 7900X3D', must: ['7900X3D'] },
-  'ryzen-9-9950x3d': { q: 'AMD Ryzen 9 9950X3D', must: ['9950X3D'] },
-  'ryzen-5-5500': { q: 'AMD Ryzen 5 5500', must: ['Ryzen 5', '5500'] },
-  'ryzen-7-5700x': { q: 'AMD Ryzen 7 5700X', must: ['5700X'] },
-  'core-ultra-9-285k': { q: 'Intel Core Ultra 9 285K', must: ['Ultra 9', '285K'] },
-  'core-i7-14700k': { q: 'Intel Core i7-14700K', must: ['14700K'] },
-  'core-i5-14400': { q: 'Intel Core i5-14400', must: ['14400'], not: ['14400F', '14400T'] },
-  'core-i3-14100f': { q: 'Intel Core i3-14100F', must: ['14100F'] },
+  'ryzen-5-7600': { q: 'Procesor AMD Ryzen 5 7600', must: ['Ryzen 5', '7600'] },
+  'ryzen-7-7800x3d': { q: 'Procesor AMD Ryzen 7 7800X3D', must: ['7800X3D'] },
+  'ryzen-7-9700x': { q: 'Procesor AMD Ryzen 7 9700X', must: ['9700X'] },
+  'ryzen-9-9950x': { q: 'Procesor AMD Ryzen 9 9950X', must: ['9950X'] },
+  'ryzen-7-8700g': { q: 'Procesor AMD Ryzen 7 8700G', must: ['8700G'] },
+  'ryzen-5-5600': { q: 'Procesor AMD Ryzen 5 5600', must: ['Ryzen 5', '5600'] },
+  'ryzen-7-5800x3d': { q: 'Procesor AMD Ryzen 7 5800X3D', must: ['5800X3D'] },
+  'core-ultra-5-245k': { q: 'Procesor Intel Core Ultra 5 245K', must: ['Ultra 5', '245K'] },
+  'core-ultra-7-265k': { q: 'Procesor Intel Core Ultra 7 265K', must: ['Ultra 7', '265K'] },
+  'core-i5-14400f': { q: 'Procesor Intel Core i5-14400F', must: ['14400F'] },
+  'core-i5-14600k': { q: 'Procesor Intel Core i5-14600K', must: ['14600K'] },
+  'ryzen-5-9600x': { q: 'Procesor AMD Ryzen 5 9600X', must: ['9600X'] },
+  'ryzen-9-7900x3d': { q: 'Procesor AMD Ryzen 9 7900X3D', must: ['7900X3D'] },
+  'ryzen-9-9950x3d': { q: 'Procesor AMD Ryzen 9 9950X3D', must: ['9950X3D'] },
+  'ryzen-5-5500': { q: 'Procesor AMD Ryzen 5 5500', must: ['Ryzen 5', '5500'] },
+  'ryzen-7-5700x': { q: 'Procesor AMD Ryzen 7 5700X', must: ['5700X'] },
+  'core-ultra-9-285k': { q: 'Procesor Intel Core Ultra 9 285K', must: ['Ultra 9', '285K'] },
+  'core-i7-14700k': { q: 'Procesor Intel Core i7-14700K', must: ['14700K'] },
+  'core-i5-14400': {
+    q: 'Procesor Intel Core i5-14400',
+    must: ['14400'],
+    not: ['14400F', '14400T'],
+  },
+  'core-i3-14100f': { q: 'Procesor Intel Core i3-14100F', must: ['14100F'] },
 
   /* -------------------------------------------------------- Motherboards --- */
   'b650m-pro-rs': { q: 'ASRock B650M Pro RS', must: ['B650M', 'Pro RS'], not: ['WiFi'] },
@@ -126,12 +151,16 @@ export const priceQueries: Record<string, PriceQuery> = {
   'arc-b580': { q: 'Intel Arc B580', must: ['Arc', 'B580'] },
 
   /* ------------------------------------------------------------- Storage --- */
-  'nv3-1tb': { q: 'Kingston NV3 1TB', must: ['NV3', tb(1)] },
+  'nv3-1tb': { q: 'Kingston NV3 1TB', must: ['NV3', tb(1)], not: ['2230'] },
   '990-evo-plus-2tb': { q: 'Samsung 990 EVO Plus 2TB', must: ['990 EVO Plus', tb(2)] },
   '990-pro-2tb': { q: 'Samsung 990 PRO 2TB', must: ['990 PRO', tb(2)], not: ['Heatsink'] },
-  'wd-blue-4tb-hdd': { q: 'WD Blue 4TB WD40EZAX', must: ['Blue', tb(4)], not: ['SSD', 'NVMe'] },
+  'wd-blue-4tb-hdd': {
+    q: 'WD Blue 4TB WD40EZAX',
+    must: ['Blue', [...tb(4), 'WD40EZAX']],
+    not: ['SSD', 'NVMe'],
+  },
   't705-2tb': { q: 'Crucial T705 2TB', must: ['T705', tb(2)] },
-  'nv3-2tb': { q: 'Kingston NV3 2TB', must: ['NV3', tb(2)] },
+  'nv3-2tb': { q: 'Kingston NV3 2TB', must: ['NV3', tb(2)], not: ['2230'] },
   'sn850x-4tb': { q: 'SN850X 4TB', must: ['SN850X', tb(4)], not: ['Heatsink'] },
   'ironwolf-8tb': { q: 'Seagate IronWolf 8TB', must: ['IronWolf', tb(8)], not: ['Pro'] },
 
@@ -166,7 +195,7 @@ export const priceQueries: Record<string, PriceQuery> = {
   },
   terra: { q: 'Fractal Design Terra', must: ['Fractal', 'Terra'] },
   'node-304': { q: 'Fractal Design Node 304', must: ['Fractal', 'Node 304'] },
-  'lancool-216': { q: 'Lian Li Lancool 216', must: ['Lancool 216'] },
+  'lancool-216': { q: 'Lian Li Lancool 216', must: [['Lancool 216', 'LAN216']] },
   'pop-air': {
     q: 'Fractal Design Pop Air',
     must: ['Fractal', 'Pop Air'],

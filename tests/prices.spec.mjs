@@ -2,13 +2,15 @@
  * Price data and the refresh logic. Pure logic, so no browser or network.
  *
  * The SerpApi fixture is hand-written to the provider's documented shape. These
- * tests prove the parsing against that shape, not against the real API.
+ * tests prove the parsing against that shape, not against the real API. The
+ * titles in "Titles from the 2026-12-04 run" are real, from that run's log.
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  amountFromLabel,
   bandFromResponse,
   bandsDiffer,
   CATEGORY_NOT,
@@ -18,6 +20,7 @@ import {
   isNewPolishOffer,
   matchesPart,
   median,
+  normaliseTitle,
   mergeRefresh,
   planQueue,
   refusalReason,
@@ -393,6 +396,215 @@ report(
   /^\d+ results, \d+ new in zł, 0 matching/.test(describeMiss(sample, { must: ['no such part'] })),
   'a miss is explained with counts and unmatched titles',
   'a miss has no explanation',
+);
+
+console.log('\nTitles from the 2026-12-04 run');
+
+/* Every query as the refresh uses it, with its category words added. */
+const categoryOf = new Map(allParts.map((part) => [part.id, part.category]));
+const queryFor = (id) => ({
+  ...priceQueries[id],
+  not: [...(priceQueries[id].not ?? []), ...(CATEGORY_NOT[categoryOf.get(id)] ?? [])],
+});
+const accepts = (id, titles) => titles.every((title) => matchesPart(title, queryFor(id)));
+const refuses = (id, titles) => titles.every((title) => !matchesPart(title, queryFor(id)));
+
+report(
+  normaliseTitle('Płyta główna ASUS PRIME B760M-A Wi-Fi, 32GB/5600') ===
+    'plyta glowna asus prime b760m-a wifi 32gb 5600',
+  'titles lose case, diacritics, "Wi-Fi" and separators before matching',
+  `normalised to ${normaliseTitle('Płyta główna ASUS PRIME B760M-A Wi-Fi, 32GB/5600')}`,
+);
+
+report(
+  accepts('t705-2tb', ['Dysk SSD Crucial T705 2 NVMe PCIe 5.0']) &&
+    accepts('990-evo-plus-2tb', ['Dysk SSD Samsung 990 EVO Plus 2 PCIe NVMe']) &&
+    accepts('nv3-2tb', ['Kingston NV3 Dysk SSD 2 2280 PCIe 4.0 NVMe']),
+  'a drive title that lost its "TB" still names its size',
+  'a drive title without a unit was refused',
+);
+report(
+  refuses('nv3-1tb', ['Kingston NV3 Dysk SSD 2 2280 PCIe 4.0 NVMe']) &&
+    refuses('nv3-2tb', ['Kingston NV3 Dysk SSD 2 2230 PCIe 4.0 NVMe']) &&
+    refuses('sn850x-4tb', [
+      'Western Digital SSD WD Black SN850X 2 NVMe PCIe',
+      'Western Digital Dysk SSD WD Black SN850X 8TB M.2 NVMe',
+      'WD Black SN850X 2TB M.2 PCIe Gen 4 NVMe',
+      'WD Black SN850X 2TB M.2 PCIe 4 NVMe',
+    ]) &&
+    refuses('990-evo-plus-2tb', [
+      'Dysk SSD Samsung 990 EVO 2TB M.2 NVMe',
+      'Dysk SSD Samsung 990 PRO 2 NVMe',
+      'Samsung 990 EVO Plus 1TB M.2 PCIe 4.0 NVMe',
+      'Samsung 990 EVO Plus 1TB M.2 PCIe 4,0 NVMe',
+    ]),
+  'a bare size is never read from M.2, a PCIe generation, another size or the short form factor',
+  'a drive of another size or form factor was accepted',
+);
+
+report(
+  accepts('lancool-216', ['Lian Li LAN216-1W', 'Lian Li Lancool 216 RGB Black']) &&
+    refuses('lancool-216', ['Lian Li LANCOOL III RGB', 'Lian-Li LANCOOL III']),
+  'the Lancool 216 is found by its model code too, and the Lancool III is not it',
+  'the Lancool 216 matching is wrong',
+);
+
+report(
+  accepts('tuf-b650-plus-wifi', ['ASUS TUF GAMING B650-PLUS Wi-Fi AM5']) &&
+    accepts('z890-aorus-elite', ['Gigabyte Z890 AORUS ELITE WIFI 7 Płyta główna']) &&
+    accepts('lowprofile-32-6000', ['G.Skill Ripjaws S5, DDR5, 32 GB, 6000MHz, CL30']) &&
+    accepts('flare-x5-32-6000', ['G.Skill Flare X5 32 GB DDR5-6000 CL30']) &&
+    accepts('system-power-10-550', ['be quiet! System Power 10, 550 W, 80 PLUS Bronze']),
+  'spaces between a number and its unit, "Wi-Fi" and commas do not hide a match',
+  'a spelling variant of the right part was refused',
+);
+
+report(
+  refuses('b650m-pro-rs', [
+    'Płyta główna ASRock B650M PRO RS WIFI AM5',
+    'Płyta główna ASRock B650 pro RS AM5 ATX',
+    'Płyta główna ASRock B650M-H/M.2+ AM5',
+  ]) &&
+    refuses('tuf-b650-plus-wifi', [
+      'Asus TUF GAMING B650E-E WIFI Płyta główna',
+      'ASUS Płyta główna TUF GAMING B650M-PLUS WIFI AM5',
+      'ASUS TUF GAMING B650E-PLUS WIFI Płyta główna',
+    ]) &&
+    refuses('x870e-tomahawk', ['Płyta główna MSI MAG X870E TOMAHAWK MAX WIFI']) &&
+    refuses('b850-tomahawk', ['MSI MAG B850 TOMAHAWK MAX WIFI II Płyta główna']) &&
+    refuses('prime-b760m-a', [
+      'Płyta ASUS PRIME B760M-A WIFI',
+      'Asus PRIME B760M-A D4 WIFI Płyta główna',
+      'ASUS PRIME B760M-A D4-CSM Płyta główna',
+      'ASUS PRIME B760M-A Wi-Fi',
+    ]) &&
+    refuses('z890-aorus-elite', [
+      'Gigabyte Z890 AORUS ELITE WIFI7 PLUS Płyta główna',
+      'Gigabyte Płyta główna Z890 A ELITE WF7 ICE',
+    ]) &&
+    refuses('a620m-hdv', ['Asrock A620AM-X WIFI Płyta główna', 'ASRock A620AM PRO-A Płyta główna']),
+  'other boards in the same family are still refused, "Wi-Fi" included',
+  'another motherboard was accepted',
+);
+
+report(
+  refuses('flare-x5-32-6000', [
+    'G.Skill Pamięć PC DDR5 32GB Flare X5 AMD 6000MHz CL36-36 EXPO',
+    'G.Skill Flare X5 F5-6000J2836G16GX2-FX5W — Zestaw RAM 32 GB DDR5-6000',
+    'G.SKILL DDR5 Flare X5 AMD EXPO',
+  ]) &&
+    refuses('lowprofile-32-6000', ['G.Skill Ripjaws S5, DDR5, 32 GB, 6000MHz, CL32']) &&
+    refuses('fury-beast-32-6000', ['Kingston Pamięć DDR5 FURY Beast 32GB CL36']) &&
+    refuses('crucial-32-5600', ['Crucial Pamięć DDR5 32GB/5600 CL46']) &&
+    refuses('fury-renegade-64-6000', ['Kingston Pamięć DDR5 FURY Beast 64GB/6000 CL30 EXPO']),
+  'memory with another timing, another line or no stated speed is still refused',
+  'a memory kit that is not the part was accepted',
+);
+
+report(
+  refuses('rm850x', ['Corsair Zasilacz RM850x SHIFT 850W ATX 80+ Gold']) &&
+    refuses('mpg-a1000g', ['Zasilacz MSI MAG A1000GL PCIE5 II 1000W']) &&
+    refuses('sf850l', ['Corsair Zasilacz SF Series SF850 80 PLUS Platinum SFX']) &&
+    refuses('system-power-10-550', [
+      'Zasilacz be quiet! System Power 11',
+      'be quiet! System Power B10, 550 W, 200 - 240 V, 50 Hz, 4 A, Aktywne, 1',
+    ]) &&
+    refuses('pure-power-12m-650', ['be quiet! Zasilacz Pure Power 12']) &&
+    refuses('prime-tx-1000', ['Seasonic Zasilacz 1000W Prime GX-1000']) &&
+    refuses('nh-l12s', ['Noctua NH-L12Sx77']) &&
+    refuses('nh-u12a', ['Chłodzenie CPU Noctua NH-U12S redux']) &&
+    refuses('liquid-freezer-iii-360', [
+      'Chłodzenie wodne Arctic Liquid Freezer III 360 Pro ARGB White',
+    ]) &&
+    refuses('kraken-360', ['NZXT Kraken Plus 360 RGB']) &&
+    refuses('terra', ['Fractal Design Obudowa North XL']),
+  'other power supplies, coolers and cases from the misses are still refused',
+  'another power supply, cooler or case was accepted',
+);
+
+report(
+  refuses('ryzen-5-5600', [
+    'Komputer Smx Battlestation G2A R5-5600/16GB/1TB/RTX5050',
+    'Zestaw Amd Ryzen 5 5600 B550 Aorus Elite',
+    'Zestaw Komputer Gamingowy Ryzen 5 5600 Rtx 3050',
+    'AMD Ryzen 5 5600 + plyta glowna B550',
+  ]) &&
+    refuses('ryzen-7-7800x3d', [
+      'Zestaw Komputer GAMINGOWY Ryzen 7 7800X3D RX 9060XT 8GB',
+      'Komputer gamingowy ALTREO PC Ryzen 7 7800X3D 1TB RTX 5060 TI Win11 Cza',
+    ]) &&
+    refuses('ryzen-9-9950x', ['AMD Ryzen 9 9950X 64GB DDR5 2TB', 'Ryzen 9 9950X 2x32 GB']) &&
+    refuses('ryzen-7-5800x3d', ['AMD Ryzen 7 5800X Procesor', 'AMD Ryzen 7 7800X3D Procesor']) &&
+    refuses('core-ultra-7-265k', [
+      'Intel Core Ultra 7 265KF Procesor',
+      'Procesor Intel Core Ultra 7 270K Plus',
+    ]) &&
+    accepts('ryzen-9-9950x', ['Procesor AMD Ryzen 9 9950X, 4.3 GHz, 64 MB, BOX']) &&
+    accepts('core-ultra-7-265k', ['Intel Core Ultra 7 265K Procesor 3.9 GHz 30 MB']),
+  'a processor title that lists memory or a drive is a computer; cache in MB is not',
+  'the processor filter let a computer in or refused a processor',
+);
+report(
+  allParts
+    .filter((part) => part.category === 'cpu')
+    .every((part) => priceQueries[part.id].q.startsWith('Procesor ')),
+  'processor searches ask for a processor, not a computer',
+  'a processor search has no category word',
+);
+
+console.log('\nPrice labels');
+
+report(
+  amountFromLabel('1 299,00 zł') === 1299 &&
+    amountFromLabel('1 299,99 zł') === 1299.99 &&
+    amountFromLabel('1.299,00 zł') === 1299 &&
+    amountFromLabel('PLN 1,299.00') === 1299 &&
+    amountFromLabel('2 499 zł') === 2499 &&
+    amountFromLabel('zł') === null,
+  'Polish and English price labels give the right amount',
+  'a price label was read wrongly',
+);
+const labelled = {
+  shopping_results: [
+    { title: 'Procesor AMD Ryzen 5 7600', price: '1 049,00 zł', source: 'x-kom.pl' },
+    { title: 'Procesor AMD Ryzen 5 7600', price: '999 zl', extracted_price: 999, source: 'a' },
+    { title: 'Procesor AMD Ryzen 5 7600', price: '$189.00', extracted_price: 189, source: 'b' },
+    { title: 'Procesor AMD Ryzen 5 7600', price: '189,00 €', extracted_price: 189, source: 'c' },
+  ],
+};
+const labelledOffers = extractOffers(labelled);
+report(
+  labelledOffers.length === 2 &&
+    labelledOffers[0].price === 1049 &&
+    labelledOffers[1].price === 999,
+  'a złoty label without a number is read from the label, and "zl" counts as złoty',
+  `read ${JSON.stringify(labelledOffers.map((offer) => offer.price))}`,
+);
+const dollars = {
+  shopping_results: [
+    { title: 'Intel Arc B580', price: '$249.00', extracted_price: 249, source: 'x' },
+    { title: 'Intel Arc B580', price: '$259.00', extracted_price: 259, source: 'y' },
+  ],
+};
+report(
+  describeMiss(dollars, priceQueries['arc-b580']).includes('2 other currency') &&
+    describeMiss(dollars, priceQueries['arc-b580']).includes('"$249.00"'),
+  'a miss with no złoty offer says which currency the feed sent',
+  'a miss in another currency is not explained',
+);
+const spread = {
+  shopping_results: [800, 820, 840, 3000].map((price, index) => ({
+    title: 'Procesor AMD Ryzen 5 7600 BOX',
+    price: `${price} zł`,
+    extracted_price: price,
+    source: `shop ${index}`,
+  })),
+};
+report(
+  /3000 \(outlier\)/.test(describeMiss(spread, ryzen)) &&
+    !/800 \(outlier\)/.test(describeMiss(spread, ryzen)),
+  'a miss lists the matched prices and marks the outliers',
+  'a miss hides which matched offers were dropped',
 );
 
 console.log('\nRefusing a run');

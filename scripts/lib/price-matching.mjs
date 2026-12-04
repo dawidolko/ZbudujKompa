@@ -54,14 +54,33 @@ const WHOLE_MACHINES = [
 ];
 
 /*
+ * A size in gigabytes or terabytes, such as "32GB", "2x16 GB" or "1TB". A
+ * processor's cache is given in megabytes, so a processor title that states one
+ * lists the memory or the drive of a whole computer.
+ */
+const MEMORY_OR_DRIVE_SIZE = /\d\s*(?:gb|tb)(?![a-z0-9])/;
+
+/*
  * Words that put an offer in another category. A gaming PC listed as "Ryzen 7
  * 7800X3D RTX 5070 32GB 1TB" names no machine at all, so a processor title that
- * also names a graphics card, a drive or an operating system is a whole computer
- * or a bundle, never the processor on its own. "Radeon" alone is left out because
- * a Ryzen with integrated graphics carries it in its name.
+ * also names a graphics card, a drive, a memory size or an operating system is a
+ * whole computer or a bundle, never the processor on its own. "Radeon" alone is
+ * left out because a Ryzen with integrated graphics carries it in its name.
  */
 export const CATEGORY_NOT = {
-  cpu: ['RTX', 'GTX', 'GeForce', 'RX', 'SSD', 'HDD', 'NVMe', 'Windows', 'płyta', 'zestaw'],
+  cpu: [
+    'RTX',
+    'GTX',
+    'GeForce',
+    'RX',
+    'SSD',
+    'HDD',
+    'NVMe',
+    'Windows',
+    'płyta',
+    'zestaw',
+    MEMORY_OR_DRIVE_SIZE,
+  ],
   gpu: ['Ryzen', 'Core i3', 'Core i5', 'Core i7', 'Core i9', 'Core Ultra', 'SSD', 'Windows'],
   motherboard: ['RTX', 'GeForce', 'zestaw'],
   psu: ['obudowa', 'RTX', 'GeForce'],
@@ -83,16 +102,47 @@ const MAX_STEP_DOWN = 0.7;
 const FOREIGN_MARKETPLACES = ['ebay', 'aliexpress', 'temu', 'alibaba', 'wish'];
 
 /*
+ * One spelling for the many ways shops write the same title: lower case, no
+ * Polish diacritics ("Płyta" and "plyta" are the same word), "Wi-Fi" as "wifi",
+ * dashes as hyphens, a decimal comma as a dot, and slashes, other commas,
+ * brackets and the like as spaces, so "32GB/5600" reads as two tokens. Dots
+ * stay, because "M.2" and "4.0" need them.
+ */
+export function normaliseTitle(text) {
+  return String(text ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ł/g, 'l')
+    .replace(/Ł/g, 'L')
+    .toLowerCase()
+    .replace(/(?<=\d),(?=\d)/g, '.')
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/wi[\s-]?fi/g, 'wifi')
+    .replace(/[/\\,;:|+()[\]{}"'!?*_]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/* Letters and digits written apart inside one word: "32GB" also reads "32 GB". */
+const wordPattern = (word) =>
+  word
+    .split(/(?<=[a-z])(?=\d)|(?<=\d)(?=[a-z])/)
+    .map((piece) => piece.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('[\\s-]*');
+
+/*
  * Matches a term as a whole token, so that "7600" does not accept "7600X" and
- * "5070" does not accept "15070". Case is ignored, and spaces inside a term
- * match any run of spaces or hyphens.
+ * "5070" does not accept "15070". Both sides are normalised first, and a space
+ * or a hyphen may stand between words and between a number and its letters,
+ * so "B650M Pro RS" also matches "B650M-PRO-RS" and "550W" matches "550 W". A
+ * term given as a regular expression is tested against the normalised title as
+ * it is, for spellings a plain token cannot express.
  */
 function hasTerm(title, term) {
-  const pattern = term
-    .split(/\s+/)
-    .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-    .join('[\\s-]*');
-  return new RegExp(`(?<![a-z0-9])${pattern}(?![a-z0-9])`, 'i').test(title);
+  const text = normaliseTitle(title);
+  if (term instanceof RegExp) return term.test(text);
+  const pattern = normaliseTitle(term).split(' ').map(wordPattern).join('[\\s-]*');
+  return new RegExp(`(?<![a-z0-9])${pattern}(?![a-z0-9])`).test(text);
 }
 
 /*
@@ -106,29 +156,64 @@ export function matchesPart(title, { must = [], not = [] }) {
   return must.every(present) && ![...not, ...WHOLE_MACHINES].some((term) => hasTerm(title, term));
 }
 
+/* A price label in złoty: "1 299,00 zł", "1299 zl", "PLN 1,299.00". */
+const ZLOTY = /(?<![a-z])(?:zl|pln|zlotych)(?![a-z])/;
+
 /*
- * Reads the offers out of a response. The price has to be stated in złoty:
- * `extracted_price` is a bare number, so it says nothing about the currency.
- * Google marks second-hand listings with `second_hand_condition`, which is a
- * surer sign than any word in the title, so those are dropped here. The link
- * falls back to `link` when a result carries no `product_link`.
+ * The amount in a złoty label, for a result whose `extracted_price` is missing.
+ * Polish shops write "1 299,00" or "1.299,00", an English page "1,299.00". A
+ * separator followed by exactly three digits at the end divides thousands;
+ * otherwise the last separator is the decimal one.
  */
+export function amountFromLabel(label) {
+  const digits = String(label ?? '')
+    .replace(/[\s\u00a0\u202f]/g, '')
+    .match(/\d[\d.,]*/)?.[0]
+    ?.replace(/[.,]+$/, '');
+  if (!digits) return null;
+  const last = Math.max(digits.lastIndexOf(','), digits.lastIndexOf('.'));
+  const decimal = last >= 0 && digits.length - last - 1 !== 3;
+  const whole = (decimal ? digits.slice(0, last) : digits).replace(/[.,]/g, '');
+  const amount = Number(decimal ? `${whole}.${digits.slice(last + 1)}` : whole);
+  return Number.isFinite(amount) && amount > 0 ? amount : null;
+}
+
+/*
+ * Sorts one result: an offer, or the reason it is not one. The price has to be
+ * stated in złoty: `extracted_price` is a bare number, so it says nothing about
+ * the currency. When the label is in złoty but the number is missing, the
+ * number is read from the label. Google marks second-hand listings with
+ * `second_hand_condition`, which is a surer sign than any word in the title.
+ * The link falls back to `link` when a result carries no `product_link`.
+ */
+function readResult(result) {
+  const label = String(result?.price ?? '');
+  if (!ZLOTY.test(normaliseTitle(label))) return { reason: 'currency', label };
+  const extracted = result.extracted_price;
+  const price =
+    typeof extracted === 'number' && Number.isFinite(extracted) && extracted > 0
+      ? extracted
+      : amountFromLabel(label);
+  if (price === null) return { reason: 'price', label };
+  if (result.second_hand_condition) return { reason: 'second-hand' };
+  return {
+    offer: {
+      title: String(result.title ?? ''),
+      price,
+      source: String(result.source ?? ''),
+      url: String(result.product_link ?? result.link ?? ''),
+    },
+  };
+}
+
+const resultsOf = (response) =>
+  Array.isArray(response?.shopping_results) ? response.shopping_results : [];
+
+/* Reads the offers out of a response: new, in złoty, with a price. */
 export function extractOffers(response) {
-  const results = Array.isArray(response?.shopping_results) ? response.shopping_results : [];
-  return results.flatMap((result) => {
-    const price = result?.extracted_price;
-    const label = String(result?.price ?? '');
-    if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) return [];
-    if (!/zł|pln/i.test(label)) return [];
-    if (result.second_hand_condition) return [];
-    return [
-      {
-        title: String(result.title ?? ''),
-        price,
-        source: String(result.source ?? ''),
-        url: String(result.product_link ?? result.link ?? ''),
-      },
-    ];
+  return resultsOf(response).flatMap((result) => {
+    const { offer } = readResult(result ?? {});
+    return offer ? [offer] : [];
   });
 }
 
@@ -189,22 +274,52 @@ export function bandFromResponse(response, query, minOffers = MIN_OFFERS) {
 
 /*
  * Why a response gave no band, as one log line: how many results came back, how
- * many were new Polish offers in złoty, how many matched the part, and a few
- * titles that did not match. That is enough to tell a too strict query from a
- * part that shops have stopped listing, without spending another search.
+ * many were new Polish offers in złoty, how many matched the part, why the rest
+ * were dropped (with a few of the price labels refused, so a change in the
+ * feed's currency or format shows), the matched offers with their prices and
+ * which of them the outlier check removed, and a few titles that did not match.
+ * That is enough to tell a too strict query from a part that shops have stopped
+ * listing, without spending another search.
  */
 export function describeMiss(response, query) {
-  const results = Array.isArray(response?.shopping_results) ? response.shopping_results : [];
-  const offers = extractOffers(response).filter(isNewPolishOffer);
+  const results = resultsOf(response);
+  const read = results.map((result) => readResult(result ?? {}));
+  const priced = read.flatMap(({ offer }) => (offer ? [offer] : []));
+  const offers = priced.filter(isNewPolishOffer);
   const matching = offers.filter((offer) => matchesPart(offer.title, query));
+  const kept = rejectOutliers(matching);
+
+  /* Why results were not offers, with a few of the price labels refused. */
+  const count = (reason) => read.filter((entry) => entry.reason === reason).length;
+  const dropped = [
+    ['other currency', count('currency')],
+    ['no price', count('price')],
+    ['second-hand', count('second-hand')],
+    ['used or foreign', priced.length - offers.length],
+  ]
+    .filter(([, n]) => n > 0)
+    .map(([name, n]) => `${n} ${name}`);
+  const labels = [
+    ...new Set(read.filter((entry) => entry.label !== undefined).map((entry) => entry.label)),
+  ]
+    .slice(0, 3)
+    .map((label) => JSON.stringify(label.slice(0, 20)));
+  if (labels.length > 0) dropped.push(`labels ${labels.join(', ')}`);
+
+  const quote = (offer) => JSON.stringify(offer.title.slice(0, 70));
+  const matched = matching
+    .map((offer) => `${quote(offer)} ${offer.price}${kept.includes(offer) ? '' : ' (outlier)'}`)
+    .join(', ');
   const examples = offers
     .filter((offer) => !matchesPart(offer.title, query))
     .slice(0, 3)
-    .map((offer) => JSON.stringify(offer.title.slice(0, 70)))
+    .map(quote)
     .join(', ');
   return (
     `${results.length} results, ${offers.length} new in zł, ${matching.length} matching` +
-    `, ${rejectOutliers(matching).length} after outliers` +
+    `, ${kept.length} after outliers` +
+    (dropped.length > 0 ? `; dropped: ${dropped.join(', ')}` : '') +
+    (matched ? `; matched: ${matched}` : '') +
     (examples ? `; unmatched: ${examples}` : '')
   );
 }
