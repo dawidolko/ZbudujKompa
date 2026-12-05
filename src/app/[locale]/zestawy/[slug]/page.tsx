@@ -10,10 +10,10 @@ import { PriceLinks } from '@/components/parts/PriceLinks';
 import { PageHeader, SectionHeading } from '@/components/layout/PageHeader';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { getDictionary } from '@/i18n';
-import { isLocale, localePath, locales, localeTags, type Locale } from '@/i18n/config';
+import { isLocale, localePath, locales, type Locale } from '@/i18n/config';
 import { builds, buildPartPrice, buildPartQueries, buildTotal, getBuild } from '@/lib/builds';
 import { getSocket } from '@/lib/sockets';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { absoluteLocaleUrl, pageMetadata } from '@/lib/site';
 import { t } from '@/lib/utils';
 
 type Params = { locale: string; slug: string };
@@ -29,31 +29,25 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const build = getBuild(slug);
   if (!build) return {};
 
-  const title = t(build.name, locale);
-  const description = seoDescription(
-    t(build.tagline, locale),
-    locale === 'pl'
-      ? `${t(build.name, locale)}: lista podzespołów z uzasadnieniem każdego wyboru w ZbudujKompa.`
-      : `${t(build.name, locale)}: the parts list with the reasoning behind each choice on ZbudujKompa.`,
-  );
+  const name = t(build.name, locale);
 
-  return {
-    title: seoTitle(title, locale),
-    description,
-    alternates: {
-      canonical: canonicalUrl(locale, `/zestawy/${slug}`),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, `/zestawy/${slug}`)]),
-      ),
-    },
-    openGraph: {
-      title,
-      description,
-      type: 'article',
-      url: absoluteLocaleUrl(locale, `/zestawy/${slug}`),
-      images: [ogImage],
-    },
-  };
+  return pageMetadata({
+    locale,
+    path: `/zestawy/${slug}`,
+    label: name,
+    description: t(build.tagline, locale),
+    descriptionExtra:
+      locale === 'pl'
+        ? `${name}: lista podzespołów z uzasadnieniem każdego wyboru i orientacyjną sumą.`
+        : `${name}: the parts list with the reasoning behind each choice and an indicative total.`,
+    titleHints:
+      locale === 'pl'
+        ? ['lista części i ceny', 'lista części']
+        : ['parts list and prices', 'parts list'],
+    cta: locale === 'pl' ? ['Zobacz pełną listę części.'] : ['See the full parts list.'],
+    ogTitle: name,
+    type: 'article',
+  });
 }
 
 export default async function BuildPage({ params }: { params: Promise<Params> }) {

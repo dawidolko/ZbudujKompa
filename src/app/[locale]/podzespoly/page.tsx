@@ -8,8 +8,8 @@ import { PageHeader, SectionHeading } from '@/components/layout/PageHeader';
 import { categoryOrder, getBrands } from '@/lib/parts';
 import { slugify } from '@/lib/utils';
 import { getDictionary } from '@/i18n';
-import { isLocale, localePath, locales, localeTags, type Locale } from '@/i18n/config';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { isLocale, localePath, locales, type Locale } from '@/i18n/config';
+import { pageMetadata } from '@/lib/site';
 
 type Params = { locale: string };
 
@@ -22,17 +22,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.parts.title, locale),
-    description: seoDescription(dict.parts.lead),
-    alternates: {
-      canonical: canonicalUrl(locale, '/podzespoly'),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, '/podzespoly')]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, '/podzespoly'), images: [ogImage] },
-  };
+  return pageMetadata({
+    locale,
+    path: '/podzespoly',
+    label: dict.parts.title,
+    description: dict.parts.lead,
+    titleHints: locale === 'pl' ? ['katalog części PC'] : ['catalogue of PC parts'],
+  });
 }
 
 export default async function PartsPage({ params }: { params: Promise<Params> }) {

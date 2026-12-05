@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { HeroBoard, type Net } from '@/components/diagrams/HeroBoard';
@@ -24,9 +25,32 @@ import { builds } from '@/lib/builds';
 import { guides } from '@/lib/guides';
 import { faq } from '@/lib/knowledge';
 import { t } from '@/lib/utils';
+import { pageMetadata } from '@/lib/site';
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
+}
+
+/* The home page sets its own title rather than inheriting the layout's default,
+   which the root template would otherwise suffix with the brand a second time. */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const dict = getDictionary(locale);
+
+  return pageMetadata({
+    locale,
+    path: '/',
+    label: dict.meta.siteTitle,
+    absoluteTitle: dict.meta.homeTitle,
+    ogTitle: dict.meta.siteTitle,
+    description: dict.meta.homeLead,
+    cta: [dict.meta.homeCta],
+  });
 }
 
 /* Where each net on the board leads, in the order the fingers sit on its edge. */

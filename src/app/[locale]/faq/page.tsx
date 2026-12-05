@@ -6,7 +6,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { getDictionary } from '@/i18n';
 import { isLocale, locales, localeTags, type Locale } from '@/i18n/config';
 import { faq } from '@/lib/knowledge';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { absoluteLocaleUrl, pageMetadata } from '@/lib/site';
 import { t } from '@/lib/utils';
 
 type Params = { locale: string };
@@ -20,22 +20,17 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.faq.title, locale),
-    description: seoDescription(
-      dict.faq.lead,
+  return pageMetadata({
+    locale,
+    path: '/faq',
+    label: dict.faq.title,
+    description: dict.faq.lead,
+    descriptionExtra:
       locale === 'pl'
-        ? 'Najczęstsze pytania o składanie komputera w ZbudujKompa.'
-        : 'Common PC building questions on ZbudujKompa.',
-    ),
-    alternates: {
-      canonical: canonicalUrl(locale, '/faq'),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, '/faq')]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, '/faq'), images: [ogImage] },
-  };
+        ? 'Trudność składania, AMD czy Intel, chłodzenie, RAM, zasilacz i budżet.'
+        : 'Difficulty, AMD or Intel, cooling, RAM, power supplies and budget.',
+    titleHints: locale === 'pl' ? ['o składaniu komputera'] : ['PC building'],
+  });
 }
 
 export default async function FaqPage({ params }: { params: Promise<Params> }) {

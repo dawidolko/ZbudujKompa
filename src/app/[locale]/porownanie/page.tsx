@@ -4,8 +4,8 @@ import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader, SectionHeading } from '@/components/layout/PageHeader';
 import { ComparisonTable } from '@/components/configurator/ComparisonTable';
 import { getDictionary } from '@/i18n';
-import { isLocale, locales, localeTags, type Locale } from '@/i18n/config';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { isLocale, locales, type Locale } from '@/i18n/config';
+import { pageMetadata } from '@/lib/site';
 
 type Params = { locale: string };
 
@@ -18,17 +18,17 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.comparison.title, locale),
-    description: seoDescription(dict.comparison.lead),
-    alternates: {
-      canonical: canonicalUrl(locale, '/porownanie'),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, '/porownanie')]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, '/porownanie'), images: [ogImage] },
-  };
+  return pageMetadata({
+    locale,
+    path: '/porownanie',
+    label: dict.comparison.title,
+    description: dict.comparison.lead,
+    descriptionExtra:
+      locale === 'pl'
+        ? 'Procesory, karty graficzne, pamięć i inne części z katalogu.'
+        : 'CPUs, graphics cards, memory and more from the catalogue.',
+    titleHints: locale === 'pl' ? ['podzespoły PC obok siebie'] : ['PC parts side by side'],
+  });
 }
 
 /**

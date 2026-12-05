@@ -14,7 +14,7 @@ import { StepDiagram } from '@/components/diagrams';
 import { getDictionary } from '@/i18n';
 import { isLocale, localePath, locales, localeTags, type Locale } from '@/i18n/config';
 import { getGuide, guides, readingTime } from '@/lib/guides';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { absoluteLocaleUrl, pageMetadata } from '@/lib/site';
 import { formatDate, t } from '@/lib/utils';
 
 type Params = { locale: string; slug: string };
@@ -31,26 +31,24 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!guide) return {};
 
   const title = t(guide.title, locale);
-  const description = seoDescription(t(guide.summary, locale));
 
-  return {
-    title: seoTitle(title, locale),
-    description,
-    alternates: {
-      canonical: canonicalUrl(locale, `/poradniki/${slug}`),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, `/poradniki/${slug}`)]),
-      ),
-    },
-    openGraph: {
-      url: absoluteLocaleUrl(locale, `/poradniki/${slug}`),
-      images: [ogImage],
-      title,
-      description,
-      type: 'article',
-      modifiedTime: guide.updated,
-    },
-  };
+  return pageMetadata({
+    locale,
+    path: `/poradniki/${slug}`,
+    label: title,
+    description: t(guide.summary, locale),
+    titleHints:
+      locale === 'pl'
+        ? ['poradnik krok po kroku', 'poradnik']
+        : ['a step-by-step guide', 'a guide'],
+    cta:
+      locale === 'pl'
+        ? ['Przeczytaj poradnik krok po kroku.', 'Przeczytaj poradnik.']
+        : ['Read the step-by-step guide.', 'Read the guide.'],
+    ogTitle: title,
+    type: 'article',
+    modifiedTime: guide.updated,
+  });
 }
 
 export default async function GuidePage({ params }: { params: Promise<Params> }) {

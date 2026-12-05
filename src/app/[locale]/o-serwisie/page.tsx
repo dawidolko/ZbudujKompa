@@ -3,18 +3,11 @@ import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { getDictionary } from '@/i18n';
-import { isLocale, locales, localeTags, type Locale } from '@/i18n/config';
+import { isLocale, locales, type Locale } from '@/i18n/config';
 import { builds } from '@/lib/builds';
 import { guides } from '@/lib/guides';
 import { sockets } from '@/lib/sockets';
-import {
-  absoluteLocaleUrl,
-  canonicalUrl,
-  ogImage,
-  seoDescription,
-  seoTitle,
-  site,
-} from '@/lib/site';
+import { site, pageMetadata } from '@/lib/site';
 
 type Params = { locale: string };
 
@@ -27,22 +20,18 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.about.title, locale),
-    description: seoDescription(
-      dict.about.lead,
+  return pageMetadata({
+    locale,
+    path: '/o-serwisie',
+    label: dict.about.title,
+    description: dict.about.lead,
+    descriptionExtra:
       locale === 'pl'
-        ? 'ZbudujKompa to darmowy poradnik składania komputera.'
-        : 'ZbudujKompa is a free guide to building a PC.',
-    ),
-    alternates: {
-      canonical: canonicalUrl(locale, '/o-serwisie'),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, '/o-serwisie')]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, '/o-serwisie'), images: [ogImage] },
-  };
+        ? 'ZbudujKompa to darmowy, dwujęzyczny poradnik składania komputera z otwartym kodem.'
+        : 'ZbudujKompa is a free, bilingual PC building guide with open source code.',
+    titleHints: locale === 'pl' ? ['darmowy poradnik składania PC'] : ['a free PC building guide'],
+    cta: locale === 'pl' ? ['Zobacz, jak działa serwis.'] : ['Read how the site works.'],
+  });
 }
 
 /**

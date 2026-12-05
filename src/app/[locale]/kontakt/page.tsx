@@ -4,15 +4,8 @@ import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { ExternalIcon } from '@/components/ui/Icon';
 import { getDictionary } from '@/i18n';
-import { isLocale, locales, localeTags, type Locale } from '@/i18n/config';
-import {
-  absoluteLocaleUrl,
-  canonicalUrl,
-  ogImage,
-  seoDescription,
-  seoTitle,
-  site,
-} from '@/lib/site';
+import { isLocale, locales, type Locale } from '@/i18n/config';
+import { site, pageMetadata } from '@/lib/site';
 
 type Params = { locale: string };
 
@@ -25,22 +18,18 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.contact.title, locale),
-    description: seoDescription(
-      dict.contact.lead,
+  return pageMetadata({
+    locale,
+    path: '/kontakt',
+    label: dict.contact.title,
+    description: dict.contact.lead,
+    descriptionExtra:
       locale === 'pl'
-        ? 'Kontakt z autorem ZbudujKompa, poradnika składania komputera.'
-        : 'Reach the author of ZbudujKompa, a free PC building guide.',
-    ),
-    alternates: {
-      canonical: canonicalUrl(locale, '/kontakt'),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, '/kontakt')]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, '/kontakt'), images: [ogImage] },
-  };
+        ? 'Napisz do autora ZbudujKompa, darmowego poradnika składania komputera, e-mailem lub przez GitHub.'
+        : 'Write to the author of ZbudujKompa, a free PC building guide, by email or on GitHub.',
+    titleHints:
+      locale === 'pl' ? ['napisz do autora poradnika'] : ['write to the author of the guide'],
+  });
 }
 
 /**

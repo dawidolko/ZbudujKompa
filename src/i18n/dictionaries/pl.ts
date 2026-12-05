@@ -10,6 +10,10 @@ import type { Dictionary } from './en';
 export const pl: Dictionary = {
   meta: {
     siteTitle: 'ZbudujKompa — złóż komputer bez zgadywania',
+    homeTitle: 'Jak złożyć komputer: poradniki i zestawy PC — ZbudujKompa',
+    homeLead:
+      'Poradniki składania komputera krok po kroku, porównanie platform AMD i Intel, dobór chłodzenia i gotowe zestawy.',
+    homeCta: 'Złóż komputer bez zgadywania.',
     siteDescription:
       'Poradniki składania komputera krok po kroku, porównanie platform AMD i Intel, dobór chłodzenia i gotowe zestawy. Konkretnie, bez marketingu.',
     keywords: [

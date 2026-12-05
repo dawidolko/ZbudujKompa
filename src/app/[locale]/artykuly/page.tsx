@@ -7,9 +7,9 @@ import { Badge } from '@/components/ui/Badge';
 import { LinkCard } from '@/components/ui/Card';
 import { Photo } from '@/components/ui/Photo';
 import { getDictionary } from '@/i18n';
-import { isLocale, localePath, locales, localeTags, type Locale } from '@/i18n/config';
+import { isLocale, localePath, locales, type Locale } from '@/i18n/config';
 import { articles, articleCategoryOrder, articleReadingTime, getTags } from '@/lib/blog';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 import { formatDate, slugify, t } from '@/lib/utils';
 
 type Params = { locale: string };
@@ -23,17 +23,14 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.blog.title, locale),
-    description: seoDescription(dict.blog.lead),
-    alternates: {
-      canonical: canonicalUrl(locale, '/artykuly'),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, '/artykuly')]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, '/artykuly'), images: [ogImage] },
-  };
+  return pageMetadata({
+    locale,
+    path: '/artykuly',
+    label: dict.blog.title,
+    description: dict.blog.lead,
+    titleHints:
+      locale === 'pl' ? ['ceny, standardy i testy sprzętu PC'] : ['PC hardware news and analysis'],
+  });
 }
 
 export default async function ArticlesPage({ params }: { params: Promise<Params> }) {

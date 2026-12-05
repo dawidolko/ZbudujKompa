@@ -1,5 +1,7 @@
 import type { MetadataRoute } from 'next';
-import { locales, localeTags } from '@/i18n/config';
+import { defaultLocale, locales, localeTags } from '@/i18n/config';
+import { articles } from '@/lib/blog';
+import { guides } from '@/lib/guides';
 import { allContentRoutes } from '@/lib/navigation';
 import { absoluteLocaleUrl } from '@/lib/site';
 
@@ -26,17 +28,27 @@ export default function sitemap(): MetadataRoute.Sitemap {
      the field. This is bumped when the content actually changes. */
   const lastModified = new Date('2026-08-01');
 
+  /* Articles and guides carry their own dates, so their entries tell a crawler
+     exactly which pages changed instead of sharing the site-wide date. */
+  const dated = new Map<string, Date>([
+    ...articles.map((a) => [`/artykuly/${a.slug}`, new Date(a.updated ?? a.published)] as const),
+    ...guides.map((g) => [`/poradniki/${g.slug}`, new Date(g.updated)] as const),
+  ]);
+
   return locales.flatMap((locale) =>
     routes.map((route) => ({
       url: absoluteLocaleUrl(locale, route),
-      lastModified,
+      lastModified: dated.get(route) ?? lastModified,
       changeFrequency: 'monthly' as const,
       /* The home page outranks section indexes, which outrank leaf pages. */
       priority: route === '/' ? 1 : route.split('/').filter(Boolean).length === 1 ? 0.8 : 0.6,
       alternates: {
-        languages: Object.fromEntries(
-          locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, route)]),
-        ),
+        languages: {
+          ...Object.fromEntries(
+            locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, route)]),
+          ),
+          'x-default': absoluteLocaleUrl(defaultLocale, route),
+        },
       },
     })),
   );

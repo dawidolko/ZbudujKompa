@@ -10,7 +10,7 @@ import { getDictionary } from '@/i18n';
 import { isLocale, localePath, locales, localeTags, type Locale } from '@/i18n/config';
 import { getSocket, sockets } from '@/lib/sockets';
 import { builds } from '@/lib/builds';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { absoluteLocaleUrl, pageMetadata } from '@/lib/site';
 import { t } from '@/lib/utils';
 
 type Params = { locale: string; slug: string };
@@ -27,31 +27,24 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const socket = getSocket(slug);
   if (!socket) return {};
 
-  const title = `${socket.name} — ${socket.vendor === 'amd' ? 'AMD' : 'Intel'}`;
-  const description = seoDescription(
-    t(socket.tagline, locale),
-    locale === 'pl'
-      ? `${socket.name}: procesory, chipsety i pamięć tej platformy, opisane w ZbudujKompa.`
-      : `${socket.name}: the processors, chipsets and memory of this platform, explained on ZbudujKompa.`,
-  );
+  const vendor = socket.vendor === 'amd' ? 'AMD' : 'Intel';
 
-  return {
-    title: seoTitle(title, locale),
-    description,
-    alternates: {
-      canonical: canonicalUrl(locale, `/platformy/${slug}`),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, `/platformy/${slug}`)]),
-      ),
-    },
-    openGraph: {
-      title,
-      description,
-      type: 'article',
-      url: absoluteLocaleUrl(locale, `/platformy/${slug}`),
-      images: [ogImage],
-    },
-  };
+  return pageMetadata({
+    locale,
+    path: `/platformy/${slug}`,
+    label: `${socket.name} (${vendor})`,
+    description: t(socket.tagline, locale),
+    descriptionExtra:
+      locale === 'pl'
+        ? `${socket.name}: procesory, chipsety i pamięć tej platformy oraz zestawy, w których pracuje.`
+        : `${socket.name}: the processors, chipsets and memory of this platform, and the builds that use it.`,
+    titleHints:
+      locale === 'pl'
+        ? ['procesory, chipsety i pamięć']
+        : ['processors, chipsets and memory', 'CPUs, chipsets and memory'],
+    ogTitle: `${socket.name} — ${vendor}`,
+    type: 'article',
+  });
 }
 
 export default async function SocketPage({ params }: { params: Promise<Params> }) {

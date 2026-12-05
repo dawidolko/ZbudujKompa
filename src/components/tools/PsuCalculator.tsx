@@ -448,7 +448,7 @@ export function PsuCalculator({ locale }: { locale: Locale }) {
             </tbody>
           </table>
 
-          <h3 className="spec-label mt-4 mb-1">{text.connectors}</h3>
+          <h2 className="spec-label mt-4 mb-1">{text.connectors}</h2>
           <ul className="space-y-1.5 text-sm text-text-secondary">
             <li>{text.eps}</li>
             <li>

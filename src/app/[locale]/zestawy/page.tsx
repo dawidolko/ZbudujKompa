@@ -7,9 +7,9 @@ import { Price } from '@/components/parts/Price';
 import { PriceChecked } from '@/components/parts/PriceChecked';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { getDictionary } from '@/i18n';
-import { isLocale, localePath, locales, localeTags, type Locale } from '@/i18n/config';
+import { isLocale, localePath, locales, type Locale } from '@/i18n/config';
 import { builds, buildTotal } from '@/lib/builds';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 import { t } from '@/lib/utils';
 
 type Params = { locale: string };
@@ -23,17 +23,17 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.builds.title, locale),
-    description: seoDescription(dict.builds.lead),
-    alternates: {
-      canonical: canonicalUrl(locale, '/zestawy'),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, '/zestawy')]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, '/zestawy'), images: [ogImage] },
-  };
+  return pageMetadata({
+    locale,
+    path: '/zestawy',
+    label: dict.builds.title,
+    description: dict.builds.lead,
+    descriptionExtra:
+      locale === 'pl'
+        ? 'Gry w 1080p i 1440p, Mini-ITX, HTPC, stacja robocza i serwer domowy.'
+        : '1080p and 1440p gaming, Mini-ITX, HTPC, workstation and NAS.',
+    titleHints: locale === 'pl' ? ['listy części PC z cenami'] : ['PC parts lists with prices'],
+  });
 }
 
 export default async function BuildsPage({ params }: { params: Promise<Params> }) {

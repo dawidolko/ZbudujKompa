@@ -8,10 +8,10 @@ import { PriceChecked } from '@/components/parts/PriceChecked';
 import { PartPriceDetails } from '@/components/parts/PriceLinks';
 import { ExternalIcon } from '@/components/ui/Icon';
 import { getDictionary } from '@/i18n';
-import { isLocale, locales, localeTags, type Locale } from '@/i18n/config';
+import { isLocale, locales, type Locale } from '@/i18n/config';
 import { categoryOrder, getPartsByCategory, priceTiers } from '@/lib/parts';
 import type { PartCategory } from '@/lib/parts';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 import { t } from '@/lib/utils';
 
 type Params = { locale: string; category: string };
@@ -36,21 +36,18 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { locale, category } = await params;
   if (!isLocale(locale) || !isCategory(category)) return {};
   const dict = getDictionary(locale);
+  const name = dict.configurator.category[category];
 
-  return {
-    title: seoTitle(dict.configurator.category[category], locale),
-    description: seoDescription(dict.parts.categoryLead(dict.configurator.category[category])),
-    alternates: {
-      canonical: canonicalUrl(locale, `/podzespoly/${category}`),
-      languages: Object.fromEntries(
-        locales.map((code) => [
-          localeTags[code],
-          absoluteLocaleUrl(code, `/podzespoly/${category}`),
-        ]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, `/podzespoly/${category}`), images: [ogImage] },
-  };
+  return pageMetadata({
+    locale,
+    path: `/podzespoly/${category}`,
+    label: name,
+    description: dict.parts.categoryLead(name),
+    titleHints:
+      locale === 'pl'
+        ? ['ceny, parametry i zgodność', 'przedziały cenowe, parametry i zgodność']
+        : ['prices, specs and compatibility', 'price ranges, specifications and compatibility'],
+  });
 }
 
 export default async function CategoryPage({ params }: { params: Promise<Params> }) {

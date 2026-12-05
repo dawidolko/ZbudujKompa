@@ -41,6 +41,8 @@ export function VideoCard({
         <img
           src={asset(videoThumbnail(video.id))}
           alt=""
+          width={480}
+          height={270}
           loading="lazy"
           decoding="async"
           className="size-full object-cover"

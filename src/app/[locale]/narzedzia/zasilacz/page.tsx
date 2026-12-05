@@ -5,7 +5,8 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { PsuCalculator } from '@/components/tools/PsuCalculator';
 import { getDictionary } from '@/i18n';
 import { isLocale, locales, localeTags, type Locale } from '@/i18n/config';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { absoluteLocaleUrl, pageMetadata } from '@/lib/site';
+import { ToolJsonLd } from '@/components/seo/JsonLd';
 
 type Params = { locale: string };
 
@@ -18,17 +19,19 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.tools.psu.title, locale),
-    description: seoDescription(dict.tools.psu.lead),
-    alternates: {
-      canonical: canonicalUrl(locale, '/narzedzia/zasilacz'),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, '/narzedzia/zasilacz')]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, '/narzedzia/zasilacz'), images: [ogImage] },
-  };
+  return pageMetadata({
+    locale,
+    path: '/narzedzia/zasilacz',
+    label: dict.tools.psu.title,
+    /* The on-page lead is two long sentences; the snippet needs a shorter
+       version of the same promise to leave room for the call to action. */
+    description:
+      locale === 'pl'
+        ? 'Wybierz podzespoły z katalogu albo wpisz ich pobór ręcznie. Kalkulator rozpisze zestaw na części, poda przewody i potrzebny zapas mocy.'
+        : 'Pick your parts from the catalogue or enter their power draw by hand. It itemises the build, the cables and the headroom you need.',
+    titleHints: locale === 'pl' ? ['ile watów potrzebujesz'] : ['wattage you need'],
+    cta: locale === 'pl' ? ['Policz moc zasilacza za darmo.'] : ['Work out the wattage for free.'],
+  });
 }
 
 export default async function PsuPage({ params }: { params: Promise<Params> }) {
@@ -40,6 +43,12 @@ export default async function PsuPage({ params }: { params: Promise<Params> }) {
 
   return (
     <>
+      <ToolJsonLd
+        name={dict.tools.psu.title}
+        description={dict.tools.psu.lead}
+        url={absoluteLocaleUrl(typedLocale, '/narzedzia/zasilacz')}
+        inLanguage={localeTags[typedLocale]}
+      />
       <Breadcrumbs
         locale={typedLocale}
         items={[

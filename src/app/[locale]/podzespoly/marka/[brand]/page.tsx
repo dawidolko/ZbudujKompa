@@ -7,9 +7,9 @@ import { Price } from '@/components/parts/Price';
 import { PriceChecked } from '@/components/parts/PriceChecked';
 import { PartPriceDetails } from '@/components/parts/PriceLinks';
 import { getDictionary } from '@/i18n';
-import { isLocale, locales, localeTags, type Locale } from '@/i18n/config';
+import { isLocale, locales, type Locale } from '@/i18n/config';
 import { categoryOrder, getBrands, getPartsByBrand } from '@/lib/parts';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 import { slugify, t } from '@/lib/utils';
 
 type Params = { locale: string; brand: string };
@@ -40,26 +40,31 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!name) return {};
 
   const dict = getDictionary(locale);
+  /* The categories this brand actually has in the catalogue, so the snippet
+     says what the page lists instead of a sentence shared by every brand. */
+  const parts = getPartsByBrand(name);
+  const categories = categoryOrder
+    .filter((category) => parts.some((part) => part.category === category))
+    .map((category) => {
+      const label = dict.configurator.category[category];
+      return /^.[A-Z]/.test(label) ? label : label.charAt(0).toLowerCase() + label.slice(1);
+    })
+    .join(', ');
 
-  return {
-    title: seoTitle(name, locale),
-    description: seoDescription(
-      dict.parts.brandLead(name),
+  return pageMetadata({
+    locale,
+    path: `/podzespoly/marka/${brand}`,
+    label: name,
+    description: dict.parts.brandLead(name),
+    descriptionExtra:
       locale === 'pl'
-        ? `Parametry i zgodność podzespołów ${name} opisane w ZbudujKompa.`
-        : `Specifications and compatibility of ${name} parts, explained on ZbudujKompa.`,
-    ),
-    alternates: {
-      canonical: canonicalUrl(locale, `/podzespoly/marka/${brand}`),
-      languages: Object.fromEntries(
-        locales.map((code) => [
-          localeTags[code],
-          absoluteLocaleUrl(code, `/podzespoly/marka/${brand}`),
-        ]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, `/podzespoly/marka/${brand}`), images: [ogImage] },
-  };
+        ? `W katalogu: ${categories}. Parametry, ceny i zgodność z resztą zestawu.`
+        : `In the catalogue: ${categories}. Specifications, prices and compatibility with the rest of a build.`,
+    titleHints:
+      locale === 'pl'
+        ? ['podzespoły w katalogu', 'parametry i zgodność podzespołów']
+        : ['parts in the catalogue', 'parts, specifications and compatibility'],
+  });
 }
 
 export default async function BrandPage({ params }: { params: Promise<Params> }) {
