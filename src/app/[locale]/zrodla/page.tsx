@@ -5,9 +5,9 @@ import { PageHeader, SectionHeading } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { ExternalIcon } from '@/components/ui/Icon';
 import { getDictionary } from '@/i18n';
-import { isLocale, locales, localeTags, type Locale } from '@/i18n/config';
+import { isLocale, locales, type Locale } from '@/i18n/config';
 import { getResourcesByCategory, resourceCategoryOrder } from '@/lib/resources';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 import { t } from '@/lib/utils';
 
 type Params = { locale: string };
@@ -21,17 +21,12 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.resources.title, locale),
-    description: seoDescription(dict.resources.lead),
-    alternates: {
-      canonical: canonicalUrl(locale, '/zrodla'),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, '/zrodla')]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, '/zrodla'), images: [ogImage] },
-  };
+  return pageMetadata({
+    locale,
+    path: '/zrodla',
+    label: dict.resources.title,
+    description: dict.resources.lead,
+  });
 }
 
 /**

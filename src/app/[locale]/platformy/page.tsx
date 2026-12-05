@@ -7,8 +7,7 @@ import { PageHeader, SectionHeading } from '@/components/layout/PageHeader';
 import { getDictionary } from '@/i18n';
 import { isLocale, localePath, locales, type Locale } from '@/i18n/config';
 import { getSocketsByVendor } from '@/lib/sockets';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
-import { localeTags } from '@/i18n/config';
+import { pageMetadata } from '@/lib/site';
 import { t } from '@/lib/utils';
 
 type Params = { locale: string };
@@ -22,17 +21,18 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.platform.title, locale),
-    description: seoDescription(dict.platform.lead),
-    alternates: {
-      canonical: canonicalUrl(locale, '/platformy'),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, '/platformy')]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, '/platformy'), images: [ogImage] },
-  };
+  return pageMetadata({
+    locale,
+    path: '/platformy',
+    label: dict.platform.title,
+    description: dict.platform.lead,
+    descriptionExtra:
+      locale === 'pl'
+        ? 'AM5, AM4, LGA1851, LGA1700 i LGA1200: procesory, chipsety i pamięć.'
+        : 'AM5, AM4, LGA1851, LGA1700 and LGA1200 explained.',
+    titleHints:
+      locale === 'pl' ? ['podstawki AMD i Intel w porównaniu'] : ['AMD and Intel sockets compared'],
+  });
 }
 
 export default async function PlatformsPage({ params }: { params: Promise<Params> }) {

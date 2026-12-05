@@ -5,9 +5,9 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { LinkCard } from '@/components/ui/Card';
 import { getDictionary } from '@/i18n';
-import { isLocale, localePath, locales, localeTags, type Locale } from '@/i18n/config';
+import { isLocale, localePath, locales, type Locale } from '@/i18n/config';
 import { articleReadingTime, getArticlesByTag, getTags } from '@/lib/blog';
-import { absoluteLocaleUrl, canonicalUrl, seoDescription, seoTitle } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 import { formatDate, slugify, t } from '@/lib/utils';
 
 /**
@@ -43,23 +43,21 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const decoded = tagFromSlug(tag);
   if (!decoded) return {};
   const dict = getDictionary(locale);
+  const titles = getArticlesByTag(decoded)
+    .slice(0, 3)
+    .map((article) => t(article.title, locale))
+    .join('; ');
 
-  return {
-    title: seoTitle(dict.blog.taggedWith(decoded), locale),
-    description: seoDescription(dict.blog.tagLead(decoded)),
-    alternates: {
-      canonical: canonicalUrl(locale, `/artykuly/tag/${slugify(decoded)}`),
-      languages: Object.fromEntries(
-        locales.map((code) => [
-          localeTags[code],
-          absoluteLocaleUrl(code, `/artykuly/tag/${slugify(decoded)}`),
-        ]),
-      ),
-    },
+  return pageMetadata({
+    locale,
+    path: `/artykuly/tag/${slugify(decoded)}`,
+    label: dict.blog.taggedWith(decoded),
+    description: dict.blog.tagLead(decoded),
+    descriptionExtra: titles,
     /* Tag pages are thin aggregations of content indexed elsewhere, so they
-       are followed but not indexed themselves. */
+       are followed but not indexed themselves, and left out of the sitemap. */
     robots: { index: false, follow: true },
-  };
+  });
 }
 
 export default async function TagPage({ params }: { params: Promise<Params> }) {

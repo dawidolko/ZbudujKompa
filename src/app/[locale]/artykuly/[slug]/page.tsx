@@ -13,14 +13,7 @@ import { getDictionary } from '@/i18n';
 import { isLocale, localePath, locales, localeTags, type Locale } from '@/i18n/config';
 import { articleReadingTime, articles, getArticle, monthsOld } from '@/lib/blog';
 import { getGuide } from '@/lib/guides';
-import {
-  absoluteLocaleUrl,
-  canonicalUrl,
-  ogImage,
-  seoDescription,
-  seoTitle,
-  site,
-} from '@/lib/site';
+import { absoluteLocaleUrl, site, pageMetadata } from '@/lib/site';
 import { formatDate, slugify, t } from '@/lib/utils';
 
 type Params = { locale: string; slug: string };
@@ -36,29 +29,31 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const article = getArticle(slug);
   if (!article) return {};
 
-  const title = t(article.title, locale);
-  const description = seoDescription(t(article.summary, locale));
+  const metadata = pageMetadata({
+    locale,
+    path: `/artykuly/${slug}`,
+    label: t(article.title, locale),
+    description: t(article.summary, locale),
+    /* The opening paragraph fills out a short summary, so the snippet says what
+       the article argues rather than only what it is about. */
+    descriptionExtra: (() => {
+      const first = article.body.find((block) => block.type === 'paragraph');
+      return first && first.type === 'paragraph' ? t(first.text, locale) : '';
+    })(),
+    cta:
+      locale === 'pl'
+        ? ['Przeczytaj artykuł.', 'Przeczytaj całość.']
+        : ['Read the article.', 'Read it in full.'],
+    ogTitle: t(article.title, locale),
+    type: 'article',
+    publishedTime: article.published,
+    modifiedTime: article.updated,
+    authors: [article.author],
+  });
 
   return {
-    title: seoTitle(title, locale),
-    description,
+    ...metadata,
     keywords: article.tags,
-    alternates: {
-      canonical: canonicalUrl(locale, `/artykuly/${slug}`),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, `/artykuly/${slug}`)]),
-      ),
-    },
-    openGraph: {
-      url: absoluteLocaleUrl(locale, `/artykuly/${slug}`),
-      images: [ogImage],
-      title,
-      description,
-      type: 'article',
-      publishedTime: article.published,
-      modifiedTime: article.updated,
-      authors: [article.author],
-    },
   };
 }
 

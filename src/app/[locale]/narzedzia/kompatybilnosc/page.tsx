@@ -5,7 +5,8 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { CompatibilityChecker } from '@/components/tools/CompatibilityChecker';
 import { getDictionary } from '@/i18n';
 import { isLocale, locales, localeTags, type Locale } from '@/i18n/config';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { absoluteLocaleUrl, pageMetadata } from '@/lib/site';
+import { ToolJsonLd } from '@/components/seo/JsonLd';
 
 type Params = { locale: string };
 
@@ -18,20 +19,17 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.tools.compatibility.title, locale),
-    description: seoDescription(dict.tools.compatibility.lead),
-    alternates: {
-      canonical: canonicalUrl(locale, '/narzedzia/kompatybilnosc'),
-      languages: Object.fromEntries(
-        locales.map((code) => [
-          localeTags[code],
-          absoluteLocaleUrl(code, '/narzedzia/kompatybilnosc'),
-        ]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, '/narzedzia/kompatybilnosc'), images: [ogImage] },
-  };
+  return pageMetadata({
+    locale,
+    path: '/narzedzia/kompatybilnosc',
+    label: dict.tools.compatibility.title,
+    description: dict.tools.compatibility.lead,
+    titleHints: locale === 'pl' ? ['podzespołów PC'] : ['for PC parts'],
+    cta:
+      locale === 'pl'
+        ? ['Sprawdź zgodność swojego zestawu za darmo.']
+        : ['Check your own parts list for free.'],
+  });
 }
 
 export default async function CompatibilityPage({ params }: { params: Promise<Params> }) {
@@ -43,6 +41,12 @@ export default async function CompatibilityPage({ params }: { params: Promise<Pa
 
   return (
     <>
+      <ToolJsonLd
+        name={dict.tools.compatibility.title}
+        description={dict.tools.compatibility.lead}
+        url={absoluteLocaleUrl(typedLocale, '/narzedzia/kompatybilnosc')}
+        inLanguage={localeTags[typedLocale]}
+      />
       <Breadcrumbs
         locale={typedLocale}
         items={[

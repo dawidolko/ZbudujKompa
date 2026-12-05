@@ -5,14 +5,14 @@ import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader, SectionHeading } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { getDictionary } from '@/i18n';
-import { isLocale, localePath, locales, localeTags, type Locale } from '@/i18n/config';
+import { isLocale, localePath, locales, type Locale } from '@/i18n/config';
 import { navigation } from '@/lib/navigation';
 import { guides, readingTime } from '@/lib/guides';
 import { glossary, faq } from '@/lib/knowledge';
 import { articles } from '@/lib/blog';
 import { categoryOrder, getBrands } from '@/lib/parts';
 import { videos } from '@/lib/videos';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 import { slugify, t } from '@/lib/utils';
 
 type Params = { locale: string };
@@ -26,17 +26,17 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.sitemap.title, locale),
-    description: seoDescription(dict.sitemap.lead),
-    alternates: {
-      canonical: canonicalUrl(locale, '/mapa-serwisu'),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, '/mapa-serwisu')]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, '/mapa-serwisu'), images: [ogImage] },
-  };
+  return pageMetadata({
+    locale,
+    path: '/mapa-serwisu',
+    label: dict.sitemap.title,
+    description: dict.sitemap.lead,
+    descriptionExtra:
+      locale === 'pl'
+        ? 'Platformy, chłodzenie, zestawy, poradniki, narzędzia i artykuły.'
+        : 'Platforms, cooling, builds, guides, tools and articles.',
+    titleHints: locale === 'pl' ? [] : ['all pages of the PC building guide'],
+  });
 }
 
 /**

@@ -8,6 +8,12 @@
 export const en = {
   meta: {
     siteTitle: 'ZbudujKompa — build your PC with confidence',
+    /** The home page <title>: the search phrase first, the brand last, 50-60 characters. */
+    homeTitle: 'How to build a PC: guides and reference builds — ZbudujKompa',
+    /** The home page description, before its call to action. */
+    homeLead:
+      'Step-by-step PC building guides, AMD and Intel platform comparisons, cooling advice and reference builds.',
+    homeCta: 'Read on and build your PC with confidence.',
     siteDescription:
       'Step-by-step PC building guides, AMD and Intel platform comparisons, cooling advice and reference builds. Plain explanations, no marketing.',
     keywords: [
@@ -369,7 +375,7 @@ export const en = {
     filterTier: 'Price range',
     filterBrand: 'Brand',
     categoryLead: (category: string) =>
-      `Every ${category.toLowerCase()} in the catalogue, grouped by price range, with the specifications that decide a build.`,
+      `Every ${/^.[A-Z]/.test(category) ? category : category.toLowerCase()} in the catalogue, grouped by price range, with the specifications that decide a build.`,
     brandLead: (brand: string) => `Everything from ${brand} in the catalogue.`,
     all: 'All',
     resultCount: (count: number) => (count === 1 ? '1 component' : `${count} components`),

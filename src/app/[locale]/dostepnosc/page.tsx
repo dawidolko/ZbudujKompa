@@ -3,15 +3,8 @@ import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { getDictionary } from '@/i18n';
-import { isLocale, locales, localeTags, type Locale } from '@/i18n/config';
-import {
-  absoluteLocaleUrl,
-  canonicalUrl,
-  ogImage,
-  seoDescription,
-  seoTitle,
-  site,
-} from '@/lib/site';
+import { isLocale, locales, type Locale } from '@/i18n/config';
+import { site, pageMetadata } from '@/lib/site';
 
 type Params = { locale: string };
 
@@ -24,17 +17,17 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.accessibility.title, locale),
-    description: seoDescription(dict.accessibility.lead),
-    alternates: {
-      canonical: canonicalUrl(locale, '/dostepnosc'),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, '/dostepnosc')]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, '/dostepnosc'), images: [ogImage] },
-  };
+  return pageMetadata({
+    locale,
+    path: '/dostepnosc',
+    label: dict.accessibility.title,
+    description: dict.accessibility.lead,
+    descriptionExtra:
+      locale === 'pl'
+        ? 'Kontrast, obsługa klawiaturą, czytniki ekranu i panel ustawień.'
+        : 'Contrast, keyboard use, screen readers and the settings panel.',
+    titleHints: locale === 'pl' ? ['deklaracja dostępności serwisu'] : ['accessibility statement'],
+  });
 }
 
 /**

@@ -5,10 +5,10 @@ import { LinkCard } from '@/components/ui/Card';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader, SectionHeading } from '@/components/layout/PageHeader';
 import { getDictionary } from '@/i18n';
-import { isLocale, localePath, locales, localeTags, type Locale } from '@/i18n/config';
+import { isLocale, localePath, locales, type Locale } from '@/i18n/config';
 import { guides, readingTime } from '@/lib/guides';
 import type { GuideCategory } from '@/lib/types';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 import { t } from '@/lib/utils';
 
 type Params = { locale: string };
@@ -22,22 +22,18 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.guides.title, locale),
-    description: seoDescription(
-      dict.guides.lead,
+  return pageMetadata({
+    locale,
+    path: '/poradniki',
+    label: dict.guides.title,
+    description: dict.guides.lead,
+    descriptionExtra:
       locale === 'pl'
-        ? 'Składanie, BIOS, chłodzenie i zasilanie w ZbudujKompa.'
-        : 'Assembly, BIOS, cooling and power on ZbudujKompa.',
-    ),
-    alternates: {
-      canonical: canonicalUrl(locale, '/poradniki'),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, '/poradniki')]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, '/poradniki'), images: [ogImage] },
-  };
+        ? 'Składanie, BIOS, Windows, chłodzenie, zasilanie i konserwacja.'
+        : 'Assembly, BIOS, Windows, cooling, power and maintenance.',
+    titleHints:
+      locale === 'pl' ? ['składanie komputera krok po kroku'] : ['how to build a PC, step by step'],
+  });
 }
 
 export default async function GuidesPage({ params }: { params: Promise<Params> }) {

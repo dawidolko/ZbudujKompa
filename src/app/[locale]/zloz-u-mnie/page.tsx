@@ -6,15 +6,8 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { ButtonLink } from '@/components/ui/Button';
 import { ExternalIcon } from '@/components/ui/Icon';
 import { getDictionary } from '@/i18n';
-import { isLocale, locales, localeTags, type Locale } from '@/i18n/config';
-import {
-  absoluteLocaleUrl,
-  canonicalUrl,
-  contact,
-  ogImage,
-  seoDescription,
-  seoTitle,
-} from '@/lib/site';
+import { isLocale, locales, type Locale } from '@/i18n/config';
+import { contact, pageMetadata } from '@/lib/site';
 
 type Params = { locale: string };
 
@@ -29,17 +22,14 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.services.title, locale),
-    description: seoDescription(dict.services.lead),
-    alternates: {
-      canonical: canonicalUrl(locale, path),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, path)]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, path), images: [ogImage] },
-  };
+  return pageMetadata({
+    locale,
+    path: path,
+    label: dict.services.title,
+    description: dict.services.lead,
+    titleHints: locale === 'pl' ? ['dobór i montaż PC'] : ['by Dawid Olko'],
+    cta: locale === 'pl' ? ['Napisz, czego potrzebujesz.'] : ['Tell me what you need.'],
+  });
 }
 
 /**

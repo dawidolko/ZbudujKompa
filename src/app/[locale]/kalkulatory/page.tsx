@@ -17,8 +17,8 @@ import { FramesCalculator } from '@/components/tools/calculators/FramesCalculato
 import { M2Calculator } from '@/components/tools/calculators/M2Calculator';
 import { PsuCalculator } from '@/components/tools/PsuCalculator';
 import { getDictionary } from '@/i18n';
-import { isLocale, locales, localeTags, type Locale } from '@/i18n/config';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { isLocale, locales, type Locale } from '@/i18n/config';
+import { pageMetadata } from '@/lib/site';
 
 type Params = { locale: string };
 
@@ -31,17 +31,15 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.calc.title, locale),
-    description: seoDescription(dict.calc.lead),
-    alternates: {
-      canonical: canonicalUrl(locale, '/kalkulatory'),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, '/kalkulatory')]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, '/kalkulatory'), images: [ogImage] },
-  };
+  return pageMetadata({
+    locale,
+    path: '/kalkulatory',
+    label: dict.calc.title,
+    description: dict.calc.lead,
+    titleHints:
+      locale === 'pl' ? ['narzędzia do planowania zestawu'] : ['free calculators for PC builders'],
+    cta: locale === 'pl' ? ['Policz za darmo.'] : ['Run the numbers for free.'],
+  });
 }
 
 /**

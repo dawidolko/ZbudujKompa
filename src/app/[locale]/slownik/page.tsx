@@ -7,7 +7,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { getDictionary } from '@/i18n';
 import { isLocale, locales, localeTags, type Locale } from '@/i18n/config';
 import { glossary } from '@/lib/knowledge';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { absoluteLocaleUrl, pageMetadata } from '@/lib/site';
 import { t } from '@/lib/utils';
 
 type Params = { locale: string };
@@ -21,17 +21,16 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.glossary.title, locale),
-    description: seoDescription(dict.glossary.lead),
-    alternates: {
-      canonical: canonicalUrl(locale, '/slownik'),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, '/slownik')]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, '/slownik'), images: [ogImage] },
-  };
+  return pageMetadata({
+    locale,
+    path: '/slownik',
+    label: dict.glossary.title,
+    description: dict.glossary.lead,
+    descriptionExtra:
+      locale === 'pl'
+        ? 'TDP, VRM, EXPO i XMP, NVMe, linie PCIe i inne pojęcia.'
+        : 'TDP, VRM, EXPO and XMP, NVMe, PCIe lanes and more.',
+  });
 }
 
 export default async function GlossaryPage({ params }: { params: Promise<Params> }) {

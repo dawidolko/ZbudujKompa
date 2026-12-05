@@ -7,10 +7,10 @@ import { Price } from '@/components/parts/Price';
 import { PriceChecked } from '@/components/parts/PriceChecked';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { getDictionary } from '@/i18n';
-import { isLocale, localePath, locales, localeTags, type Locale } from '@/i18n/config';
+import { isLocale, localePath, locales, type Locale } from '@/i18n/config';
 import { coolingProfiles } from '@/lib/cooling';
 import { catalogueCheckedAt } from '@/lib/parts';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 import { t } from '@/lib/utils';
 
 type Params = { locale: string };
@@ -24,17 +24,20 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.cooling.title, locale),
-    description: seoDescription(dict.cooling.lead),
-    alternates: {
-      canonical: canonicalUrl(locale, '/chlodzenie'),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, '/chlodzenie')]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, '/chlodzenie'), images: [ogImage] },
-  };
+  return pageMetadata({
+    locale,
+    path: '/chlodzenie',
+    label: dict.cooling.title,
+    description: dict.cooling.lead,
+    descriptionExtra:
+      locale === 'pl'
+        ? 'Powietrze, AiO 240 i 360 mm oraz obieg custom w porównaniu.'
+        : 'Air towers, 240 and 360 mm AiOs and custom loops compared.',
+    titleHints:
+      locale === 'pl'
+        ? ['powietrze, AiO czy obieg custom']
+        : ['air coolers, AiOs and custom loops'],
+  });
 }
 
 export default async function CoolingPage({ params }: { params: Promise<Params> }) {

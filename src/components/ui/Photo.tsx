@@ -39,6 +39,12 @@ export function Photo({
   const photo = getPhoto(slug);
   if (!photo) return null;
 
+  /* Intrinsic size from the frame's ratio at the fallback width. The frame already
+     reserves the space; the attributes also let the browser and crawlers know the
+     shape before any CSS arrives. */
+  const [ratioW, ratioH] = ratio.split('/').map(Number);
+  const height = ratioW && ratioH ? Math.round((1200 * ratioH) / ratioW) : 675;
+
   const srcSet = (extension: 'avif' | 'webp') =>
     WIDTHS.map((width) => `${asset(`/photos/${slug}-${width}.${extension}`)} ${width}w`).join(', ');
 
@@ -55,6 +61,8 @@ export function Photo({
         <img
           src={asset(`/photos/${slug}-1200.webp`)}
           alt={t(photo.alt, locale)}
+          width={1200}
+          height={height}
           /* The hero loads eagerly and is fetched at high priority; everything
              below the fold waits until it is near the viewport. */
           loading={priority ? 'eager' : 'lazy'}

@@ -4,9 +4,9 @@ import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader, SectionHeading } from '@/components/layout/PageHeader';
 import { VideoCard } from '@/components/widgets/VideoCard';
 import { getDictionary } from '@/i18n';
-import { isLocale, locales, localeTags, type Locale } from '@/i18n/config';
+import { isLocale, locales, type Locale } from '@/i18n/config';
 import { videos, videosByCategory, type VideoCategory } from '@/lib/videos';
-import { absoluteLocaleUrl, canonicalUrl, ogImage, seoDescription, seoTitle } from '@/lib/site';
+import { pageMetadata } from '@/lib/site';
 
 type Params = { locale: string };
 
@@ -19,17 +19,17 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
-    title: seoTitle(dict.widgets.videosTitle, locale),
-    description: seoDescription(dict.widgets.videosLead),
-    alternates: {
-      canonical: canonicalUrl(locale, '/filmy'),
-      languages: Object.fromEntries(
-        locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, '/filmy')]),
-      ),
-    },
-    openGraph: { url: absoluteLocaleUrl(locale, '/filmy'), images: [ogImage] },
-  };
+  return pageMetadata({
+    locale,
+    path: '/filmy',
+    label: dict.widgets.videosTitle,
+    description: dict.widgets.videosLead,
+    titleHints: locale === 'pl' ? ['filmy o składaniu komputera'] : ['videos on building a PC'],
+    cta:
+      locale === 'pl'
+        ? ['Obejrzyj i porównaj z poradnikami.']
+        : ['Watch and compare with the guides.'],
+  });
 }
 
 const CATEGORY_ORDER: VideoCategory[] = [
