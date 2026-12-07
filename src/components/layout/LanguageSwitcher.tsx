@@ -37,7 +37,7 @@ export function LanguageSwitcher({ locale, className }: { locale: Locale; classN
                     : `${code.toUpperCase()}: ${dict.language.switchTo(localeNames[code])}`
                 }
                 className={cn(
-                  'flex items-center px-3 font-mono text-xs font-semibold uppercase transition-colors focus-ring-inset',
+                  'flex items-center px-3 font-mono text-xs font-semibold uppercase transition-colors focus-ring-inset max-[359px]:px-2',
                   isActive
                     ? 'bg-accent text-text-on-brand'
                     : 'text-text-secondary hover:bg-bg-muted hover:text-text-primary',

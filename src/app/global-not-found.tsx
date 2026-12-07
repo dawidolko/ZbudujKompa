@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   title: dict.common.notFoundTitle,
   robots: { index: false, follow: true },
   referrer: 'strict-origin-when-cross-origin',
+  manifest: '/manifest.webmanifest',
 };
 
 /**
@@ -26,6 +27,9 @@ export const metadata: Metadata = {
  * The illustration is an idle fan and a dead diagnostic LED, which fits the
  * subject and, more usefully, reads as "nothing here" rather than as an error
  * the visitor caused.
+ *
+ * It links the Polish web app manifest and loads public/pwa.js like the
+ * localised pages, so the service worker is registered from here too.
  */
 export default function GlobalNotFound() {
   return (
@@ -34,6 +38,7 @@ export default function GlobalNotFound() {
         <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script dangerouslySetInnerHTML={{ __html: a11yInitScript }} />
+        <script src="/pwa.js" defer></script>
       </head>
       <body>
         <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4 py-20 text-center">

@@ -13,8 +13,10 @@ export const site = {
   repository: 'https://github.com/dawidolko/ZbudujKompa',
   author: 'Dawid Olko',
   authorUrl: 'https://dawidolko.pl',
-  /** GitHub Sponsors page, linked from the footer for anyone who wants to support the site. */
+  /** GitHub Sponsors page, linked from the footer and the header support panel. */
   sponsorUrl: 'https://github.com/sponsors/dawidolko',
+  /** Buy Coffee page, the one-time alternative next to GitHub Sponsors. */
+  coffeeUrl: 'https://buycoffee.to/dawidolko',
   locale: 'pl-PL',
 } as const;
 

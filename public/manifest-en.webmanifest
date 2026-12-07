@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "ZbudujKompa — build your PC with confidence",
+  "short_name": "ZbudujKompa",
+  "description": "PC building guides, AMD and Intel platform comparisons, cooling advice and reference builds.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/en/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b2a22",
+  "theme_color": "#0b2a22",
+  "categories": ["education", "productivity", "utilities"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1017,6 +1017,21 @@ export const pl: Dictionary = {
     lead: 'Co ten serwis robi, żeby był używalny dla każdego, i gdzie ma braki.',
   },
 
+  support: {
+    title: 'Wesprzyj projekt',
+    pitch: 'Podoba Ci się? Wesprzyj rozwój ZbudujKompa.',
+    navLabel: 'Wesprzyj',
+    navTitle: 'Wesprzyj projekt',
+    panelPitch: 'Podoba Ci się? Wesprzyj rozwój',
+    sponsorsNote: 'co miesiąc lub jednorazowo',
+    coffeeNote: 'jednorazowo, BLIK lub kartą',
+    newTab: '(otwiera się w nowej karcie)',
+  },
+
+  pwa: {
+    install: 'Zainstaluj aplikację',
+  },
+
   common: {
     readMore: 'Czytaj więcej',
     learnMore: 'Dowiedz się więcej',
@@ -1028,7 +1043,6 @@ export const pl: Dictionary = {
     close: 'Zamknij',
     loading: 'Wczytywanie…',
     externalLink: 'Otwiera się w nowej karcie',
-    support: 'Wesprzyj projekt',
     lastUpdated: 'Ostatnia aktualizacja',
     notFoundTitle: 'Nie znaleziono strony',
     notFoundLead: 'Ta strona nie istnieje. Mogła zostać przeniesiona lub przemianowana.',

@@ -72,7 +72,7 @@ export function ThemeToggle({ locale, className }: { locale: Locale; className?:
          "dark mode, pressed" rather than leaving the current theme implicit. */
       aria-pressed={theme === 'dark'}
       className={cn(
-        'inline-flex w-12 items-center justify-center text-text-secondary',
+        'inline-flex w-12 items-center justify-center text-text-secondary max-[359px]:w-11',
         'transition-colors hover:bg-bg-muted hover:text-text-primary focus-ring-inset',
         className,
       )}

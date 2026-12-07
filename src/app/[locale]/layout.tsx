@@ -14,6 +14,7 @@ import { ChatWidget } from '@/components/chat/ChatWidget';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { absoluteLocaleUrl, canonicalUrl, ogImage, site } from '@/lib/site';
 import { CONTENT_SECURITY_POLICY } from '@/lib/csp';
+import { asset } from '@/lib/utils';
 import { getDictionary } from '@/i18n';
 import {
   defaultLocale,
@@ -67,6 +68,7 @@ export async function generateMetadata({
     },
     description: dict.meta.siteDescription,
     keywords: [...dict.meta.keywords],
+    manifest: asset(locale === 'en' ? '/manifest-en.webmanifest' : '/manifest.webmanifest'),
     alternates: {
       canonical: canonicalUrl(locale, '/'),
       languages: {
@@ -113,6 +115,10 @@ export async function generateMetadata({
  * right value into the `lang` attribute of the served HTML. Setting it
  * client-side would leave crawlers and assistive technology reading the page
  * in the wrong language.
+ *
+ * Each language links its own web app manifest through generateMetadata, and
+ * the head loads the shared floating support button and public/pwa.js, which
+ * registers the service worker and drives the footer install button.
  */
 export default async function LocaleLayout({
   children,
@@ -141,6 +147,8 @@ export default async function LocaleLayout({
         <script dangerouslySetInnerHTML={{ __html: a11yInitScript }} />
         {/* Hides prices past their age limit before anything is painted. */}
         <script dangerouslySetInnerHTML={{ __html: priceAgeScript() }} />
+        <script src="/support/support-button.js" defer></script>
+        <script src="/pwa.js" defer></script>
       </head>
       <body className="flex min-h-dvh flex-col">
         {/* Re-applies the theme after a client-side navigation, which is where

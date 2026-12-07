@@ -301,7 +301,7 @@ ZbudujKompa/
 │   └── scripts/           # Brand assets, photo pipeline, chat key, secret scanning
 ├── docs/screenshots/      # README imagery
 ├── scripts/               # Twice-monthly price refresh through SerpApi
-├── public/                # Icons, OG image, photos, videos, manifest, CNAME
+├── public/                # Icons, photos, videos, manifests, service worker, CNAME
 ├── src/
 │   ├── app/
 │   │   ├── [locale]/      # Every content route, both languages
@@ -330,13 +330,15 @@ ZbudujKompa/
 └── tests/                 # Chat, compatibility, calculators, prices, theme, interaction, a11y
 ```
 
-### Three decisions worth knowing
+### Four decisions worth knowing
 
 **The document shell lives in `[locale]/layout.tsx`, not the root layout.** The `lang` attribute has to be correct in the _served_ HTML, and the locale segment is the only place that knows the language.
 
 **Navigation, sitemap and routes derive from the data modules.** Adding a socket to `src/lib/sockets.ts` puts it in the menu, the footer, the sitemap and its own generated page. There is no second list to keep in step.
 
 **The theme is an attribute, re-applied after navigation.** Each locale renders its own `<html>`, and Next.js treats a link between them as a client-side navigation — so the new document's `<head>` script never runs and React drops the attribute. A blocking script handles the cold load and [`ThemeScript`](src/components/layout/ThemeScript.tsx) handles the soft navigation. Both halves are needed; [five tests](tests/theme.spec.mjs) cover the combinations.
+
+**The site installs as an app, with a hand-written service worker.** Pages and price data are fetched network-first, so a reader never sees stale prices while online; only the content-hashed files under `/_next/static/` are served from the cache first. See [`.docs/architecture.md`](.docs/architecture.md).
 
 ---
 
@@ -358,7 +360,7 @@ Photographs are credited in [`public/photos/CREDITS.md`](public/photos/CREDITS.m
 
 ## 💖 Support
 
-ZbudujKompa is free, has no ads and no tracking. If it helped you choose parts, you can support further work through [GitHub Sponsors](https://github.com/sponsors/dawidolko). The same link sits in the footer of every page.
+ZbudujKompa is free, has no ads and no tracking. If it helped you choose parts, you can support further work through [GitHub Sponsors](https://github.com/sponsors/dawidolko) (monthly or one-time) or [Buy Coffee](https://buycoffee.to/dawidolko) (one-time, BLIK or card). Both links sit in the footer of every page, in the header's support panel and in the floating heart button.
 
 ## 📄 License
 

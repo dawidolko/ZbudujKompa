@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: asset('/apple-touch-icon.png'), sizes: '180x180' }],
   },
-  manifest: asset('/site.webmanifest'),
+  manifest: asset('/manifest.webmanifest'),
   formatDetection: { telephone: false },
 };
 

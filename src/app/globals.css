@@ -792,8 +792,11 @@
      of the same grid cell, so larger text can push the block taller but can
      never be cut off.
      ========================================================================= */
+  /* One column that may shrink below its content, so the drawing bleeding
+     into the gutters cannot widen the page on a 320 px screen. */
   .hero-stage {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .hero-copy {
     position: relative;
@@ -1292,4 +1295,305 @@ html {
 }
 .snap-row > * {
   scroll-snap-align: start;
+}
+
+/* =============================================================================
+   Support placements and the installable app
+
+   The footer's support block, the header's support cell with its sheet, the
+   support section at the end of the mobile menu, the footer install button
+   and the update notice of public/pwa.js. They are written outside the
+   Tailwind layers, so the hidden state of the install button cannot be
+   undone by a utility class.
+   ============================================================================= */
+.support-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  max-width: 30rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.support-choice,
+.footer-install,
+.support-option {
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 150ms ease-out,
+    border-color 150ms ease-out,
+    background-color 150ms ease-out;
+}
+
+.support-choice,
+.footer-install {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  background-color: transparent;
+  font-size: var(--text-sm);
+}
+
+.support-choice {
+  display: flex;
+  justify-content: center;
+}
+
+.support-choice:hover,
+.footer-install:hover,
+.support-option:hover {
+  border-color: var(--border-brand);
+  color: var(--text-brand);
+}
+
+.support-choice:focus-visible,
+.footer-install:focus-visible,
+.support-option:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.support-choice svg,
+.footer-install svg,
+.support-option svg {
+  flex: none;
+}
+
+.footer-install {
+  display: none;
+}
+
+html[data-pwa] .footer-install {
+  display: inline-flex;
+}
+
+.support-heart {
+  display: inline-flex;
+  flex: none;
+  color: #b4234f;
+}
+
+:root[data-theme='dark'] .support-heart,
+.mask .support-heart {
+  color: #ff8fb3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .support-heart {
+    color: #ff8fb3;
+  }
+}
+
+.nav-support {
+  position: relative;
+  display: none;
+  border-right: 1px solid var(--border-subtle);
+}
+
+@media (width >= 48rem) {
+  .nav-support {
+    display: flex;
+  }
+}
+
+.support-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 3rem;
+  padding: 0 0.875rem;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 150ms ease-out,
+    background-color 150ms ease-out;
+}
+
+.support-pill:hover,
+.support-pill[aria-expanded='true'] {
+  background-color: var(--bg-muted);
+  color: var(--text-primary);
+}
+
+.support-panel {
+  position: absolute;
+  z-index: 60;
+  top: 100%;
+  right: 0;
+  display: grid;
+  gap: 0.5rem;
+  width: min(20rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent-fg);
+  background-color: var(--surface-raised);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-lg);
+  animation: support-drop 150ms var(--ease-out-quint);
+}
+
+.support-panel[hidden] {
+  display: none;
+}
+
+.support-panel-pitch {
+  margin-bottom: 0.25rem;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.support-option {
+  display: flex;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.875rem;
+  background-color: var(--surface);
+  white-space: normal;
+}
+
+.support-option-text {
+  display: grid;
+  gap: 2px;
+  line-height: 1.25;
+}
+
+.support-option-text strong {
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.support-option-text small {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+.menu-support {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  padding-bottom: 7rem;
+  border-top: 1px solid var(--border-default);
+}
+
+.menu-support-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.menu-support .support-option {
+  width: 100%;
+  min-height: 3.5rem;
+}
+
+@keyframes support-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .support-panel {
+    animation: none;
+  }
+}
+
+@media (width < 80rem) {
+  .support-pill {
+    width: 3rem;
+    padding: 0;
+  }
+
+  .support-pill-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 1540px) {
+  .site-footer {
+    padding-bottom: 8rem;
+  }
+}
+
+.pwa-toast {
+  position: fixed;
+  z-index: 70;
+  inset-inline: 76px 92px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 32rem;
+  margin-inline: auto;
+  padding: 0.75rem 0.75rem 0.75rem 1rem;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent-fg);
+  background-color: var(--surface-raised);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--text-sm);
+}
+
+.pwa-toast p {
+  flex: 1;
+  margin: 0;
+}
+
+.pwa-toast button {
+  flex: none;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  background-color: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pwa-toast button:hover {
+  border-color: var(--border-brand);
+  color: var(--text-brand);
+}
+
+.pwa-toast button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.pwa-toast .pwa-toast-action {
+  padding: 0 1rem;
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--text-on-brand);
+}
+
+.pwa-toast .pwa-toast-action:hover {
+  border-color: var(--accent-hover);
+  background-color: var(--accent-hover);
+  color: var(--text-on-brand);
 }

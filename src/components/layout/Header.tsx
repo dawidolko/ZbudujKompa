@@ -10,6 +10,7 @@ import { localePath, type Locale } from '@/i18n/config';
 import { navigation } from '@/lib/navigation';
 import { cn, t } from '@/lib/utils';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { MenuSupport, NavSupport } from './NavSupport';
 import { ThemeToggle } from './ThemeToggle';
 
 /**
@@ -26,6 +27,9 @@ import { ThemeToggle } from './ThemeToggle';
  *     with the links inside the panel.
  *   - The mobile panel sets aria-modal and traps nothing — it is a disclosure,
  *     not a dialog, so the page behind it stays reachable by scroll.
+ *
+ * The support cell (NavSupport) sits before the language switch from 768 px
+ * up, and the mobile panel ends with the same two support options.
  */
 export function Header({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
@@ -114,7 +118,7 @@ export function Header({ locale }: { locale: Locale }) {
       <div className="flex h-14 items-stretch">
         <Link
           href={localePath(locale)}
-          className="mask flex shrink-0 items-center px-4 focus-ring-inset"
+          className="mask flex shrink-0 items-center px-4 focus-ring-inset max-[359px]:px-3"
           aria-label={`ZbudujKompa — ${dict.nav.home}`}
         >
           <Logo />
@@ -238,6 +242,7 @@ export function Header({ locale }: { locale: Locale }) {
           >
             {dict.services.navLabel}
           </Link>
+          <NavSupport text={dict.support} />
           <LanguageSwitcher locale={locale} />
           <ThemeToggle locale={locale} className="border-l border-border-subtle" />
 
@@ -247,7 +252,7 @@ export function Header({ locale }: { locale: Locale }) {
             aria-controls={`${headerId}-mobile`}
             aria-label={mobileOpen ? dict.nav.closeMenu : dict.nav.openMenu}
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="inline-flex w-12 items-center justify-center border-l border-border-subtle text-text-secondary transition-colors hover:bg-bg-muted hover:text-text-primary focus-ring-inset lg:hidden"
+            className="inline-flex w-12 items-center justify-center border-l border-border-subtle text-text-secondary transition-colors hover:bg-bg-muted hover:text-text-primary focus-ring-inset max-[359px]:w-11 lg:hidden"
           >
             {mobileOpen ? <CloseIcon className="size-5" /> : <MenuIcon className="size-5" />}
           </button>
@@ -291,6 +296,8 @@ export function Header({ locale }: { locale: Locale }) {
               </li>
             ))}
           </ul>
+
+          <MenuSupport text={dict.support} />
         </nav>
       </div>
     </header>

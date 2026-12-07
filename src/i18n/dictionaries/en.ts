@@ -989,6 +989,21 @@ export const en = {
     lead: 'What this site does to stay usable for everyone, and where it falls short.',
   },
 
+  support: {
+    title: 'Support the project',
+    pitch: "Like it? Support ZbudujKompa's development.",
+    navLabel: 'Support',
+    navTitle: 'Support the project',
+    panelPitch: 'Like it? Support development',
+    sponsorsNote: 'monthly or one-time',
+    coffeeNote: 'one-time, BLIK or card',
+    newTab: '(opens in a new tab)',
+  },
+
+  pwa: {
+    install: 'Install app',
+  },
+
   common: {
     readMore: 'Read more',
     learnMore: 'Learn more',
@@ -1000,7 +1015,6 @@ export const en = {
     close: 'Close',
     loading: 'Loading…',
     externalLink: 'Opens in a new tab',
-    support: 'Support the project',
     lastUpdated: 'Last updated',
     notFoundTitle: 'Page not found',
     notFoundLead: 'This page does not exist. It may have been moved or renamed.',

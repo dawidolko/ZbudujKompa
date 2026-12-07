@@ -16,7 +16,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node .tools/scripts/stamp-sw.mjs out",
     "start": "next start",
     "serve": "npx --yes serve@latest out -l 3000",
     "lint": "eslint .",
