@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.1.0] - 2026-12-07
 
 ### Added
 
@@ -17,8 +17,28 @@ All notable changes to this project are documented here. The format follows
   worker stamped with the build version, an update notice and a footer install
   button shown only when the browser offers installation.
 - `.github/FUNDING.yml` lists GitHub Sponsors and Buy Coffee.
+- Complete per-page metadata from one helper: a 50 to 60 character title, a
+  140 to 160 character description, a self-referencing canonical, reciprocal
+  hreflang with x-default and full Open Graph and Twitter tags on every page.
+- The sitemap carries x-default alternates and real `lastmod` dates for
+  articles and guides.
+- WebApplication structured data on the configurator and both tools.
+- The price run log explains why a part got no price band.
+
+### Changed
+
+- JSON-LD escapes `<`, `>`, `&` and U+2028/U+2029, so no value can close its
+  script tag.
+- Photos and video thumbnails have width and height.
 
 ### Fixed
+
+- Shop titles and search terms are normalised before matching (case, Polish
+  letters, units and separators), and a feed miss says why results were
+  dropped.
+- The price refresh keeps every part that refreshed instead of discarding a
+  partial run, and stays within the search API's monthly quota.
+- The PSU page heading order.
 
 - The header no longer overflows a 320 px screen: below 360 px the logo,
   language links, theme toggle and menu button take slightly less room.

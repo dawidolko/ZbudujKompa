@@ -1,6 +1,6 @@
 {
   "name": "zbudujkompa",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "ZbudujKompa — bilingual PC building guide: platforms, cooling, reference builds and step-by-step instructions. Next.js 16, Tailwind CSS 4, fully static export.",
   "type": "module",
