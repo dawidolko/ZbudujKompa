@@ -14,41 +14,44 @@ import type { PriceRecord } from './price-types.ts';
  */
 export const priceRecords: Record<string, PriceRecord> = {
   'ryzen-5-7600': {
-    min: 720,
-    max: 809,
+    min: 649,
+    max: 849,
     tier: 'value',
-    checkedAt: '2026-11-21',
+    checkedAt: '2026-12-17',
     sources: [
       {
         label: 'Komputronik.pl',
-        url: 'https://www.google.pl/search?ibp=oshop&q=AMD Ryzen 5 7600&prds=catalogid:15649429508520211300,productid:4434757629732034504,headlineOfferDocid:16337966393425749199,imageDocid:4766575350231165040,rds:PC_8668203288417062033|PROD_PC_8668203288417062033,gpcid:8668203288417062033,mid:576462502699634545,pvt:hg&hl=pl&gl=pl&udm=28',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Procesor AMD Ryzen 5 7600&prds=catalogid:15649429508520211300,productid:4434757629732034504,headlineOfferDocid:16337966393425749199,imageDocid:4766575350231165040,rds:PC_2845313372533158794|PROD_PC_2845313372533158794,gpcid:1847207893197067504,mid:576462892685201247,pvt:hg&hl=pl&gl=pl&udm=28',
       },
       {
-        label: 'Morele.net',
-        url: 'https://www.google.pl/search?ibp=oshop&q=AMD Ryzen 5 7600&prds=catalogid:8923206814553419003,productid:2557731187487065769,headlineOfferDocid:7698406833508906740,imageDocid:13163681745773986733,rds:PC_4629225366025754053|PROD_PC_4629225366025754053,gpcid:4629225366025754053,mid:576462898592099065,pvt:hg&hl=pl&gl=pl&udm=28',
+        label: 'balta.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Procesor AMD Ryzen 5 7600&prds=catalogid:15649429508520211300,productid:4434757629732034504,headlineOfferDocid:15475261702328672060,imageDocid:4766575350231165040,rds:PC_2845313372533158794|PROD_PC_2845313372533158794,gpcid:1847207893197067504,mid:576462892685201247,pvt:hg&hl=pl&gl=pl&udm=28',
       },
       {
-        label: 'Allegro',
-        url: 'https://www.google.pl/search?ibp=oshop&q=AMD Ryzen 5 7600&prds=catalogid:13167775704470394617,productid:15159419962763418522,headlineOfferDocid:12872058678236986886,imageDocid:4872238539297090872,rds:PC_658759547135548271|PROD_PC_658759547135548271,gpcid:658759547135548271,mid:576462563317822275,pvt:hg&hl=pl&gl=pl&udm=28',
+        label: 'Taniomania.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Procesor AMD Ryzen 5 7600&prds=catalogid:15649429508520211300,productid:4434757629732034504,headlineOfferDocid:9562910317689319161,imageDocid:4766575350231165040,rds:PC_2845313372533158794|PROD_PC_2845313372533158794,gpcid:1847207893197067504,mid:576462892685201247,pvt:hg&hl=pl&gl=pl&udm=28',
       },
     ],
   },
   'ryzen-7-7800x3d': {
-    min: 1349,
-    max: 1365,
+    min: 1352,
+    max: 1419,
     tier: 'high',
-    checkedAt: '2026-11-21',
+    checkedAt: '2026-12-17',
     sources: [
       {
-        label: 'Ceneo',
-        url: 'https://www.ceneo.pl/151188370',
+        label: 'x-kom.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Procesor AMD Ryzen 7 7800X3D&prds=catalogid:13774179635043640919,productid:14430298743801195627,headlineOfferDocid:1975232631876619560,imageDocid:11459202063279520930,rds:PC_7249218054944417750|PROD_PC_7249218054944417750,gpcid:7249218054944417750,mid:576462917244243429,pvt:hg&hl=pl&gl=pl&udm=28',
       },
       {
-        label: 'Morele',
-        url: 'https://www.morele.net/wyszukiwarka/?q=amd+ryzen+7+7800x3d',
+        label: 'Sferis.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Procesor AMD Ryzen 7 7800X3D&prds=catalogid:13774179635043640919,productid:14430298743801195627,headlineOfferDocid:3797926505877407670,imageDocid:11459202063279520930,rds:PC_7249218054944417750|PROD_PC_7249218054944417750,gpcid:7249218054944417750,mid:576462917244243429,pvt:hg&hl=pl&gl=pl&udm=28',
+      },
+      {
+        label: 'Xlap24.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Procesor AMD Ryzen 7 7800X3D&prds=productid:5679649006830222180,headlineOfferDocid:5679649006830222180,imageDocid:421248674213727342,rds:PC_7249218054944417750|PROD_PC_7249218054944417750,pvt:hg&hl=pl&gl=pl&udm=28',
       },
     ],
-    note: 'Six shops at 1349 zł and Komputronik at 1365 zł. A single Amazon.pl offer at 1314 zł was left out.',
   },
   'ryzen-7-9700x': {
     min: 1169,
@@ -68,38 +71,42 @@ export const priceRecords: Record<string, PriceRecord> = {
     note: 'x-kom, Morele, Media Expert and Euro at 1199 zł, in stock.',
   },
   'ryzen-9-9950x': {
-    min: 2035,
-    max: 2349,
+    min: 2099,
+    max: 2299,
     tier: 'flagship',
-    checkedAt: '2026-11-06',
+    checkedAt: '2026-12-17',
     sources: [
       {
-        label: 'Ceneo',
-        url: 'https://www.ceneo.pl/;szukaj-ryzen+9+9950x',
+        label: 'x-kom.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Procesor AMD Ryzen 9 9950X&prds=catalogid:3384584436670908380,productid:1850525628285529174,headlineOfferDocid:17224907431730078371,imageDocid:14298848252043252130,rds:PC_14964735869691648539|PROD_PC_14964735869691648539,gpcid:2315219027583090475,pvt:hg&hl=pl&gl=pl&udm=28',
       },
       {
-        label: 'x-kom',
-        url: 'https://www.x-kom.pl/szukaj?q=ryzen%209%209950x',
+        label: 'Morele.net',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Procesor AMD Ryzen 9 9950X&prds=catalogid:1072543701605936526,productid:8948567973550670519,headlineOfferDocid:15758011166445008490,imageDocid:16450619305959233003,rds:PC_8476213027594585980|PROD_PC_8476213027594585980,gpcid:8476213027594585980,mid:576462916869658150,pvt:hg&hl=pl&gl=pl&udm=28',
+      },
+      {
+        label: 'Microless.com',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Procesor AMD Ryzen 9 9950X&prds=productid:8097050464348928844,headlineOfferDocid:8097050464348928844,imageDocid:4286310513285791216,pvt:hg&hl=pl&gl=pl&udm=28',
       },
     ],
   },
   'ryzen-7-8700g': {
-    min: 1105,
-    max: 1192,
+    min: 1140,
+    max: 1295,
     tier: 'midrange',
-    checkedAt: '2026-11-21',
+    checkedAt: '2026-12-17',
     sources: [
       {
-        label: 'Ceneo.pl',
-        url: 'https://www.google.pl/search?ibp=oshop&q=AMD Ryzen 7 8700G&prds=catalogid:1634578644493521773,productid:4149856303875599741,headlineOfferDocid:15542789865864779863,imageDocid:2903724306239126784,rds:PC_5921076765591036106|PROD_PC_5921076765591036106,gpcid:5921076765591036106,mid:576462576362934319,pvt:hg&hl=pl&gl=pl&udm=28',
+        label: 'IT made in Germany',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Procesor AMD Ryzen 7 8700G&prds=catalogid:4887716799948249667,productid:2327526794154880206,headlineOfferDocid:8501923352272959407,imageDocid:15300104428921875692,gpcid:10382859992255158034,pvt:hg&hl=pl&gl=pl&udm=28',
       },
       {
         label: 'Ceneo.pl',
-        url: 'https://www.google.pl/search?ibp=oshop&q=AMD Ryzen 7 8700G&prds=catalogid:1027265075811498551,productid:6113838667115846674,headlineOfferDocid:15804505564901153221,imageDocid:837412585780198397,rds:PC_12177506634110362820|PROD_PC_12177506634110362820,gpcid:12177506634110362820,mid:576462567153397628,pvt:hg&hl=pl&gl=pl&udm=28',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Procesor AMD Ryzen 7 8700G&prds=catalogid:1634578644493521773,productid:4149856303875599741,headlineOfferDocid:15084926484031378463,imageDocid:12963776161230415179,rds:PC_12626827138090821922|PROD_PC_12626827138090821922,gpcid:12626827138090821922,mid:576462914766877900,pvt:hg&hl=pl&gl=pl&udm=28',
       },
       {
-        label: 'Allegro',
-        url: 'https://www.google.pl/search?ibp=oshop&q=AMD Ryzen 7 8700G&prds=catalogid:3908869852271520880,productid:5384749675770347210,headlineOfferDocid:8865120734945400803,imageDocid:10817485652387950000,rds:PC_14085335091890070398|PROD_PC_14085335091890070398,gpcid:14085335091890070398,mid:576462771787911540,pvt:hg&hl=pl&gl=pl&udm=28',
+        label: 'Morele.net',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Procesor AMD Ryzen 7 8700G&prds=catalogid:1634578644493521773,productid:4149856303875599741,headlineOfferDocid:15383667911428821699,imageDocid:12963776161230415179,rds:PC_12626827138090821922|PROD_PC_12626827138090821922,gpcid:12626827138090821922,mid:576462914766877900,pvt:hg&hl=pl&gl=pl&udm=28',
       },
     ],
   },
@@ -223,17 +230,24 @@ export const priceRecords: Record<string, PriceRecord> = {
     note: 'x-kom, Media Expert, Euro and Neonet at 749 zł.',
   },
   'ryzen-9-7900x3d': {
-    min: 2249,
-    max: 2275,
+    min: 2159,
+    max: 2612,
     tier: 'flagship',
-    checkedAt: '2026-11-06',
+    checkedAt: '2026-12-17',
     sources: [
       {
-        label: 'Ceneo',
-        url: 'https://www.ceneo.pl/;szukaj-ryzen+9+7900x3d',
+        label: 'Ceneo.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Procesor AMD Ryzen 9 7900X3D&prds=catalogid:5398183657621880424,productid:7078774025075543727,headlineOfferDocid:10403055621065351523,imageDocid:2894455805246278185,rds:PC_3346203439961808841|PROD_PC_3346203439961808841,gpcid:14417057830611764851,mid:576462576458073990,pvt:hg&hl=pl&gl=pl&udm=28',
+      },
+      {
+        label: 'Morele.net',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Procesor AMD Ryzen 9 7900X3D&prds=catalogid:5398183657621880424,productid:7078774025075543727,headlineOfferDocid:9301431307804260952,imageDocid:2894455805246278185,rds:PC_3346203439961808841|PROD_PC_3346203439961808841,gpcid:14417057830611764851,mid:576462576458073990,pvt:hg&hl=pl&gl=pl&udm=28',
+      },
+      {
+        label: 'RTV Euro AGD',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Procesor AMD Ryzen 9 7900X3D&prds=catalogid:3429139788648418872,productid:11887402911577604005,headlineOfferDocid:5767199244585390863,imageDocid:17615105346382229466,rds:PC_14417057830611764851|PROD_PC_14417057830611764851,gpcid:12062720391140219829,pvt:hg&hl=pl&gl=pl&udm=28',
       },
     ],
-    note: 'Only three shops list the box; x-kom showed 2939 zł out of stock.',
   },
   'ryzen-9-9950x3d': {
     min: 2300,
@@ -388,22 +402,22 @@ export const priceRecords: Record<string, PriceRecord> = {
     ],
   },
   'x870e-tomahawk': {
-    min: 1425,
-    max: 1651,
+    min: 1685,
+    max: 1705,
     tier: 'high',
-    checkedAt: '2026-11-06',
+    checkedAt: '2026-12-17',
     sources: [
       {
-        label: 'Proline',
-        url: 'https://proline.pl/?qp=msi+mag+x870e+tomahawk+wifi',
+        label: 'balta.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=MSI MAG X870E TOMAHAWK WIFI&prds=productid:16162458712621319167,headlineOfferDocid:16162458712621319167,imageDocid:12706331159215350327,rds:PC_1350169524547223133|PROD_PC_1350169524547223133,pvt:hg&hl=pl&gl=pl&udm=28',
       },
       {
-        label: 'Morele',
-        url: 'https://www.morele.net/wyszukiwarka/?q=msi+mag+x870e+tomahawk+wifi',
+        label: 'x-kom.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=MSI MAG X870E TOMAHAWK WIFI&prds=catalogid:6473550658465680567,productid:5083726514457291385,headlineOfferDocid:1291547139395807722,imageDocid:4762160230188309608,rds:PC_6234493371923985860|PROD_PC_6234493371923985860,gpcid:6234493371923985860,mid:576462918108290882,pvt:hg&hl=pl&gl=pl&udm=28',
       },
       {
-        label: 'Ceneo',
-        url: 'https://www.ceneo.pl/;szukaj-msi+mag+x870e+tomahawk+wifi',
+        label: 'ERLI.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=MSI MAG X870E TOMAHAWK WIFI&prds=catalogid:9131213402322207451,productid:3096051177684253084,headlineOfferDocid:6925754017369291108,imageDocid:5087925120224272355,rds:PC_7977737576816789921|PROD_PC_7977737576816789921,gpcid:7977737576816789921,mid:576462576717720051,pvt:hg&hl=pl&gl=pl&udm=28',
       },
     ],
   },
@@ -426,18 +440,22 @@ export const priceRecords: Record<string, PriceRecord> = {
     note: 'x-kom listed it out of stock and the only Ceneo offer was 1437 zł from Allegro, which is no retail price.',
   },
   'b550-a-pro': {
-    min: 489,
-    max: 558,
+    min: 528,
+    max: 578,
     tier: 'budget',
-    checkedAt: '2026-11-06',
+    checkedAt: '2026-12-17',
     sources: [
       {
-        label: 'Ceneo',
-        url: 'https://www.ceneo.pl/;szukaj-msi+b550-a+pro',
+        label: 'Media Expert',
+        url: 'https://www.google.pl/search?ibp=oshop&q=MSI B550-A PRO&prds=catalogid:2131300993584190863,productid:8040415290667158710,headlineOfferDocid:7066166499618539813,imageDocid:15495548155729828655,rds:PC_2997181251712077326|PROD_PC_2997181251712077326,gpcid:2997181251712077326,mid:576462898617022446,pvt:hg&hl=pl&gl=pl&udm=28',
       },
       {
-        label: 'Morele',
-        url: 'https://www.morele.net/wyszukiwarka/?q=msi+b550-a+pro',
+        label: 'Amazon.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=MSI B550-A PRO&prds=catalogid:2131300993584190863,productid:8040415290667158710,headlineOfferDocid:3366521740712453180,imageDocid:15495548155729828655,rds:PC_2997181251712077326|PROD_PC_2997181251712077326,gpcid:2997181251712077326,mid:576462898617022446,pvt:hg&hl=pl&gl=pl&udm=28',
+      },
+      {
+        label: 'tradimerce.erli.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=MSI B550-A PRO&prds=catalogid:3659077659079456913,productid:10435879438559267188,headlineOfferDocid:17328815104825384711,imageDocid:335471311691576976,gpcid:4216136001956724409,mid:576462918752617745,pvt:hg&hl=pl&gl=pl&udm=28',
       },
     ],
   },
@@ -998,18 +1016,22 @@ export const priceRecords: Record<string, PriceRecord> = {
     ],
   },
   'arc-b580': {
-    min: 1798,
-    max: 1799,
+    min: 1799,
+    max: 2049,
     tier: 'budget',
-    checkedAt: '2026-11-06',
+    checkedAt: '2026-12-17',
     sources: [
       {
-        label: 'Ceneo',
-        url: 'https://www.ceneo.pl/;szukaj-intel+arc+b580',
+        label: 'Allegro',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Intel Arc B580&prds=catalogid:8435769504057362549,productid:10101964785815100802,headlineOfferDocid:5397014016646242804,imageDocid:14880223819462383729,rds:PC_1660761683735189307|PROD_PC_1660761683735189307,gpcid:1660761683735189307,mid:576462917836636825,pvt:hg&hl=pl&gl=pl&udm=28',
       },
       {
-        label: 'x-kom',
-        url: 'https://www.x-kom.pl/szukaj?q=arc%20b580',
+        label: 'Media Expert',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Intel Arc B580&prds=catalogid:3859208528761457002,productid:12106106471833250284,headlineOfferDocid:3970608852043978530,imageDocid:830478452316517041,rds:PC_927538535564623274|PROD_PC_927538535564623274,gpcid:927538535564623274,mid:576462896431762221,pvt:hg&hl=pl&gl=pl&udm=28',
+      },
+      {
+        label: 'Proshop.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Intel Arc B580&prds=catalogid:5048834692314011597,productid:4994042750717235651,headlineOfferDocid:16193488490969917864,imageDocid:9480978262451129561,rds:PC_6128764626812351150|PROD_PC_6128764626812351150,gpcid:6128764626812351150,mid:576462860399495084,pvt:hg&hl=pl&gl=pl&udm=28',
       },
     ],
   },
@@ -1310,18 +1332,22 @@ export const priceRecords: Record<string, PriceRecord> = {
     ],
   },
   'mpg-a1000g': {
-    min: 499,
-    max: 559,
+    min: 500,
+    max: 579,
     tier: 'value',
-    checkedAt: '2026-11-06',
+    checkedAt: '2026-12-17',
     sources: [
       {
-        label: 'Ceneo',
-        url: 'https://www.ceneo.pl/;szukaj-msi+mpg+a1000g+pcie5',
+        label: 'Proshop.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=MSI MPG A1000G PCIE5&prds=catalogid:12850104338967009312,productid:6227707667429369530,headlineOfferDocid:2599463435864599726,imageDocid:327851096958871755,rds:PC_327612714245586823|PROD_PC_327612714245586823,gpcid:327612714245586823,mid:576462892695691020,pvt:hg&hl=pl&gl=pl&udm=28',
       },
       {
-        label: 'x-kom',
-        url: 'https://www.x-kom.pl/szukaj?q=msi%20mpg%20a1000g%20pcie5',
+        label: 'Sklep online MSI',
+        url: 'https://www.google.pl/search?ibp=oshop&q=MSI MPG A1000G PCIE5&prds=catalogid:14168768206158514930,productid:7990212929520259566,headlineOfferDocid:4963781903947667811,imageDocid:1824904338643302715,rds:PC_8458542304773142226|PROD_PC_8458542304773142226,gpcid:8458542304773142226,mid:576462918135584496,pvt:hg&hl=pl&gl=pl&udm=28',
+      },
+      {
+        label: 'Empik.com',
+        url: 'https://www.google.pl/search?ibp=oshop&q=MSI MPG A1000G PCIE5&prds=catalogid:5551972321523398777,productid:5811818942509930390,headlineOfferDocid:6220341982892725510,imageDocid:13029142322761536361,rds:PC_11938499465409283078|PROD_PC_11938499465409283078,gpcid:11938499465409283078,mid:576462693972672828,pvt:hg&hl=pl&gl=pl&udm=28',
       },
     ],
   },
@@ -1395,37 +1421,44 @@ export const priceRecords: Record<string, PriceRecord> = {
     ],
   },
   'define-7': {
-    min: 800,
+    min: 833,
     max: 889,
     tier: 'high',
-    checkedAt: '2026-11-06',
+    checkedAt: '2026-12-17',
     sources: [
       {
-        label: 'Ceneo',
-        url: 'https://www.ceneo.pl/;szukaj-fractal+design+define+7',
+        label: 'Neonet',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Fractal Design Define 7&prds=catalogid:3501532206490407763,productid:16584365643919864667,headlineOfferDocid:7472385174436985644,imageDocid:18070531467954753518,rds:PC_13847332516683251618|PROD_PC_13847332516683251618,gpcid:13847332516683251618,mid:576462809767951029,pvt:hg&hl=pl&gl=pl&udm=28',
       },
       {
-        label: 'x-kom',
-        url: 'https://www.x-kom.pl/szukaj?q=fractal%20design%20define%207',
+        label: 'Taniomania.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Fractal Design Define 7&prds=catalogid:15356105355308710883,productid:1845978484625543151,headlineOfferDocid:10479887551154712135,imageDocid:14428023412488482025,rds:PC_13847332516683251618|PROD_PC_13847332516683251618,gpcid:11839986833903031961,mid:576462809767951029,pvt:hg&hl=pl&gl=pl&udm=28',
+      },
+      {
+        label: 'Allegro',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Fractal Design Define 7&prds=catalogid:3501532206490407763,productid:16584365643919864667,headlineOfferDocid:7644903378362349372,imageDocid:18070531467954753518,rds:PC_13847332516683251618|PROD_PC_13847332516683251618,gpcid:13847332516683251618,mid:576462809767951029,pvt:hg&hl=pl&gl=pl&udm=28',
       },
     ],
   },
   terra: {
-    min: 965,
-    max: 1209,
+    min: 853,
+    max: 899,
     tier: 'high',
-    checkedAt: '2026-11-06',
+    checkedAt: '2026-12-17',
     sources: [
       {
-        label: 'Ceneo',
-        url: 'https://www.ceneo.pl/;szukaj-fractal+design+terra',
+        label: 'Media Expert',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Fractal Design Terra&prds=catalogid:809029413161409469,productid:17541232904974014024,headlineOfferDocid:16655135067630297934,imageDocid:14202099256931773970,rds:PC_3838637411682838506|PROD_PC_3838637411682838506,gpcid:2131747960284140168,pvt:hg&hl=pl&gl=pl&udm=28',
       },
       {
-        label: 'Morele',
-        url: 'https://www.morele.net/wyszukiwarka/?q=fractal+design+terra',
+        label: 'Amazon.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Fractal Design Terra&prds=catalogid:12180591755776721511,productid:1116513930727106405,headlineOfferDocid:370511967143119045,imageDocid:4220229076428784664,rds:PC_14742621546085635998|PROD_PC_14742621546085635998,gpcid:14742621546085635998,mid:576462895424743110,pvt:hg&hl=pl&gl=pl&udm=28',
+      },
+      {
+        label: 'Empik.com',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Fractal Design Terra&prds=catalogid:12180591755776721511,productid:1116513930727106405,headlineOfferDocid:8076470507171185017,imageDocid:4220229076428784664,rds:PC_14742621546085635998|PROD_PC_14742621546085635998,gpcid:14742621546085635998,mid:576462895424743110,pvt:hg&hl=pl&gl=pl&udm=28',
       },
     ],
-    note: 'Silver from one shop, Jade from three. x-kom listed every colour out of stock.',
   },
   'node-304': {
     min: 399,
@@ -1490,18 +1523,22 @@ export const priceRecords: Record<string, PriceRecord> = {
     note: 'One white unit on Ceneo. Morele sells the RGB version at 699 to 769 zł.',
   },
   'meshify-2-compact': {
-    min: 476,
-    max: 589,
+    min: 533,
+    max: 669,
     tier: 'midrange',
-    checkedAt: '2026-11-06',
+    checkedAt: '2026-12-17',
     sources: [
       {
-        label: 'Ceneo',
-        url: 'https://www.ceneo.pl/;szukaj-fractal+design+meshify+2+compact',
+        label: 'RTV Euro AGD',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Fractal Design Meshify 2 Compact&prds=catalogid:7645087818678836099,productid:448360210315447550,headlineOfferDocid:12048877103670711165,imageDocid:9144159622142248827,rds:PC_8273815255313386084|PROD_PC_8273815255313386084,gpcid:8273815255313386084,mid:576462737558463769,pvt:hg&hl=pl&gl=pl&udm=28',
       },
       {
-        label: 'x-kom',
-        url: 'https://www.x-kom.pl/szukaj?q=meshify%202%20compact',
+        label: 'Morele.net',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Fractal Design Meshify 2 Compact&prds=catalogid:7645087818678836099,productid:448360210315447550,headlineOfferDocid:933468392939779073,imageDocid:9144159622142248827,rds:PC_8273815255313386084|PROD_PC_8273815255313386084,gpcid:8273815255313386084,mid:576462737558463769,pvt:hg&hl=pl&gl=pl&udm=28',
+      },
+      {
+        label: 'Morele.net',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Fractal Design Meshify 2 Compact&prds=catalogid:7645087818678836099,productid:448360210315447550,headlineOfferDocid:10227670410117005764,imageDocid:9144159622142248827,rds:PC_8273815255313386084|PROD_PC_8273815255313386084,gpcid:8273815255313386084,mid:576462737558463769,pvt:hg&hl=pl&gl=pl&udm=28',
       },
     ],
   },
@@ -1547,18 +1584,22 @@ export const priceRecords: Record<string, PriceRecord> = {
     ],
   },
   'peerless-assassin-120': {
-    min: 172,
-    max: 199,
+    min: 125,
+    max: 159,
     tier: 'value',
-    checkedAt: '2026-11-06',
+    checkedAt: '2026-12-17',
     sources: [
       {
-        label: 'Ceneo',
-        url: 'https://www.ceneo.pl/;szukaj-thermalright+peerless+assassin+120+se',
+        label: 'Morele.net',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Thermalright Peerless Assassin 120 SE&prds=catalogid:14417007117653355500,productid:21439871675086313,headlineOfferDocid:5492144193849951177,imageDocid:8119596587221555749,rds:PC_5488615386803592977|PROD_PC_5488615386803592977,gpcid:5488615386803592977,mid:576462916411532596,pvt:hg&hl=pl&gl=pl&udm=28',
       },
       {
-        label: 'x-kom',
-        url: 'https://www.x-kom.pl/szukaj?q=peerless%20assassin%20120%20se',
+        label: 'Amazon.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Thermalright Peerless Assassin 120 SE&prds=catalogid:14417007117653355500,productid:21439871675086313,headlineOfferDocid:1608802150444942304,imageDocid:8119596587221555749,rds:PC_5488615386803592977|PROD_PC_5488615386803592977,gpcid:5488615386803592977,mid:576462916411532596,pvt:hg&hl=pl&gl=pl&udm=28',
+      },
+      {
+        label: 'techpaka.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Thermalright Peerless Assassin 120 SE&prds=catalogid:16814560649047873127,productid:15330293257181087283,headlineOfferDocid:4086579586826384400,imageDocid:11038177388119636660,gpcid:11194831749028846051,mid:576462918135864665,pvt:hg&hl=pl&gl=pl&udm=28',
       },
     ],
   },
@@ -1583,18 +1624,22 @@ export const priceRecords: Record<string, PriceRecord> = {
     ],
   },
   'nh-l12s': {
-    min: 293,
-    max: 293,
+    min: 324,
+    max: 339,
     tier: 'midrange',
-    checkedAt: '2026-11-06',
+    checkedAt: '2026-12-17',
     sources: [
       {
-        label: 'Ceneo',
-        url: 'https://www.ceneo.pl/;szukaj-noctua+nh-l12s',
+        label: 'RTV Euro AGD',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Noctua NH-L12S&prds=catalogid:10351524447996213475,productid:8975720437328210333,headlineOfferDocid:1059158434242696784,imageDocid:5954751204897743491,rds:PC_6417291916546028246|PROD_PC_6417291916546028246,gpcid:6417291916546028246,mid:576462575311553952,pvt:hg&hl=pl&gl=pl&udm=28',
       },
       {
-        label: 'Morele',
-        url: 'https://www.morele.net/wyszukiwarka/?q=noctua+nh-l12s',
+        label: 'Sferis - ERLI.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Noctua NH-L12S&prds=productid:16404014888130963828,headlineOfferDocid:16404014888130963828,imageDocid:11802870424812846230,rds:PC_6417291916546028246|PROD_PC_6417291916546028246,pvt:hg&hl=pl&gl=pl&udm=28',
+      },
+      {
+        label: 'Microless.com',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Noctua NH-L12S&prds=catalogid:10351524447996213475,productid:8975720437328210333,headlineOfferDocid:526512054781431212,imageDocid:5954751204897743491,rds:PC_6417291916546028246|PROD_PC_6417291916546028246,gpcid:6417291916546028246,mid:576462575311553952,pvt:hg&hl=pl&gl=pl&udm=28',
       },
     ],
   },
@@ -1709,17 +1754,24 @@ export const priceRecords: Record<string, PriceRecord> = {
     note: 'Only the ARGB White non-Pro was listed. The Pro 420 sells from 399 zł.',
   },
   'stock-wraith': {
-    min: 0,
-    max: 28,
+    min: 35,
+    max: 37,
     tier: 'budget',
-    checkedAt: '2026-11-06',
+    checkedAt: '2026-12-17',
     sources: [
       {
-        label: 'Ceneo',
-        url: 'https://www.ceneo.pl/;szukaj-amd+wraith+stealth',
+        label: 'Morele.net',
+        url: 'https://www.google.pl/search?ibp=oshop&q=AMD Wraith Stealth&prds=catalogid:1953027053418663739,productid:7304110247968421812,headlineOfferDocid:8916868200369076878,imageDocid:17288816950752236445,rds:PC_5074426293015544137|PROD_PC_5074426293015544137,gpcid:5074426293015544137,mid:576462581482148235,pvt:hg&hl=pl&gl=pl&udm=28',
+      },
+      {
+        label: 'Allegro',
+        url: 'https://www.google.pl/search?ibp=oshop&q=AMD Wraith Stealth&prds=productid:8674715690025526178,headlineOfferDocid:8674715690025526178,imageDocid:8883621707077862718,rds:PC_13742912446674444267|PROD_PC_13742912446674444267,pvt:hg&hl=pl&gl=pl&udm=28',
+      },
+      {
+        label: 'Allegro',
+        url: 'https://www.google.pl/search?ibp=oshop&q=AMD Wraith Stealth&prds=catalogid:14720218346181129716,productid:15235295917765602803,headlineOfferDocid:9854939598222132744,imageDocid:16617487175535254498,rds:PC_11379893147240411115|PROD_PC_11379893147240411115,gpcid:11379893147240411115,mid:576462917587685803,pvt:hg&hl=pl&gl=pl&udm=28',
       },
     ],
-    note: 'Free in a boxed Ryzen; the figures are the loose unit, refreshed like any other part.',
   },
   'core-i5-14400': {
     min: 699,
@@ -1812,17 +1864,24 @@ export const priceRecords: Record<string, PriceRecord> = {
     note: 'x-kom 559 zł only with a promo code; 599 zł regular.',
   },
   'liquid-freezer-iii-pro-360': {
-    min: 326,
-    max: 337,
+    min: 339,
+    max: 379,
     tier: 'midrange',
-    checkedAt: '2026-11-06',
+    checkedAt: '2026-12-17',
     sources: [
       {
-        label: 'Ceneo',
-        url: 'https://www.ceneo.pl/183982377',
+        label: 'Kaufland.pl - Morelenet',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Arctic Liquid Freezer III Pro 360&prds=productid:13610268331791836821,headlineOfferDocid:13610268331791836821,imageDocid:12469015700822322149,rds:PC_1973547613412656114|PROD_PC_1973547613412656114,pvt:hg&hl=pl&gl=pl&udm=28',
+      },
+      {
+        label: 'PCX Poland',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Arctic Liquid Freezer III Pro 360&prds=productid:9968262935479629053,headlineOfferDocid:9968262935479629053,imageDocid:8573868412429637225,pvt:hg&hl=pl&gl=pl&udm=28',
+      },
+      {
+        label: 'tradimerce.erli.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Arctic Liquid Freezer III Pro 360&prds=catalogid:5402817210475285621,productid:11382097313293762092,headlineOfferDocid:2555346226735099445,imageDocid:17665295396249492081,rds:PC_17226828761595793652|PROD_PC_17226828761595793652,gpcid:18244547720162187473,pvt:hg&hl=pl&gl=pl&udm=28',
       },
     ],
-    note: 'Ten offers on Ceneo for the black version, ACFRE00180A.',
   },
   'class:custom-loop': {
     min: null,
