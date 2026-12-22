@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- The update notice fits a phone: the words and the close button on one row,
+  "Refresh" over the full width below, so nothing runs out of the box at
+  320 px.
+
 ## [2.1.0] - 2026-12-07
 
 ### Added
