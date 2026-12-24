@@ -4,7 +4,7 @@
 
 # ZbudujKompa
 
-> 🚀 **Build your PC without guessing** - a bilingual, fully static reference site that explains the reasoning behind every hardware recommendation
+> **Build your PC without guessing** - a bilingual, fully static reference site that explains the reasoning behind every hardware recommendation
 
 **ZbudujKompa** is a reference site for anyone assembling a computer, published in Polish and English. It covers CPU platforms and sockets, cooling classes, a catalogue of real components, complete reference builds and step-by-step assembly guides — including installing Windows and Linux, which most build guides skip entirely. Each recommendation ships with the reasoning behind it rather than just the verdict.
 
@@ -18,27 +18,23 @@ There is no backend, no database and no tracking. Everything is prerendered to f
 ![WCAG](https://img.shields.io/badge/WCAG%202.2-AA-16A34A?logo=accessibleicon&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-**[Live site](https://zbudujkompa.dawidolko.pl/pl/)** · [Screenshots](#️-screenshots) · [Getting started](#-getting-started)
+**[Live site](https://zbudujkompa.dawidolko.pl/pl/)** · [Screenshots](#screenshots) · [Getting started](#getting-started)
 
----
+## Features
 
-## 🎯 Key Features
+- **Configurator**: Pick parts from a catalogue of 100 components and get live compatibility checks: socket, memory generation, VRM capacity, physical clearances and supply headroom, each explaining its reasoning
+- **Components**: Every part carries a checked Polish price range with its date and live links to Ceneo, Allegro and Amazon.pl, and a price is hidden once its check is over 45 days old, with the specifications that actually decide a build: cooler height, card length, module height
+- **Platforms**: Five AMD and Intel sockets with chipset tables and an honest verdict on which are still worth buying into
+- **Cooling**: Five cooling classes compared on heat handled, noise and price, with the trade-offs stated plainly
+- **Guides**: Fourteen step-by-step guides: assembly, first boot, BIOS, Windows and Linux installation, overclocking, quiet builds, diagnostics and maintenance
+- **Calculators**: Fourteen calculators covering supply sizing with ATX 3.x transients, physical clearance, running cost, acoustics, thermals, display bandwidth and memory latency, each showing its working
+- **Articles**: Analysis, buying advice, news and explainers, with perishable pieces flagged by age rather than presented as current indefinitely
+- **Assistant**: A docked chat assistant answering from a local knowledge base, with no API key required and an optional LLM layered on top
+- **Bilingual**: Every route exists in Polish and English with correct `hreflang`, `lang` and canonical URLs; Polish is the default
+- **Design**: Laid out as a hardware service manual: an interactive board drawing, a side index on guides, and datasheet tables, in both themes. See [Design](#design)
+- **Accessible**: WCAG 2.2 Level AA in both light and dark themes, checked page by page with an automated axe suite
 
-- 🧩 **Configurator** — Pick parts from a catalogue of 100 components and get live compatibility checks: socket, memory generation, VRM capacity, physical clearances and supply headroom, each explaining its reasoning
-- 🔩 **Components** — Every part carries a checked Polish price range with its date and live links to Ceneo, Allegro and Amazon.pl, and a price is hidden once its check is over 45 days old, with the specifications that actually decide a build: cooler height, card length, module height
-- 🖥️ **Platforms** — Five AMD and Intel sockets with chipset tables and an honest verdict on which are still worth buying into
-- ❄️ **Cooling** — Five cooling classes compared on heat handled, noise and price, with the trade-offs stated plainly
-- 📖 **Guides** — Fourteen step-by-step guides: assembly, first boot, BIOS, Windows and Linux installation, overclocking, quiet builds, diagnostics and maintenance
-- 🧮 **Calculators** — Fourteen calculators covering supply sizing with ATX 3.x transients, physical clearance, running cost, acoustics, thermals, display bandwidth and memory latency, each showing its working
-- 📰 **Articles** — Analysis, buying advice, news and explainers, with perishable pieces flagged by age rather than presented as current indefinitely
-- 💬 **Assistant** — A docked chat assistant answering from a local knowledge base, with no API key required and an optional LLM layered on top
-- 🌐 **Bilingual** — Every route exists in Polish and English with correct `hreflang`, `lang` and canonical URLs; Polish is the default
-- 🎨 **Design** — Laid out as a hardware service manual: an interactive board drawing, a side index on guides, and datasheet tables, in both themes. See [Design](#-design)
-- ♿ **Accessible** — WCAG 2.2 Level AA in both light and dark themes, checked page by page with an automated axe suite
-
----
-
-## 🖼️ Screenshots
+## Screenshots
 
 | Home page — dark theme                                                     | Home page — light theme                                                      |
 | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -50,9 +46,7 @@ There is no backend, no database and no tracking. Everything is prerendered to f
 
 Both themes meet WCAG 2.2 AA, and the choice survives a language switch.
 
----
-
-## 🎨 Design
+## Design
 
 ZbudujKompa reads as a hardware service manual printed on a circuit board. That follows from what the site is: a reference someone keeps open while building.
 
@@ -62,9 +56,7 @@ ZbudujKompa reads as a hardware service manual printed on a circuit board. That 
 - **Documentation layout.** Home page sections are numbered chapters with the title in the margin. Guides and articles keep a side index beside the text that marks the section being read. Procedures are numbered steps joined by one trace. Part lists are bills of materials with part numbers, not card grids, and tables are datasheets. The footer is a drawing's title block.
 - **Motion.** There is one moment: on load the traces route themselves from the connector to the parts. The finished drawing is the resting state, so with reduced motion or stopped animations you simply see it.
 
----
-
-## 🧩 Modules
+## Modules
 
 | Module                  | Description                                                                                                       | Stack                                          |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
@@ -76,24 +68,20 @@ ZbudujKompa reads as a hardware service manual printed on a circuit board. That 
 | **i18n**                | Locale config plus PL/EN dictionaries driving every route                                                         | `src/i18n`                                     |
 | **Accessibility panel** | In-page preference panel with its own test suite                                                                  | `src/components/layout/AccessibilityPanel.tsx` |
 
----
-
-## 🎬 Demo
+## Demo
 
 <p align="center">
   <img src="docs/readme/demo.webp" alt="ZbudujKompa: a short scroll through the live site" width="80%">
 </p>
 
----
-
-## 🛠️ Technology Stack
+## Technology Stack
 
 ### Frontend
 
-- **Next.js 16** — App Router with a full static export (`output: 'export'`)
-- **React 19** — Server and Client Components
-- **TypeScript 5.7** — `strict` mode; a type error fails the production build
-- **Tailwind CSS 4** — CSS-based configuration via `@tailwindcss/postcss`
+- **Next.js 16**: App Router with a full static export (`output: 'export'`)
+- **React 19**: Server and Client Components
+- **TypeScript 5.7**: `strict` mode; a type error fails the production build
+- **Tailwind CSS 4**: CSS-based configuration via `@tailwindcss/postcss`
 
 ### Tooling & Quality
 
@@ -104,14 +92,12 @@ ZbudujKompa reads as a hardware service manual printed on a circuit board. That 
 
 ### Infrastructure
 
-- **GitHub Actions** — verify → test → build → deploy on every push to `main`
-- **GitHub Pages** — static hosting on a custom domain via `public/CNAME`
-- **Docker** — three-stage build ending in an nginx runtime (`.tools/docker/`)
+- **GitHub Actions**: verify → test → build → deploy on every push to `main`
+- **GitHub Pages**: static hosting on a custom domain via `public/CNAME`
+- **Docker**: three-stage build ending in an nginx runtime (`.tools/docker/`)
 - **Node.js ≥ 22**
 
----
-
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -168,11 +154,9 @@ Copy [`.env.example`](.env.example) to `.env.local`. Every variable is compiled 
 | `NEXT_PUBLIC_CHAT_API_KEY` | Optional API key — see the warning below                                         |
 | `NEXT_PUBLIC_CHAT_MODEL`   | Optional model name                                                              |
 
-`SERPAPI_KEY` is different: it is a GitHub Actions secret for the price refresh, is never compiled into the site, and must not go in `.env.local`. See [Prices](#-prices).
+`SERPAPI_KEY` is different: it is a GitHub Actions secret for the price refresh, is never compiled into the site, and must not go in `.env.local`. See [Prices](#prices).
 
----
-
-## 💰 Prices
+## Prices
 
 The site is static, so it cannot show live prices. Instead each price is checked on a known day and that day is shown beside it. Once a check is more than 45 days old the price is not shown at all: the figure and every total that includes it are replaced by "Check current price" and the live links. Live links per part open the current search on Ceneo, Allegro and Amazon.pl, with no affiliate tags.
 
@@ -212,25 +196,21 @@ The site is static, so it cannot show live prices. Instead each price is checked
 
 Before relying on it, do one supervised run and review the diff: the parsing is tested against a [hand-written sample](tests/fixtures/serpapi-google-shopping.sample.json) shaped from the documentation, and the Polish price format in it is an assumption. On the free plan, SerpApi's Legal Shield does not apply, and its terms leave responsibility for how the data is used with you. Google's DMCA suit against SerpApi was dismissed in July 2026 with leave to amend, so check where that stands.
 
----
-
-## 🧠 The Build Configurator
+## The Build Configurator
 
 The [configurator](https://zbudujkompa.dawidolko.pl/pl/konfigurator/) is the piece with the most logic behind it. It re-checks on every change rather than behind a submit button, so a conflict appears while the choice that caused it is still on screen.
 
 Findings come in three grades, and the middle one is the point:
 
-- **Error** — the build cannot work. A DDR4 kit will not enter a DDR5 slot.
-- **Warning** — it works, but something is compromised. A board whose VRM is below the CPU's peak draw does not fail; it quietly reduces clocks under sustained load, which is exactly the kind of problem nobody notices.
-- **Pass** — checked and fine, stated explicitly so the reader knows it was considered.
+- **Error**: the build cannot work. A DDR4 kit will not enter a DDR5 slot.
+- **Warning**: it works, but something is compromised. A board whose VRM is below the CPU's peak draw does not fail; it quietly reduces clocks under sustained load, which is exactly the kind of problem nobody notices.
+- **Pass**: checked and fine, stated explicitly so the reader knows it was considered.
 
 Every message explains itself. `Incompatible` on its own sends someone back to a forum; _"this board takes DDR5 and that kit is DDR4"_ tells them what to change.
 
 The engine lives in [`src/lib/parts/compatibility.ts`](src/lib/parts/compatibility.ts) and is covered by [the compatibility test suite](tests/compatibility.spec.mjs).
 
----
-
-## 💬 The Chat Assistant
+## The Chat Assistant
 
 The assistant in the bottom-right corner matches questions against a knowledge base compiled into the site. **It works offline, costs nothing per message, and needs no API key.**
 
@@ -247,9 +227,7 @@ npm run dev
 
 To enable it on Pages, add `CHAT_API_URL`, `CHAT_API_KEY` and `CHAT_MODEL` as repository secrets. Leaving them unset is fully supported.
 
----
-
-## ♿ Accessibility
+## Accessibility
 
 The site targets WCAG 2.2 Level AA. [`tests/a11y.spec.mjs`](tests/a11y.spec.mjs) runs axe against a page from every section **in both themes** — a contrast failure can exist in one theme and not the other, so a single-theme audit misses half of them.
 
@@ -264,9 +242,7 @@ An accessibility panel in the corner of every page changes text size, contrast, 
 
 Automated testing catches roughly a third of accessibility problems. Passing the suite is a floor, not a certificate — known gaps are listed on the site's own [accessibility page](https://zbudujkompa.dawidolko.pl/pl/dostepnosc/), served from `src/app/[locale]/dostepnosc/`.
 
----
-
-## 🧪 Testing
+## Testing
 
 ```bash
 npm run verify   # secrets, typecheck, lint, formatting, build
@@ -289,9 +265,7 @@ The browser suites need a built site running — `npm run build && npm run serve
 
 Individual suites are also available as `npm run test:chat`, `test:compat`, `test:calc`, `test:prices`, `test:theme`, `test:a11ypanel`, `test:priceage`, `test:interaction` and `test:a11y`.
 
----
-
-## 📁 Project Structure
+## Project Structure
 
 ```
 ZbudujKompa/
@@ -340,36 +314,28 @@ ZbudujKompa/
 
 **The site installs as an app, with a hand-written service worker.** Pages and price data are fetched network-first, so a reader never sees stale prices while online; only the content-hashed files under `/_next/static/` are served from the cache first. See [`.docs/architecture.md`](.docs/architecture.md).
 
----
-
-## 🚢 Deployment
+## Deployment
 
 Pushing to `main` runs [`deploy.yml`](.github/workflows/deploy.yml): verify → test → build → deploy. The deploy depends on the tests, so a build that fails typecheck, lint, formatting or accessibility never reaches production.
 
 For a project site at `https://<user>.github.io/<repo>/`, set `NEXT_PUBLIC_BASE_PATH=/<repo>`. On a custom domain — as here, via `public/CNAME` — leave it empty.
 
----
-
-## 🤝 Contributing
+## Contributing
 
 Corrections to the technical content are especially welcome; hardware advice ages, and an issue pointing at something now wrong is genuinely useful. Please keep commits following [Conventional Commits](https://www.conventionalcommits.org/) and run `npm run verify` before opening a pull request.
 
 Photographs are credited in [`public/photos/CREDITS.md`](public/photos/CREDITS.md) and used under the [Unsplash Licence](https://unsplash.com/license).
 
----
-
-## 💖 Support
+## Support
 
 ZbudujKompa is free, has no ads and no tracking. If it helped you choose parts, you can support further work through [GitHub Sponsors](https://github.com/sponsors/dawidolko) (monthly or one-time) or [Buy Coffee](https://buycoffee.to/dawidolko) (one-time, BLIK or card). Both links sit in the footer of every page, in the header's support panel and in the floating heart button.
 
-## 📄 License
+## License
 
-This project is open source and available under the [MIT License](LICENSE).
+[MIT](LICENSE) © [Dawid Olko](https://dawidolko.pl).
 
----
+## Author
 
-## 👨‍💻 Author
+**Dawid Olko**, Fullstack / AI Developer
 
-**Dawid Olko** · Fullstack / AI Developer
-
-[Portfolio](https://olkodawid.dawidolko.pl) · [CV](https://cv.dawidolko.pl) · [LinkedIn](https://www.linkedin.com/in/dawidolko/) · [GitHub](https://github.com/dawidolko)
+[Website](https://dawidolko.pl) · [Portfolio](https://olkodawid.dawidolko.pl) · [CV](https://cv.dawidolko.pl) · [LinkedIn](https://www.linkedin.com/in/dawidolko/) · [GitHub](https://github.com/dawidolko)
