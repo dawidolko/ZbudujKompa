@@ -2,11 +2,18 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CONTENT_SECURITY_POLICY } from '@/lib/csp';
 import { defaultLocale, locales, localePath, localeNames, localeTags } from '@/i18n/config';
-import { defaultCanonicalUrl, site } from '@/lib/site';
+import { defaultCanonicalUrl, ogImage, site } from '@/lib/site';
 import { asset } from '@/lib/utils';
 
 export const metadata: Metadata = {
-  title: site.name,
+  title: 'Jak złożyć komputer: poradniki i zestawy PC | ZbudujKompa',
+  openGraph: {
+    type: 'website',
+    siteName: site.name,
+    title: 'ZbudujKompa: złóż komputer bez zgadywania',
+    url: defaultCanonicalUrl('/'),
+    images: [ogImage],
+  },
   alternates: { canonical: defaultCanonicalUrl('/') },
   /*
    * No `robots: { index: false }` here, deliberately.
