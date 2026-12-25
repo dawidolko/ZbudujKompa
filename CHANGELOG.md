@@ -5,11 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-25
+
+Small fixes.
+
 ### Fixed
 
 - The update notice fits a phone: the words and the close button on one row,
   "Refresh" over the full width below, so nothing runs out of the box at
   320 px.
+- The root page has a real title and a share card.
+- The support button hides while the accessibility panel is open, so the two no longer stand on each other.
 
 ## [2.1.0] - 2026-12-07
 
