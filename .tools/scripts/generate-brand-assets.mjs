@@ -1,9 +1,12 @@
 /**
  * Generates the brand assets from a single SVG definition.
  *
- * Favicons, PWA icons and the Open Graph image all derive from the same mark
+ * Favicons and PWA icons all derive from the same mark
  * here, so the logo exists in one place rather than as half a dozen bitmaps
  * that drift apart the first time the brand changes.
+ *
+ * The picture of shared links (public/og-default.png) is not drawn here: standard/share in
+ * github.com/dawidolko/dawidolko photographs the site and adds the band.
  *
  *   node .tools/scripts/generate-brand-assets.mjs
  *
@@ -20,9 +23,7 @@ const publicDir = join(here, '..', '..', 'public');
 
 /* Brand colours, kept in step with the tokens in globals.css. */
 const COPPER = '#e8a46c';
-const COPPER_LIGHT = '#f2b788';
 const MASK = '#0f4a39';
-const MASK_MID = '#0b3d2f';
 const WHITE = '#f3f7ef';
 
 /**
@@ -98,53 +99,6 @@ function faviconSvg() {
 </svg>`;
 }
 
-/**
- * Open Graph card, 1200x630.
- *
- * Text is drawn as SVG text rather than composited from a bitmap so the wording
- * can change without anyone opening an image editor.
- */
-function ogSvg() {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="${MASK}"/>
-      <stop offset="100%" stop-color="${MASK_MID}"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="${COPPER}"/>
-      <stop offset="100%" stop-color="${COPPER_LIGHT}"/>
-    </linearGradient>
-    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
-      <path d="M44 0H0V44" fill="none" stroke="${WHITE}" stroke-opacity="0.05" stroke-width="1"/>
-    </pattern>
-  </defs>
-
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <rect width="1200" height="630" fill="url(#grid)"/>
-  <rect width="1200" height="8" fill="url(#accent)"/>
-
-  <g transform="translate(80, 150)">
-    ${markSvg({ size: 110, padding: 0 })
-      .replace(/<svg[^>]*>/, '')
-      .replace('</svg>', '')}
-  </g>
-
-  <text x="80" y="360" font-family="Helvetica, Arial, sans-serif" font-size="86" font-weight="700" fill="${WHITE}">
-    Zbuduj<tspan fill="${COPPER_LIGHT}">Kompa</tspan>
-  </text>
-  <text x="80" y="424" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="${WHITE}" opacity="0.72">
-    Złóż komputer bez zgadywania
-  </text>
-  <text x="80" y="470" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="${WHITE}" opacity="0.5">
-    Platformy · Chłodzenie · Zestawy · Poradniki
-  </text>
-  <text x="80" y="560" font-family="Helvetica, Arial, sans-serif" font-size="24" fill="${COPPER_LIGHT}">
-    zbudujkompa.dawidolko.pl
-  </text>
-</svg>`;
-}
-
 async function main() {
   const { default: sharp } = await import('sharp');
 
@@ -177,12 +131,6 @@ async function main() {
     .toFormat('png')
     .toFile(join(publicDir, 'favicon.ico'));
   console.log('wrote favicon.ico (32x32)');
-
-  await sharp(Buffer.from(ogSvg()), { density: 200 })
-    .resize(1200, 630)
-    .png({ compressionLevel: 9 })
-    .toFile(join(publicDir, 'og-default.png'));
-  console.log('wrote og-default.png (1200x630)');
 
   console.log('\nBrand assets regenerated.');
 }
