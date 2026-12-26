@@ -1,3 +1,9 @@
+/* PriceLinks: Links that open the current search for a part at the price sites. This is the live price on a
+   static site: the page cannot read a shop, but it can put the reader on the shop's own results in one click.
+   None of the links carry an affiliate tag. Each link is `relative` so its screen-reader text stays inside
+   it. Absolutely positioned text with no positioned ancestor escapes a scrolling table and widens the whole
+   page on a phone.
+   bare: Leaves out the label where a table row already provides one. */
 import { ExternalIcon } from '@/components/ui/Icon';
 import { getDictionary } from '@/i18n';
 import type { Locale } from '@/i18n/config';
@@ -6,17 +12,6 @@ import type { Part } from '@/lib/parts';
 import { partQuery, priceShops } from '@/lib/shops';
 import { cn } from '@/lib/utils';
 
-/**
- * Links that open the current search for a part at the price sites.
- *
- * This is the live price on a static site: the page cannot read a shop, but it
- * can put the reader on the shop's own results in one click. None of the links
- * carry an affiliate tag.
- *
- * Each link is `relative` so its screen-reader text stays inside it. Absolutely
- * positioned text with no positioned ancestor escapes a scrolling table and
- * widens the whole page on a phone.
- */
 export function PriceLinks({
   query,
   name,
@@ -24,13 +19,10 @@ export function PriceLinks({
   className,
   bare = false,
 }: {
-  /** The text entered into each site's search. */
   query: string;
-  /** The part's name, for the link's accessible label. */
   name: string;
   locale: Locale;
   className?: string;
-  /** Leaves out the label where a table row already provides one. */
   bare?: boolean;
 }) {
   const dict = getDictionary(locale);
@@ -58,7 +50,6 @@ export function PriceLinks({
   );
 }
 
-/** Why a part has no price, plus the live links, for a catalogue card. */
 export function PartPriceDetails({
   part,
   locale,

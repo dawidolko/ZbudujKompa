@@ -1,3 +1,19 @@
+/* UseCase: A short questionnaire that recommends a starting point. Three questions rather than a full
+   configurator, because someone who does not yet know what they want cannot answer eight. It produces a
+   suggestion and a route into the detailed tools, not a finished build — the aim is to get an undecided
+   reader unstuck rather than to replace the configurator.
+   Announced, because the suggestion changes with no focus movement.
+   ChoiceGroup: A radio group rendered as chips. Real radio inputs under the styling, so arrow-key navigation
+   and screen reader announcements work without being reimplemented.
+   suggest: Maps the three answers onto a starting configuration. Rules rather than a scoring model, because
+   the reasoning has to be explainable — a reader deserves to know why they were shown this, and a weighted
+   score cannot tell them.
+   coolerId: Cooler selection, in strict order of precedence. A small case comes first and overrides
+   everything else: it is a physical constraint, not a preference. A 155 mm tower in an 11-litre case does not
+   fit, so no other consideration can outrank it. Only then does the quiet preference apply, and only then the
+   low-power office default.
+   parts: An office build has no discrete card, so `gpu` is deliberately undefined there and filtered out
+   rather than substituted with something unwanted. */
 'use client';
 
 import { useId, useMemo, useState } from 'react';
@@ -12,15 +28,6 @@ import { cpus, gpus, coolers, sumPrices } from '@/lib/parts';
 import type { PriceRange } from '@/lib/parts';
 import { cn, t } from '@/lib/utils';
 import Link from 'next/link';
-
-/**
- * A short questionnaire that recommends a starting point.
- *
- * Three questions rather than a full configurator, because someone who does not
- * yet know what they want cannot answer eight. It produces a suggestion and a
- * route into the detailed tools, not a finished build — the aim is to get an
- * undecided reader unstuck rather than to replace the configurator.
- */
 
 type UseCase = 'gaming-1080p' | 'gaming-1440p' | 'gaming-4k' | 'work' | 'office';
 type Budget = 'low' | 'medium' | 'high';
@@ -83,7 +90,6 @@ export function QuickPicker({ locale }: { locale: Locale }) {
           {dict.quickPicker.suggestion}
         </h3>
 
-        {/* Announced, because the suggestion changes with no focus movement. */}
         <div aria-live="polite" className="mt-4 space-y-4">
           <p className="text-sm leading-relaxed text-text-secondary">
             {t(suggestion.reasoning, locale)}
@@ -134,12 +140,6 @@ export function QuickPicker({ locale }: { locale: Locale }) {
   );
 }
 
-/**
- * A radio group rendered as chips.
- *
- * Real radio inputs under the styling, so arrow-key navigation and screen
- * reader announcements work without being reimplemented.
- */
 function ChoiceGroup({
   name,
   legend,
@@ -187,13 +187,6 @@ function ChoiceGroup({
   );
 }
 
-/**
- * Maps the three answers onto a starting configuration.
- *
- * Rules rather than a scoring model, because the reasoning has to be
- * explainable — a reader deserves to know why they were shown this, and a
- * weighted score cannot tell them.
- */
 function suggest(useCase: UseCase, budget: Budget, priority: Priority) {
   const gpuByUse: Record<UseCase, string> = {
     'gaming-1080p': budget === 'low' ? 'rx-7600' : 'rtx-5060-ti',
@@ -212,12 +205,6 @@ function suggest(useCase: UseCase, budget: Budget, priority: Priority) {
     office: 'ryzen-7-8700g',
   };
 
-  /* Cooler selection, in strict order of precedence.
-  
-     A small case comes first and overrides everything else: it is a physical
-     constraint, not a preference. A 155 mm tower in an 11-litre case does not
-     fit, so no other consideration can outrank it. Only then does the quiet
-     preference apply, and only then the low-power office default. */
   let coolerId: string;
   if (priority === 'small') {
     coolerId = 'nh-l12s';
@@ -233,8 +220,6 @@ function suggest(useCase: UseCase, budget: Budget, priority: Priority) {
   const gpu = gpus.find((item) => item.id === gpuByUse[useCase]);
   const cooler = coolers.find((item) => item.id === coolerId);
 
-  /* An office build has no discrete card, so `gpu` is deliberately undefined
-     there and filtered out rather than substituted with something unwanted. */
   const parts = [cpu, gpu, cooler].filter(Boolean) as {
     id: string;
     brand: string;

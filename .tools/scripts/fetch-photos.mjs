@@ -12,6 +12,17 @@
  *
  * The generated files are committed, so a normal build never runs this script.
  * Re-run it only when adding or replacing a photograph.
+ * photos: The photograph set. `id` is the Unsplash photo id, which is what makes each entry verifiable:
+ * anyone can open unsplash.com/photos/<id> and confirm the licence and the photographer for themselves.
+ * WIDTHS: Widths generated for each photograph. The set covers a card thumbnail, a half-width section image
+ * and a full-bleed hero on a high-density display.
+ * source: `q=85` is the point where further quality gains stop being visible while the file keeps growing;
+ * `fm=jpg` gets a clean source to re-encode from.
+ * AVIF first: it is roughly half the size of WebP at matching quality, and every browser that cannot read it
+ * falls back to the WebP below.
+ * placeholder: A tiny blurred placeholder, inlined as a data URI. It occupies the space while the real image
+ * loads, so the layout does not jump and the reader sees the shape of the picture rather than an empty
+ * rectangle.
  */
 
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -21,13 +32,6 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const outputDir = join(here, '..', '..', 'public', 'photos');
 
-/**
- * The photograph set.
- *
- * `id` is the Unsplash photo id, which is what makes each entry verifiable:
- * anyone can open unsplash.com/photos/<id> and confirm the licence and the
- * photographer for themselves.
- */
 const photos = [
   {
     slug: 'hero-workbench',
@@ -111,8 +115,6 @@ const photos = [
   },
 ];
 
-/* Widths generated for each photograph. The set covers a card thumbnail, a
-   half-width section image and a full-bleed hero on a high-density display. */
 const WIDTHS = [400, 800, 1200, 1600];
 
 async function main() {
@@ -135,8 +137,6 @@ async function main() {
   ];
 
   for (const photo of photos) {
-    /* `q=85` is the point where further quality gains stop being visible while
-       the file keeps growing; `fm=jpg` gets a clean source to re-encode from. */
     const source = `https://images.unsplash.com/${photo.id}?w=2000&q=85&fm=jpg&fit=max`;
 
     process.stdout.write(`${photo.slug}: downloading… `);
@@ -150,8 +150,6 @@ async function main() {
     const buffer = Buffer.from(await response.arrayBuffer());
 
     for (const width of WIDTHS) {
-      /* AVIF first: it is roughly half the size of WebP at matching quality,
-         and every browser that cannot read it falls back to the WebP below. */
       await sharp(buffer)
         .resize(width, null, { withoutEnlargement: true })
         .avif({ quality: 62 })
@@ -163,9 +161,6 @@ async function main() {
         .toFile(join(outputDir, `${photo.slug}-${width}.webp`));
     }
 
-    /* A tiny blurred placeholder, inlined as a data URI. It occupies the space
-       while the real image loads, so the layout does not jump and the reader
-       sees the shape of the picture rather than an empty rectangle. */
     const placeholder = await sharp(buffer)
       .resize(16, null)
       .blur(1.2)

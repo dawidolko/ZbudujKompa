@@ -6,11 +6,17 @@
  * are about to buy. Pure logic, so no browser is needed.
  *
  *   node --experimental-strip-types tests/compatibility.spec.mjs
+ * levelCases: [name, selection, level that must appear]
+ * everyIssue: Every issue must carry both languages: a missing translation would surface as an empty line in
+ * the interface rather than as a build error.
+ * power: The recommendation has to clear the estimate, or it is not a recommendation.
+ * Automatic selection: The button's whole value is that it cannot produce a broken build, so every purpose
+ * and budget combination is checked rather than a sample.
+ * distinct: Successive presses must differ, or the button is pointless.
  */
 
 const { checkCompatibility } = await import('../src/lib/parts/compatibility.ts');
 
-/** [name, selection, expected buildable] */
 const buildableCases = [
   [
     'a fully compatible AM5 build',
@@ -52,7 +58,6 @@ const buildableCases = [
   ],
 ];
 
-/** [name, selection, level that must appear] */
 const levelCases = [
   [
     'a cooler below the CPU peak warns rather than blocking',
@@ -91,15 +96,12 @@ for (const [label, selection, level] of levelCases) {
   report(found, label, `no ${level} issue was produced`);
 }
 
-/* Every issue must carry both languages: a missing translation would surface
-   as an empty line in the interface rather than as a build error. */
 const everyIssue = [...buildableCases, ...levelCases].flatMap(
   ([, selection]) => checkCompatibility(selection).issues,
 );
 const untranslated = everyIssue.filter((issue) => !issue.message.pl || !issue.message.en);
 report(untranslated.length === 0, 'every issue is translated', `${untranslated.length} missing`);
 
-/* The recommendation has to clear the estimate, or it is not a recommendation. */
 const power = checkCompatibility({ cpu: 'ryzen-7-7800x3d', gpu: 'rtx-5070-ti' }).power;
 report(
   power.recommended > power.estimated,
@@ -107,9 +109,6 @@ report(
   `${power.recommended} vs ${power.estimated}`,
 );
 
-/* ---- Automatic selection ----
-   The button's whole value is that it cannot produce a broken build, so every
-   purpose and budget combination is checked rather than a sample. */
 const { autoPick, selectionParts } = await import('../src/lib/parts/autopick.ts');
 
 for (const purpose of ['gaming', 'work', 'office', 'compact']) {
@@ -138,7 +137,6 @@ report(
   'two runs with one seed produced different builds',
 );
 
-/* Successive presses must differ, or the button is pointless. */
 const distinct = new Set(
   Array.from({ length: 10 }, () =>
     JSON.stringify(autoPick({ budget: 8000, purpose: 'gaming' }).selection),

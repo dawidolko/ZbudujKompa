@@ -1,13 +1,9 @@
+/* Box: The geometry of an ATX motherboard, in the 520 x 420 drawing units of the diagram. Proportions follow the
+   real 305 x 244 mm specification. The annotated diagram, the board on the home page and the configurator's
+   status board all draw from this one table, so they cannot disagree about where anything is.
+   categoryRefs: Reference designators for each part of a build, as a board would print them. */
 import type { PartCategory } from '@/lib/parts';
 
-/**
- * The geometry of an ATX motherboard, in the 520 x 420 drawing units of the
- * diagram.
- *
- * Proportions follow the real 305 x 244 mm specification. The annotated diagram,
- * the board on the home page and the configurator's status board all draw from
- * this one table, so they cannot disagree about where anything is.
- */
 export type Box = { x: number; y: number; width: number; height: number };
 
 export const board: Box = { x: 10, y: 10, width: 500, height: 400 };
@@ -29,7 +25,6 @@ export const zones = {
   panel: { x: 392, y: 366, width: 80, height: 24 },
 } satisfies Record<string, Box>;
 
-/* Memory slots, counted from the CPU. Two modules go in the second and fourth. */
 export const dimmSlots: Box[] = [0, 1, 2, 3].map((index) => ({
   x: 332 + index * 22,
   y: 60,
@@ -37,7 +32,6 @@ export const dimmSlots: Box[] = [0, 1, 2, 3].map((index) => ({
   height: 120,
 }));
 
-/** Reference designators for each part of a build, as a board would print them. */
 export const categoryRefs: Record<PartCategory, string> = {
   cpu: 'U1',
   motherboard: 'MB1',
@@ -49,5 +43,4 @@ export const categoryRefs: Record<PartCategory, string> = {
   case: 'JFP1',
 };
 
-/** Spreads a box into the attributes of an SVG rect. */
 export const rect = ({ x, y, width, height }: Box) => ({ x, y, width, height });

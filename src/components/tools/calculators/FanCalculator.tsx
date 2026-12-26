@@ -1,3 +1,9 @@
+/* FanCalculator: What happens when a fan runs slower. This is the most useful relationship in building a quiet
+   machine, and it is counter-intuitive: airflow falls in proportion to speed, but noise falls with the fifth
+   power of it. Dropping to 70 per cent speed costs 30 per cent of the airflow and buys about 8 dB — a change
+   that is clearly audible where the airflow loss usually is not.
+   deltaT: Three intake fans is the common case, so the temperature rise is shown for the whole set rather
+   than for one fan in isolation. */
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -6,15 +12,6 @@ import type { Locale } from '@/i18n/config';
 import { airflowDeltaT, fanAtSpeed } from '@/lib/calculators';
 import { CalculatorShell, NumberField, ResultRow, ResultValue } from '../CalculatorShell';
 
-/**
- * What happens when a fan runs slower.
- *
- * This is the most useful relationship in building a quiet machine, and it is
- * counter-intuitive: airflow falls in proportion to speed, but noise falls with
- * the fifth power of it. Dropping to 70 per cent speed costs 30 per cent of the
- * airflow and buys about 8 dB — a change that is clearly audible where the
- * airflow loss usually is not.
- */
 export function FanCalculator({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
 
@@ -30,8 +27,6 @@ export function FanCalculator({ locale }: { locale: Locale }) {
       ...at,
       percentSpeed: Math.round((targetRpm / ratedRpm) * 100),
       noiseDrop: ratedNoise - at.noise,
-      /* Three intake fans is the common case, so the temperature rise is shown
-         for the whole set rather than for one fan in isolation. */
       deltaT: airflowDeltaT(heatLoad, at.cfm * 3),
     };
   }, [ratedRpm, ratedCfm, ratedNoise, targetRpm, heatLoad]);

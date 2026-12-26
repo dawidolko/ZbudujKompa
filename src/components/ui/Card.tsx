@@ -1,7 +1,13 @@
+/* LinkCard: A card whose whole area is clickable. The anchor wraps only the title, and a pseudo-element
+   stretches it over the card. That keeps the accessible name to the title alone — a link wrapping the entire
+   card would be announced as one enormous run-on label — while the pointer target stays the full card. The
+   focus ring is moved onto the card with focus-within so keyboard users see the same boundary a mouse user
+   hits.
+   className: The stretched pseudo-element covers the card; the card is the containing block because it sets
+   `isolate`. */
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
-/** Plain surface container used for grouping related content. */
 export function Card({
   className,
   children,
@@ -14,15 +20,6 @@ export function Card({
   return <Tag className={cn('footprint p-5 md:p-6', className)}>{children}</Tag>;
 }
 
-/**
- * A card whose whole area is clickable.
- *
- * The anchor wraps only the title, and a pseudo-element stretches it over the
- * card. That keeps the accessible name to the title alone — a link wrapping
- * the entire card would be announced as one enormous run-on label — while the
- * pointer target stays the full card. The focus ring is moved onto the card
- * with focus-within so keyboard users see the same boundary a mouse user hits.
- */
 export function LinkCard({
   href,
   title,
@@ -51,8 +48,6 @@ export function LinkCard({
       <h3 className="text-lg leading-snug h-sans text-text-primary">
         <Link
           href={href}
-          /* The stretched pseudo-element covers the card; the card is the
-             containing block because it sets `isolate`. */
           className="after:absolute after:inset-0 after:content-[''] focus:outline-none"
         >
           {title}

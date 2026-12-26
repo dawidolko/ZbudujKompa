@@ -1,3 +1,13 @@
+/* airCoolers: Air coolers only: an AiO's height is not what limits it in a case.
+   ClearanceCalculator: Whether parts physically fit together. The gap this fills: case specifications list
+   maximum card length and maximum cooler height as separate figures, so it is entirely possible to buy a card
+   and a radiator that each fit and together do not. A front-mounted radiator takes its thickness plus its
+   fans out of the length available for the card, and no spec sheet mentions the interaction. The case, card
+   and air cooler can be picked from the catalogue, which fills the four dimensions from their specifications.
+   AiO coolers are left out of the cooler list on purpose: their height is not the constraint — the radiator
+   is, and the radiator option covers it.
+   An AiO has no height that matters here; its radiator does, and where it sits is the reader's choice, not
+   the build's. */
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -16,23 +26,7 @@ import {
   SelectField,
 } from '../CalculatorShell';
 
-/* Air coolers only: an AiO's height is not what limits it in a case. */
 const airCoolers = coolers.filter((cooler) => cooler.kind === 'air' && cooler.height);
-
-/**
- * Whether parts physically fit together.
- *
- * The gap this fills: case specifications list maximum card length and maximum
- * cooler height as separate figures, so it is entirely possible to buy a card
- * and a radiator that each fit and together do not. A front-mounted radiator
- * takes its thickness plus its fans out of the length available for the card,
- * and no spec sheet mentions the interaction.
- *
- * The case, card and air cooler can be picked from the catalogue, which fills
- * the four dimensions from their specifications. AiO coolers are left out of
- * the cooler list on purpose: their height is not the constraint — the
- * radiator is, and the radiator option covers it.
- */
 
 export function ClearanceCalculator({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
@@ -95,8 +89,6 @@ export function ClearanceCalculator({ locale }: { locale: Locale }) {
                 pickGpu(parts.gpu.id);
                 used.push(partLabel(parts.gpu));
               }
-              /* An AiO has no height that matters here; its radiator does,
-                 and where it sits is the reader's choice, not the build's. */
               if (parts.cooler?.kind === 'air') {
                 pickCooler(parts.cooler.id);
                 used.push(partLabel(parts.cooler));

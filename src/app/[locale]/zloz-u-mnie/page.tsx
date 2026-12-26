@@ -1,3 +1,14 @@
+/* BuildHelpPage: Help building a computer, in person. The rest of the site exists so a reader can do this alone,
+   and the page says so first. It describes help, not a deal: there is deliberately no price, no quote and no
+   scope negotiation here, only what the owner can help with, how it goes, an honest note that he is a private
+   person who sells nothing, and how to reach him. No phone number, by request. It uses the site's own parts —
+   numbered chapters, footprints and a procedure — rather than a colour of its own, so it reads as one more
+   page of the manual.
+   What I can help with: Footprints rather than a list of links: these are things to ask about, not pages to
+   open.
+   How it works: A procedure, as in the guides. No step is about money: the help ends wherever the reader
+   wants to carry on alone.
+   Said before someone writes rather than after */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
@@ -32,19 +43,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   });
 }
 
-/**
- * Help building a computer, in person.
- *
- * The rest of the site exists so a reader can do this alone, and the page says
- * so first. It describes help, not a deal: there is deliberately no price, no
- * quote and no scope negotiation here, only what the owner can help with, how
- * it goes, an honest note that he is a private person who sells nothing, and
- * how to reach him. No phone number, by request.
- *
- * It uses the site's own parts — numbered chapters, footprints and a
- * procedure — rather than a colour of its own, so it reads as one more page of
- * the manual.
- */
 export default async function BuildHelpPage({ params }: { params: Promise<Params> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -91,7 +89,6 @@ export default async function BuildHelpPage({ params }: { params: Promise<Params
       <Breadcrumbs locale={typedLocale} items={[{ label: copy.title }]} />
       <PageHeader photo="cables-tidy" locale={typedLocale} title={copy.title} lead={copy.lead} />
 
-      {/* ---- What this is ---- */}
       <section aria-labelledby="intro" className="container-page pb-4">
         <div className="max-w-3xl">
           <h2 id="intro" className="font-display text-xl font-semibold text-text-primary">
@@ -117,9 +114,6 @@ export default async function BuildHelpPage({ params }: { params: Promise<Params
         </div>
       </section>
 
-      {/* ---- What I can help with ----
-           Footprints rather than a list of links: these are things to ask
-           about, not pages to open. */}
       <Chapter
         id="help"
         number={1}
@@ -140,9 +134,6 @@ export default async function BuildHelpPage({ params }: { params: Promise<Params
         </ul>
       </Chapter>
 
-      {/* ---- How it works ----
-           A procedure, as in the guides. No step is about money: the help
-           ends wherever the reader wants to carry on alone. */}
       <Chapter id="steps" number={2} title={copy.stepsTitle} lead={copy.stepsLead}>
         <ol className="procedure">
           {copy.steps.map((step, index) => (
@@ -162,14 +153,12 @@ export default async function BuildHelpPage({ params }: { params: Promise<Params
         </ol>
       </Chapter>
 
-      {/* ---- Said before someone writes rather than after ---- */}
       <Chapter id="before" number={3} title={copy.honestTitle}>
         <div className="footprint max-w-[42rem] p-5 md:p-6">
           <p className="leading-relaxed text-text-secondary">{copy.honestBody}</p>
         </div>
       </Chapter>
 
-      {/* ---- Contact ---- */}
       <Chapter
         id="get-in-touch"
         number={4}

@@ -1,3 +1,8 @@
+/* SiteMapPage: Human-readable site map. Distinct from `sitemap.xml`, which exists for crawlers: this page is for
+   a reader who wants to see the whole site at once rather than discover it a menu at a time. It is generated
+   from the same navigation data as the header, so it cannot fall out of step with what the menu offers.
+   Every guide, with its length, so the depth is visible up front
+   Counts, so the reader can gauge the size of each reference section */
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -39,14 +44,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   });
 }
 
-/**
- * Human-readable site map.
- *
- * Distinct from `sitemap.xml`, which exists for crawlers: this page is for a
- * reader who wants to see the whole site at once rather than discover it a
- * menu at a time. It is generated from the same navigation data as the header,
- * so it cannot fall out of step with what the menu offers.
- */
 export default async function SiteMapPage({ params }: { params: Promise<Params> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -95,7 +92,6 @@ export default async function SiteMapPage({ params }: { params: Promise<Params> 
             </nav>
           ))}
 
-          {/* Pages that sit outside the main navigation sections. */}
           <nav aria-labelledby="sitemap-info">
             <h2
               id="sitemap-info"
@@ -133,7 +129,6 @@ export default async function SiteMapPage({ params }: { params: Promise<Params> 
         </div>
       </section>
 
-      {/* ---- Component categories and brands ---- */}
       <section className="container-page pb-14">
         <SectionHeading title={dict.parts.browseBy} id="parts-index" />
         <div className="grid gap-6 md:grid-cols-2">
@@ -170,7 +165,6 @@ export default async function SiteMapPage({ params }: { params: Promise<Params> 
         </div>
       </section>
 
-      {/* ---- Articles ---- */}
       <section className="container-page pb-14">
         <SectionHeading title={dict.blog.title} id="all-articles" />
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -192,7 +186,6 @@ export default async function SiteMapPage({ params }: { params: Promise<Params> 
         </ul>
       </section>
 
-      {/* ---- Every guide, with its length, so the depth is visible up front ---- */}
       <section className="container-page pb-14">
         <SectionHeading title={dict.guides.allGuides} id="all-guides" />
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -214,7 +207,6 @@ export default async function SiteMapPage({ params }: { params: Promise<Params> 
         </ul>
       </section>
 
-      {/* ---- Counts, so the reader can gauge the size of each reference section ---- */}
       <section className="container-page pb-14">
         <dl className="grid gap-px overflow-hidden rounded-lg border border-border-subtle bg-border-subtle sm:grid-cols-3 lg:grid-cols-5">
           {[

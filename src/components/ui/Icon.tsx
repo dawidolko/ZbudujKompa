@@ -1,14 +1,8 @@
+/* IconProps: Icon set. Hand-drawn on a 24×24 grid with a 1.75 stroke rather than pulled from an icon package:
+   the site needs about twenty glyphs, and inlining them avoids a dependency plus the tree-shaking questions
+   that come with one. Every icon inherits `currentColor` and carries `aria-hidden`, because in this codebase
+   icons always sit next to a text label or inside a labelled control. */
 import { cn } from '@/lib/utils';
-
-/**
- * Icon set.
- *
- * Hand-drawn on a 24×24 grid with a 1.75 stroke rather than pulled from an
- * icon package: the site needs about twenty glyphs, and inlining them avoids a
- * dependency plus the tree-shaking questions that come with one. Every icon
- * inherits `currentColor` and carries `aria-hidden`, because in this codebase
- * icons always sit next to a text label or inside a labelled control.
- */
 
 type IconProps = {
   className?: string;
@@ -235,7 +229,6 @@ export function ClockIcon({ className }: IconProps) {
   );
 }
 
-/** Sparkle, used on the automatic-selection control. */
 export function SparkIcon({ className }: IconProps) {
   return (
     <Svg className={className}>

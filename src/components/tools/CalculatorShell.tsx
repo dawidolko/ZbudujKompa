@@ -1,20 +1,18 @@
+/* CalculatorShell: Shared layout and controls for the calculators. Every calculator on the site is the same
+   shape — inputs on the left, a live result panel on the right — so the layout, the announcement behaviour
+   and the input styling live here rather than being rebuilt each time and drifting apart. All of them compute
+   continuously rather than behind a submit button: the result changes as the reader adjusts a figure, which
+   is what makes the relationship between input and output visible.
+   explanation: The reasoning behind the number, always shown rather than hidden.
+   The result changes with no focus movement, so it is announced.
+   NumberField: A labelled number input paired with a slider. Both controls are bound to the same value so a
+   reader can drag for a rough figure or type for an exact one. The slider carries `aria-hidden` because it
+   duplicates the number field: exposing both would make a screen reader announce every value twice. */
 'use client';
 
 import { useId } from 'react';
 import { cn } from '@/lib/utils';
 
-/**
- * Shared layout and controls for the calculators.
- *
- * Every calculator on the site is the same shape — inputs on the left, a live
- * result panel on the right — so the layout, the announcement behaviour and
- * the input styling live here rather than being rebuilt each time and drifting
- * apart.
- *
- * All of them compute continuously rather than behind a submit button: the
- * result changes as the reader adjusts a figure, which is what makes the
- * relationship between input and output visible.
- */
 export function CalculatorShell({
   inputs,
   result,
@@ -23,7 +21,6 @@ export function CalculatorShell({
 }: {
   inputs: React.ReactNode;
   result: React.ReactNode;
-  /** The reasoning behind the number, always shown rather than hidden. */
   explanation?: React.ReactNode;
   className?: string;
 }) {
@@ -32,7 +29,6 @@ export function CalculatorShell({
       <div className="space-y-5 footprint p-5 md:p-6">{inputs}</div>
 
       <aside className="border border-border-strong p-5 lg:sticky lg:top-24">
-        {/* The result changes with no focus movement, so it is announced. */}
         <div aria-live="polite">{result}</div>
 
         {explanation ? (
@@ -45,14 +41,6 @@ export function CalculatorShell({
   );
 }
 
-/**
- * A labelled number input paired with a slider.
- *
- * Both controls are bound to the same value so a reader can drag for a rough
- * figure or type for an exact one. The slider carries `aria-hidden` because it
- * duplicates the number field: exposing both would make a screen reader
- * announce every value twice.
- */
 export function NumberField({
   label,
   value,
@@ -118,7 +106,6 @@ export function NumberField({
   );
 }
 
-/** A labelled select for a small, fixed set of choices. */
 export function SelectField<T extends string>({
   label,
   value,
@@ -162,7 +149,6 @@ export function SelectField<T extends string>({
   );
 }
 
-/** The headline figure a calculator produces. */
 export function ResultValue({
   label,
   value,
@@ -190,7 +176,6 @@ export function ResultValue({
   );
 }
 
-/** A secondary figure, shown beneath the headline. */
 export function ResultRow({
   label,
   value,

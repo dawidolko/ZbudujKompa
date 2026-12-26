@@ -1,3 +1,11 @@
+/* BottleneckCalculator: Which component limits a pairing. Presented as a direction and a rough magnitude, never
+   as a precise percentage. Bottleneck percentages are the running joke of this category because they imply a
+   precision that does not exist: the answer depends on the specific game, its settings and the scene. What is
+   genuinely useful is the direction — and the fact that it changes with resolution, which is why the same
+   pair can be CPU-limited at 1080p and balanced at 4K.
+   Every resolution is computed, so the reader can see the pairing shift rather than having to change the
+   control to discover it.
+   Every resolution at once, because the shift between them is the genuinely useful part of the answer. */
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -10,16 +18,6 @@ import { partLabel } from '@/lib/parts/calculator-inputs';
 import { LoadBuildButton } from '../CataloguePicker';
 import { CalculatorShell, ResultRow, ResultValue, SelectField } from '../CalculatorShell';
 
-/**
- * Which component limits a pairing.
- *
- * Presented as a direction and a rough magnitude, never as a precise
- * percentage. Bottleneck percentages are the running joke of this category
- * because they imply a precision that does not exist: the answer depends on the
- * specific game, its settings and the scene. What is genuinely useful is the
- * direction — and the fact that it changes with resolution, which is why the
- * same pair can be CPU-limited at 1080p and balanced at 4K.
- */
 export function BottleneckCalculator({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
 
@@ -32,8 +30,6 @@ export function BottleneckCalculator({ locale }: { locale: Locale }) {
     const gpu = gpus.find((item) => item.id === gpuId);
     if (!cpu || !gpu) return null;
 
-    /* Every resolution is computed, so the reader can see the pairing shift
-       rather than having to change the control to discover it. */
     return {
       cpu,
       gpu,
@@ -119,8 +115,6 @@ export function BottleneckCalculator({ locale }: { locale: Locale }) {
             </Badge>
           </div>
 
-          {/* Every resolution at once, because the shift between them is the
-              genuinely useful part of the answer. */}
           {result.all.map((entry) => (
             <ResultRow
               key={entry.res}

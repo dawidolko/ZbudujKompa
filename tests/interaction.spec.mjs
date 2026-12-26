@@ -1,15 +1,14 @@
+/* BASE: Interaction tests. Covers the behaviour an accessibility scanner cannot see: that the menu actually
+   opens and closes, that Escape works, that the assistant answers, and that the two calculators recompute.
+   Run against a built site: npm run build && npm run serve node tests/interaction.spec.mjs
+   PSU calculator recomputes live. Use a fresh page so no chat DOM lingers, and read the recommended-wattage
+   figure specifically.
+   PSU calculator: picking catalogue parts fills the figures, itemises the build and reads the card's
+   connectors from the vendor specification.
+   The configurator keeps its build on this device, and a calculator loads it.
+   With nothing saved, the button says so and links to the configurator.
+   Compatibility checker flags a real mismatch: AM5 is DDR5-only */
 import { chromium } from 'playwright';
-
-/**
- * Interaction tests.
- *
- * Covers the behaviour an accessibility scanner cannot see: that the menu
- * actually opens and closes, that Escape works, that the assistant answers,
- * and that the two calculators recompute. Run against a built site:
- *
- *   npm run build && npm run serve
- *   node tests/interaction.spec.mjs
- */
 
 const BASE = process.env.TEST_BASE_URL ?? 'http://localhost:3000';
 const R = [];
@@ -22,7 +21,6 @@ const ctx = await b.newContext();
 const page = await ctx.newPage();
 page.on('pageerror', (e) => console.log('  [PAGEERROR]', e.message));
 
-// Mega menu opens, navigates, and closes on the new page
 await page.goto(`${BASE}/pl/`);
 await page.click('button[aria-controls*="platforms"]');
 const expanded = await page.getAttribute('button[aria-controls*="platforms"]', 'aria-expanded');
@@ -35,7 +33,6 @@ await page.waitForTimeout(300);
 const stillOpen = await page.getAttribute('button[aria-controls*="platforms"]', 'aria-expanded');
 ck('menu closes after navigation', stillOpen === 'false', `expanded=${stillOpen}`);
 
-// Escape closes the panel
 await page.click('button[aria-controls*="platforms"]');
 await page.keyboard.press('Escape');
 await page.waitForTimeout(150);
@@ -44,7 +41,6 @@ ck(
   (await page.getAttribute('button[aria-controls*="platforms"]', 'aria-expanded')) === 'false',
 );
 
-// Chat widget: open, ask, get an answer with links
 await page.goto(`${BASE}/pl/`);
 await page.click('button[aria-controls][aria-label*="asystent"]');
 await page.waitForTimeout(300);
@@ -60,8 +56,6 @@ await page.keyboard.press('Escape');
 await page.waitForTimeout(200);
 ck('Escape closes chat', !(await page.isVisible('[role="dialog"]')));
 
-// PSU calculator recomputes live. Use a fresh page so no chat DOM lingers,
-// and read the recommended-wattage figure specifically.
 {
   const p2 = await ctx.newPage();
   await p2.goto(`${BASE}/pl/narzedzia/zasilacz/`);
@@ -74,8 +68,6 @@ ck('Escape closes chat', !(await page.isVisible('[role="dialog"]')));
   await p2.close();
 }
 
-// PSU calculator: picking catalogue parts fills the figures, itemises the
-// build and reads the card's connectors from the vendor specification.
 {
   const p3 = await ctx.newPage();
   await p3.goto(`${BASE}/pl/narzedzia/zasilacz/`);
@@ -97,14 +89,12 @@ ck('Escape closes chat', !(await page.isVisible('[role="dialog"]')));
     /rozgałęźniki \(2\)/.test(headers),
     headers.match(/Złącza[^\n]*/)?.[0],
   );
-  // Editing a filled figure sets its picker back to manual entry.
   await p3.getByLabel('Pobór mocy procesora (W)').fill('200');
   const cpuPick = await p3.getByLabel('Procesor', { exact: true }).inputValue();
   ck('editing a figure returns its picker to manual', cpuPick === '', `picker=${cpuPick}`);
   await p3.close();
 }
 
-// The configurator keeps its build on this device, and a calculator loads it.
 {
   const p4 = await ctx.newPage();
   await p4.goto(`${BASE}/pl/konfigurator/`);
@@ -122,7 +112,6 @@ ck('Escape closes chat', !(await page.isVisible('[role="dialog"]')));
     picked === JSON.parse(stored).cpu && /Wczytano/.test(status),
     status,
   );
-  // With nothing saved, the button says so and links to the configurator.
   await p4.evaluate(() => localStorage.removeItem('zbudujkompa:build'));
   await p4.reload();
   await p4.getByRole('button', { name: 'Wczytaj mój zestaw z konfiguratora' }).click();
@@ -133,7 +122,6 @@ ck('Escape closes chat', !(await page.isVisible('[role="dialog"]')));
   await p4.close();
 }
 
-// Clearance and M.2 calculators fill their figures from the catalogue.
 {
   const p5 = await ctx.newPage();
   await p5.setViewportSize({ width: 390, height: 844 });
@@ -157,7 +145,6 @@ ck('Escape closes chat', !(await page.isVisible('[role="dialog"]')));
   await p5.close();
 }
 
-// Compatibility checker flags a real mismatch: AM5 is DDR5-only
 await page.goto(`${BASE}/pl/narzedzia/kompatybilnosc/`);
 await page.selectOption('select >> nth=0', 'am5');
 await page.locator('input[value="ddr4"]').click({ force: true });
@@ -165,7 +152,6 @@ await page.waitForTimeout(300);
 const txt = await page.locator('[aria-live]').first().innerText();
 ck('checker flags AM5+DDR4 mismatch', /nie obsługuje|nie pasuj/i.test(txt), txt.split('\n')[0]);
 
-// Glossary filter narrows the list
 await page.goto(`${BASE}/pl/slownik/`);
 const all = await page.locator('dl > div').count();
 await page.fill('input[type="search"]', 'pamięć');

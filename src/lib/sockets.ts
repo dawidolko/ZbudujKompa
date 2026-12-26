@@ -1,16 +1,12 @@
+/* sockets: CPU platform catalogue. Each socket generates its own page, plus entries in the platform comparison
+   and the compatibility checker. Specifications are the publicly documented ones; the `verdict` fields
+   deliberately say when a platform is no longer the right thing to buy, because a catalogue that recommends
+   everything equally helps nobody.
+   getSocketsByVendor: Every socket for a vendor, newest platform first.
+   getCurrentSockets: Sockets still worth buying into, used to keep recommendations honest. */
 import type { Socket, Vendor } from './types';
 
-/**
- * CPU platform catalogue.
- *
- * Each socket generates its own page, plus entries in the platform comparison
- * and the compatibility checker. Specifications are the publicly documented
- * ones; the `verdict` fields deliberately say when a platform is no longer the
- * right thing to buy, because a catalogue that recommends everything equally
- * helps nobody.
- */
 export const sockets: Socket[] = [
-  /* ---------------------------------------------------------------- AMD --- */
   {
     slug: 'am5',
     vendor: 'amd',
@@ -150,7 +146,6 @@ export const sockets: Socket[] = [
       },
     ],
   },
-  /* -------------------------------------------------------------- Intel --- */
   {
     slug: 'lga1851',
     vendor: 'intel',
@@ -298,7 +293,6 @@ export const sockets: Socket[] = [
   },
 ];
 
-/** Every socket for a vendor, newest platform first. */
 export function getSocketsByVendor(vendor: Vendor): Socket[] {
   return sockets.filter((socket) => socket.vendor === vendor);
 }
@@ -307,7 +301,6 @@ export function getSocket(slug: string): Socket | undefined {
   return sockets.find((socket) => socket.slug === slug);
 }
 
-/** Sockets still worth buying into, used to keep recommendations honest. */
 export function getCurrentSockets(): Socket[] {
   return sockets.filter((socket) => socket.status === 'current');
 }

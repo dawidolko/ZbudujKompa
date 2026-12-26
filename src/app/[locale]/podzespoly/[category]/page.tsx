@@ -1,3 +1,10 @@
+/* generateStaticParams: One page per component category. These exist because the browser page filters everything
+   at once, which is right when you are exploring but wrong when you already know you want a cooler — a
+   dedicated page can be linked to, indexed, and grouped by price tier rather than presented as one flat list.
+   byTier: Grouped by price tier rather than listed flat: a reader arrives with a budget in mind far more
+   often than with a brand in mind.
+   Opened on the first two parts of the category, so the table is useful before the reader selects anything —
+   an empty comparison invites them to leave rather than to compare. */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
@@ -16,14 +23,6 @@ import { t } from '@/lib/utils';
 
 type Params = { locale: string; category: string };
 
-/**
- * One page per component category.
- *
- * These exist because the browser page filters everything at once, which is
- * right when you are exploring but wrong when you already know you want a
- * cooler — a dedicated page can be linked to, indexed, and grouped by price
- * tier rather than presented as one flat list.
- */
 export function generateStaticParams(): Params[] {
   return locales.flatMap((locale) => categoryOrder.map((category) => ({ locale, category })));
 }
@@ -58,8 +57,6 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
   const dict = getDictionary(typedLocale);
   const parts = getPartsByCategory(category);
 
-  /* Grouped by price tier rather than listed flat: a reader arrives with a
-     budget in mind far more often than with a brand in mind. */
   const byTier = priceTiers
     .map((tier) => ({ tier, items: parts.filter((part) => part.tier === tier) }))
     .filter((group) => group.items.length > 0);
@@ -136,9 +133,6 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
 
       <section className="container-page pb-14">
         <SectionHeading title={dict.comparison.title} id="compare" />
-        {/* Opened on the first two parts of the category, so the table is
-            useful before the reader selects anything — an empty comparison
-            invites them to leave rather than to compare. */}
         <ComparisonTable
           category={category}
           locale={typedLocale}

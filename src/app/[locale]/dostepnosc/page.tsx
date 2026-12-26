@@ -1,3 +1,6 @@
+/* content: Accessibility statement. It names the known gaps as well as the measures taken. A statement that
+   claims full conformance with no exceptions is rarely true, and it gives someone who hits a barrier no route
+   to report it. */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
@@ -30,13 +33,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   });
 }
 
-/**
- * Accessibility statement.
- *
- * It names the known gaps as well as the measures taken. A statement that
- * claims full conformance with no exceptions is rarely true, and it gives
- * someone who hits a barrier no route to report it.
- */
 const content = {
   pl: {
     measures: {

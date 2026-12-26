@@ -1,31 +1,25 @@
+/* Shop: Retailer links. A deliberate design note, because it constrains everything here: none of the Polish
+   retailers publish a public product API, and Amazon's requires an approved affiliate account. A static site
+   could not call them from the browser in any case — there is no CORS access and no server to proxy through.
+   What does work, and what this builds, is a search deep link: a URL that opens the retailer with the part
+   name already entered. That is a real, working route to buying the component, and it keeps working when a
+   shop redesigns its catalogue — which a scraped product id would not. No link here is an affiliate link, and
+   the site earns nothing from them.
+   locales: Which markets the shop serves, so irrelevant ones can be hidden.
+   Morele changed its search URL format: the old path with positional filters (/0/0/,,,,/1/) now returns 404.
+   search: Proline handles search with the `s` parameter at the root, not at /szukaj.
+   partQuery: The search query for a part. Taken from the table the price refresh uses, so a shop link and an
+   automated search look for the same thing. Brand and model together otherwise, because a model name alone is
+   ambiguous across manufacturers. */
 import type { Locale } from '@/i18n/config';
 import { priceQueries } from './parts/price-queries.ts';
 import type { Part } from './parts/types.ts';
 
-/**
- * Retailer links.
- *
- * A deliberate design note, because it constrains everything here: none of the
- * Polish retailers publish a public product API, and Amazon's requires an
- * approved affiliate account. A static site could not call them from the
- * browser in any case — there is no CORS access and no server to proxy through.
- *
- * What does work, and what this builds, is a search deep link: a URL that opens
- * the retailer with the part name already entered. That is a real, working
- * route to buying the component, and it keeps working when a shop redesigns its
- * catalogue — which a scraped product id would not.
- *
- * No link here is an affiliate link, and the site earns nothing from them.
- */
-
 export type Shop = {
   id: string;
   name: string;
-  /** Which markets the shop serves, so irrelevant ones can be hidden. */
   locales: Locale[];
-  /** Builds a search URL for a query. */
   search: (query: string) => string;
-  /** Roughly what the shop is good for, shown beside the link. */
   note: Record<Locale, string>;
 };
 
@@ -44,12 +38,7 @@ export const shops: Shop[] = [
     id: 'morele',
     name: 'Morele',
     locales: ['pl'],
-    search: (query) =>
-      /*
-       * Morele changed its search URL format: the old path with positional filters
-       * (/0/0/,,,,/1/) now returns 404.
-       */
-      `https://www.morele.net/wyszukiwarka/?q=${encodeURIComponent(query)}`,
+    search: (query) => `https://www.morele.net/wyszukiwarka/?q=${encodeURIComponent(query)}`,
     note: {
       pl: 'Zwykle konkurencyjne ceny, częste promocje na zestawy.',
       en: 'Usually competitive pricing, with frequent bundle promotions.',
@@ -59,9 +48,6 @@ export const shops: Shop[] = [
     id: 'proline',
     name: 'Proline',
     locales: ['pl'],
-    /*
-     * Proline handles search with the `s` parameter at the root, not at /szukaj.
-     */
     search: (query) => `https://www.proline.pl/?s=${encodeURIComponent(query)}`,
     note: {
       pl: 'Sklep skierowany do składających komputery, dobra dostępność części.',
@@ -110,23 +96,14 @@ export const shops: Shop[] = [
   },
 ];
 
-/** Shops relevant to a locale. */
 export function shopsFor(locale: Locale): Shop[] {
   return shops.filter((shop) => shop.locales.includes(locale));
 }
 
-/** The sites that show a part's current price, for the live price links. */
 export function priceShops(): Shop[] {
   return shops.filter((shop) => ['ceneo', 'allegro', 'amazon'].includes(shop.id));
 }
 
-/**
- * The search query for a part.
- *
- * Taken from the table the price refresh uses, so a shop link and an automated
- * search look for the same thing. Brand and model together otherwise, because a
- * model name alone is ambiguous across manufacturers.
- */
 export function partQuery(part: Part): string {
   return priceQueries[part.id]?.q ?? `${part.brand} ${part.name}`;
 }

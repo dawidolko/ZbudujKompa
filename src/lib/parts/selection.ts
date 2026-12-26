@@ -1,3 +1,13 @@
+/* allParts: The catalogue and the helpers that read a selection out of it. Separate from `index.ts` so the
+   compatibility engine can import it without going through the barrel — the barrel re-exports the engine, and
+   importing it back would form a cycle.
+   selectionPower: Sums the power a selection draws. The CPU contributes its peak rather than its TDP, because
+   the supply has to survive the peak. Everything else — board, memory, drives, fans — is covered by a flat
+   allowance: measuring each would add precision the reader cannot act on, since the result is rounded up to a
+   real supply wattage anyway.
+   chipset: The same item-by-item sum as the power supply calculator, so the configurator and the calculator
+   never disagree about one build. What the selection does not name comes from the typical build.
+   getBrands: Every brand in the catalogue, with how many parts each has. */
 import type { Part, PartCategory, BuildSelection, PriceTotal } from './types.ts';
 import { sumPrices } from './pricing.ts';
 import { cpus } from './cpus.ts';
@@ -10,13 +20,6 @@ import { coolers } from './coolers.ts';
 import { storage } from './storage.ts';
 import { buildPowerBreakdown, TYPICAL_BUILD, type ChipsetClass } from '../calculators.ts';
 
-/**
- * The catalogue and the helpers that read a selection out of it.
- *
- * Separate from `index.ts` so the compatibility engine can import it without
- * going through the barrel — the barrel re-exports the engine, and importing it
- * back would form a cycle.
- */
 export const allParts: Part[] = [
   ...cpus,
   ...motherboards,
@@ -38,7 +41,6 @@ export function getPartsByCategory(category: PartCategory): Part[] {
   return allParts.filter((part) => part.category === category);
 }
 
-/** Resolves a selection of ids into the parts themselves. */
 export function resolveSelection(selection: BuildSelection): Partial<Record<PartCategory, Part>> {
   const resolved: Partial<Record<PartCategory, Part>> = {};
   for (const [category, id] of Object.entries(selection)) {
@@ -49,19 +51,10 @@ export function resolveSelection(selection: BuildSelection): Partial<Record<Part
   return resolved;
 }
 
-/** Sums the price bands of a selection into a total range. */
 export function selectionPrice(selection: BuildSelection): PriceTotal {
   return sumPrices(Object.values(resolveSelection(selection)).map((part) => part.price));
 }
 
-/**
- * Sums the power a selection draws.
- *
- * The CPU contributes its peak rather than its TDP, because the supply has to
- * survive the peak. Everything else — board, memory, drives, fans — is covered
- * by a flat allowance: measuring each would add precision the reader cannot
- * act on, since the result is rounded up to a real supply wattage anyway.
- */
 export function selectionPower(selection: BuildSelection): number {
   const parts = resolveSelection(selection);
   const cpu = parts.cpu?.category === 'cpu' ? parts.cpu : undefined;
@@ -69,9 +62,6 @@ export function selectionPower(selection: BuildSelection): number {
   const board = parts.motherboard?.category === 'motherboard' ? parts.motherboard : undefined;
   const drive = parts.storage?.category === 'storage' ? parts.storage : undefined;
 
-  /* The same item-by-item sum as the power supply calculator, so the
-     configurator and the calculator never disagree about one build. What the
-     selection does not name comes from the typical build. */
   let chipset: ChipsetClass = TYPICAL_BUILD.chipset;
   if (board) {
     chipset = /^X(670|670E|870E)$/.test(board.chipset)
@@ -91,7 +81,6 @@ export function selectionPower(selection: BuildSelection): number {
   return Math.ceil(total);
 }
 
-/** Every brand in the catalogue, with how many parts each has. */
 export function getBrands(): { brand: string; count: number }[] {
   const counts = new Map<string, number>();
   for (const part of allParts) {

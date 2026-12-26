@@ -10,15 +10,18 @@
  * It checks tracked files only. Anything gitignored — `.env.local` above all —
  * is by definition not going to be published, and flagging it would train
  * everyone to ignore the output.
+ * patterns: Key formats worth detecting, chosen because each has a distinctive prefix that does not occur in
+ * ordinary prose or code.
+ * skipExtensions: Binary and generated files are skipped: they cannot meaningfully contain a pasted key, and
+ * scanning them is slow and noisy.
+ * selfPath: This script contains the patterns themselves, so scanning it would always report a match.
+ * Only the first few characters are echoed. Printing the whole key would copy it into CI logs, which is the
+ * problem this script exists to prevent.
  */
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-/**
- * Key formats worth detecting, chosen because each has a distinctive prefix
- * that does not occur in ordinary prose or code.
- */
 const patterns = [
   { name: 'Groq API key', regex: /\bgsk_[A-Za-z0-9]{20,}\b/ },
   { name: 'OpenAI API key', regex: /\bsk-[A-Za-z0-9]{20,}\b/ },
@@ -31,8 +34,6 @@ const patterns = [
   { name: 'Private key block', regex: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/ },
 ];
 
-/* Binary and generated files are skipped: they cannot meaningfully contain a
-   pasted key, and scanning them is slow and noisy. */
 const skipExtensions = /\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf|eot|pdf|zip|gz|mp4|webm|lock)$/i;
 
 const files = execFileSync('git', ['ls-files'], { encoding: 'utf8' })
@@ -40,8 +41,6 @@ const files = execFileSync('git', ['ls-files'], { encoding: 'utf8' })
   .filter(Boolean)
   .filter((file) => !skipExtensions.test(file));
 
-/* This script contains the patterns themselves, so scanning it would always
-   report a match. */
 const selfPath = '.tools/scripts/check-secrets.mjs';
 
 const findings = [];
@@ -53,7 +52,7 @@ for (const file of files) {
   try {
     contents = readFileSync(file, 'utf8');
   } catch {
-    continue; // Unreadable or binary despite the extension filter.
+    continue;
   }
 
   for (const pattern of patterns) {
@@ -72,8 +71,6 @@ if (findings.length === 0) {
 
 console.error('Possible credentials found in tracked files:\n');
 for (const finding of findings) {
-  /* Only the first few characters are echoed. Printing the whole key would
-     copy it into CI logs, which is the problem this script exists to prevent. */
   console.error(
     `  ${finding.file}:${finding.line}  ${finding.name} (${finding.sample.slice(0, 8)}…)`,
   );

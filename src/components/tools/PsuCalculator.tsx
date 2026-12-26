@@ -1,3 +1,13 @@
+/* PsuCalculator: Power supply sizing. The distinguishing feature against most calculators of this kind is that
+   it asks whether the supply meets ATX 3.x, because that single answer changes the recommendation
+   substantially. Modern graphics cards spike far above their rated power for under a millisecond; a compliant
+   supply is required to ride that out, an older one is not — and the protection trips on the spike rather
+   than on the average. Parts can be picked from the catalogue, which fills the CPU's peak power, the card's
+   board power and connectors, and the board's chipset and fan headers. Every figure stays editable, and
+   editing one sets its picker back to manual so the breakdown never names a part the number no longer
+   matches.
+   sataDrives: SATA power plugs: every SATA SSD and hard drive, including the main drive when it is one. NVMe
+   drives take power from the slot. */
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -25,7 +35,6 @@ import {
   SelectField,
 } from './CalculatorShell';
 
-/** The draw a drive contributes: its published figure, or the generic one for its kind. */
 function driveWatts(drive: Storage | undefined): { watts: number; generic: boolean } {
   if (!drive) return { watts: PART_POWER.nvme, generic: true };
   if (drive.power) return { watts: drive.power, generic: false };
@@ -33,21 +42,6 @@ function driveWatts(drive: Storage | undefined): { watts: number; generic: boole
   return { watts: generic[drive.kind], generic: true };
 }
 
-/**
- * Power supply sizing.
- *
- * The distinguishing feature against most calculators of this kind is that it
- * asks whether the supply meets ATX 3.x, because that single answer changes
- * the recommendation substantially. Modern graphics cards spike far above
- * their rated power for under a millisecond; a compliant supply is required to
- * ride that out, an older one is not — and the protection trips on the spike
- * rather than on the average.
- *
- * Parts can be picked from the catalogue, which fills the CPU's peak power,
- * the card's board power and connectors, and the board's chipset and fan
- * headers. Every figure stays editable, and editing one sets its picker back
- * to manual so the breakdown never names a part the number no longer matches.
- */
 export function PsuCalculator({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
   const text = dict.tools.psu;
@@ -119,8 +113,6 @@ export function PsuCalculator({ locale }: { locale: Locale }) {
       otherWatts: breakdown.other,
       atx3x: standard === 'atx3',
     });
-    /* SATA power plugs: every SATA SSD and hard drive, including the main
-       drive when it is one. NVMe drives take power from the slot. */
     const sataDrives = sataSsd + hdd + (drive && drive.kind !== 'nvme' ? 1 : 0);
     const connectors = requiredConnectors(gpuWatts, sataDrives, fans + pumps, gpu?.power);
     const headers = board ? fanHeaderPlan(fans + pumps, board.fanHeaders) : null;

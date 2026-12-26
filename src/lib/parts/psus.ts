@@ -1,18 +1,12 @@
+/* psus: Power supply catalogue. `warranty` is listed alongside the efficiency rating because it is the more
+   honest signal of the two. An 80 Plus badge describes efficiency and nothing else — an unbranded unit can
+   carry one and still be a poor choice — whereas a manufacturer only offers ten years on a design they expect
+   to survive it. `atx31` matters for a specific, current failure: modern graphics cards draw brief spikes far
+   above their rated power, and an older supply's protection circuits read those as a fault and shut the
+   machine down mid-game. */
 import type { Psu } from './types.ts';
 import { priceOf, tierOf } from './pricing.ts';
 
-/**
- * Power supply catalogue.
- *
- * `warranty` is listed alongside the efficiency rating because it is the more
- * honest signal of the two. An 80 Plus badge describes efficiency and nothing
- * else — an unbranded unit can carry one and still be a poor choice — whereas
- * a manufacturer only offers ten years on a design they expect to survive it.
- *
- * `atx31` matters for a specific, current failure: modern graphics cards draw
- * brief spikes far above their rated power, and an older supply's protection
- * circuits read those as a fault and shut the machine down mid-game.
- */
 export const psus: Psu[] = [
   {
     id: 'system-power-10-550',

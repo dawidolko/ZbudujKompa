@@ -1,32 +1,57 @@
+/* KnowledgeEntry: Knowledge base for the offline build assistant. Each entry pairs a set of trigger keywords
+   with an answer and links into the site. Matching is done locally so the assistant works with no network, no
+   API key and no per-message cost — which is what a fully static site can actually promise. Keywords are
+   listed per language because the site is bilingual and a Polish question should not be matched by an English
+   keyword that happens to share a substring.
+   id: People greet an assistant before asking anything — answering "I do not know" to "hello" makes it look
+   broken before it has been given a real question. This entry steers the conversation instead.
+   en: "how much" is deliberately absent: it opens "how much RAM", "how much wattage" and "how much thermal
+   paste" just as often as it opens a question about money, and it pulled those to this entry. The
+   money-specific terms below carry the intent on their own.
+   id: Upgrades of an existing machine are a different question from a new build: the answer depends on what
+   can be kept, not on what is best.
+   scoreEntry: Scores a question against one entry. A whole-word match earns a flat bonus plus the term
+   length; a bare substring earns only the length. That ordering matters: "dual channel" appearing in a
+   question says far more about intent than "ram" does, while "ram" inside "program" should say nothing at
+   all.
+   normalized: Both sides go through the same normalisation, so diacritics, casing and punctuation cannot
+   cause a mismatch between them.
+   stem: Whole-word match on a stem, allowing an inflected ending. Polish inflects heavily and the endings are
+   long: "podstawka" becomes "podstawkę", "pasta" becomes "pastę", "kosztuje" from "koszt". Matching on the
+   stem — the keyword minus its own ending — with up to four trailing letters covers the real cases. The
+   prefix boundary stays strict. That asymmetry is the whole point: allowing letters before the term is what
+   would let "ram" match inside "program", which is exactly the false positive to avoid.
+   Substring match anywhere, worth much less: it is weak evidence, so it contributes but rarely clears the
+   threshold on its own.
+   WHOLE_WORD_SCORE: Flat bonus for matching a whole word. Term length alone was the original scoring rule,
+   and it had a fatal flaw: a three-letter keyword like "ram" could never reach the threshold no matter how
+   exactly it matched, so "Ile RAM-u potrzebuję?" — one of the suggested questions — returned "I do not know".
+   A flat bonus makes a genuine word match count for something regardless of how short the word is, with
+   length still breaking ties in favour of the more specific term.
+   DIACRITIC_FOLD: Normalises text for matching: lower case, Polish diacritics folded, and punctuation reduced
+   to spaces. Folding diacritics means someone typing "pamiec" without diacritics — which is extremely common
+   — matches "pamięć". Punctuation becoming a space is what lets a trailing question mark or a hyphen in
+   "RAM-u" stop blocking a match.
+   stemFor: Trims a likely inflectional ending off a keyword, leaving a stem to match on. Crude by design: a
+   real stemmer is far more machinery than a keyword matcher needs, and the failure mode of over-trimming is a
+   slightly looser match, not a wrong answer — the threshold still has to be cleared. Short words are left
+   alone. Trimming "ram" or "psu" would leave a fragment that matches almost anything.
+   findAnswer: Finds the best matching entry, or null when nothing clears the threshold. The threshold exists
+   so an unrelated question gets an honest "I do not know" rather than whichever entry happened to share three
+   letters with it.
+   suggestedQuestions: Starter questions offered before the visitor has typed anything. */
 import type { Locale } from '@/i18n/config';
 import type { Localized } from '../types';
 
-/**
- * Knowledge base for the offline build assistant.
- *
- * Each entry pairs a set of trigger keywords with an answer and links into the
- * site. Matching is done locally so the assistant works with no network, no
- * API key and no per-message cost — which is what a fully static site can
- * actually promise.
- *
- * Keywords are listed per language because the site is bilingual and a Polish
- * question should not be matched by an English keyword that happens to share a
- * substring.
- */
 export type KnowledgeEntry = {
   id: string;
-  /** Lower-case trigger terms, matched as whole words where possible. */
   keywords: Localized<string[]>;
   answer: Localized<string>;
-  /** Pages the reader should go to next. */
   links?: { href: string; label: Localized }[];
 };
 
 export const knowledgeBase: KnowledgeEntry[] = [
   {
-    /* People greet an assistant before asking anything — answering "I do not
-       know" to "hello" makes it look broken before it has been given a real
-       question. This entry steers the conversation instead. */
     id: 'greeting',
     keywords: {
       pl: ['czesc', 'cześć', 'hej', 'witam', 'dzien dobry', 'dzień dobry', 'siema', 'halo'],
@@ -229,10 +254,6 @@ export const knowledgeBase: KnowledgeEntry[] = [
     id: 'budget',
     keywords: {
       pl: ['budzet', 'kosztuje', 'koszt', 'cena', 'tanio', 'najtanszy', 'za ile', 'wydac'],
-      /* "how much" is deliberately absent: it opens "how much RAM", "how much
-         wattage" and "how much thermal paste" just as often as it opens a
-         question about money, and it pulled those to this entry. The
-         money-specific terms below carry the intent on their own. */
       en: ['budget', 'how much money', 'price', 'cost', 'cheap', 'cheapest', 'affordable', 'spend'],
     },
     answer: {
@@ -295,8 +316,6 @@ export const knowledgeBase: KnowledgeEntry[] = [
     ],
   },
   {
-    /* Upgrades of an existing machine are a different question from a new
-       build: the answer depends on what can be kept, not on what is best. */
     id: 'older-hardware',
     keywords: {
       pl: [
@@ -336,17 +355,7 @@ export const knowledgeBase: KnowledgeEntry[] = [
   },
 ];
 
-/**
- * Scores a question against one entry.
- *
- * A whole-word match earns a flat bonus plus the term length; a bare substring
- * earns only the length. That ordering matters: "dual channel" appearing in a
- * question says far more about intent than "ram" does, while "ram" inside
- * "program" should say nothing at all.
- */
 function scoreEntry(entry: KnowledgeEntry, question: string, locale: Locale): number {
-  /* Both sides go through the same normalisation, so diacritics, casing and
-     punctuation cannot cause a mismatch between them. */
   const normalized = normalise(question);
   let score = 0;
 
@@ -354,24 +363,12 @@ function scoreEntry(entry: KnowledgeEntry, question: string, locale: Locale): nu
     const term = normalise(keyword);
     if (!term) continue;
 
-    /* Whole-word match on a stem, allowing an inflected ending.
-
-       Polish inflects heavily and the endings are long: "podstawka" becomes
-       "podstawkę", "pasta" becomes "pastę", "kosztuje" from "koszt". Matching
-       on the stem — the keyword minus its own ending — with up to four
-       trailing letters covers the real cases.
-
-       The prefix boundary stays strict. That asymmetry is the whole point:
-       allowing letters before the term is what would let "ram" match inside
-       "program", which is exactly the false positive to avoid. */
     const stem = stemFor(term);
     if (new RegExp(`(?:^| )${escapeRegExp(stem)}\\p{L}{0,4}(?: |$)`, 'u').test(normalized)) {
       score += WHOLE_WORD_SCORE + term.length;
       continue;
     }
 
-    /* Substring match anywhere, worth much less: it is weak evidence, so it
-       contributes but rarely clears the threshold on its own. */
     if (normalized.includes(term)) {
       score += term.length;
     }
@@ -380,26 +377,8 @@ function scoreEntry(entry: KnowledgeEntry, question: string, locale: Locale): nu
   return score;
 }
 
-/**
- * Flat bonus for matching a whole word.
- *
- * Term length alone was the original scoring rule, and it had a fatal flaw: a
- * three-letter keyword like "ram" could never reach the threshold no matter how
- * exactly it matched, so "Ile RAM-u potrzebuję?" — one of the suggested
- * questions — returned "I do not know". A flat bonus makes a genuine word match
- * count for something regardless of how short the word is, with length still
- * breaking ties in favour of the more specific term.
- */
 const WHOLE_WORD_SCORE = 8;
 
-/**
- * Normalises text for matching: lower case, Polish diacritics folded, and
- * punctuation reduced to spaces.
- *
- * Folding diacritics means someone typing "pamiec" without diacritics — which
- * is extremely common — matches "pamięć". Punctuation becoming a space is what
- * lets a trailing question mark or a hyphen in "RAM-u" stop blocking a match.
- */
 const DIACRITIC_FOLD: Record<string, string> = {
   ą: 'a',
   ć: 'c',
@@ -420,32 +399,15 @@ function normalise(value: string): string {
     .trim();
 }
 
-/**
- * Trims a likely inflectional ending off a keyword, leaving a stem to match on.
- *
- * Crude by design: a real stemmer is far more machinery than a keyword matcher
- * needs, and the failure mode of over-trimming is a slightly looser match, not
- * a wrong answer — the threshold still has to be cleared.
- *
- * Short words are left alone. Trimming "ram" or "psu" would leave a fragment
- * that matches almost anything.
- */
 function stemFor(term: string): string {
   if (term.length <= 5 || term.includes(' ')) return term;
   return term.replace(/(?:ami|ach|om|ie|y|a|e|i|u|o)$/u, '');
 }
 
-/** Escapes a term for safe use inside a constructed regular expression. */
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/**
- * Finds the best matching entry, or null when nothing clears the threshold.
- *
- * The threshold exists so an unrelated question gets an honest "I do not know"
- * rather than whichever entry happened to share three letters with it.
- */
 export function findAnswer(question: string, locale: Locale): KnowledgeEntry | null {
   const MINIMUM_SCORE = 6;
 
@@ -463,7 +425,6 @@ export function findAnswer(question: string, locale: Locale): KnowledgeEntry | n
   return bestScore >= MINIMUM_SCORE ? best : null;
 }
 
-/** Starter questions offered before the visitor has typed anything. */
 export const suggestedQuestions: Localized<string[]> = {
   pl: [
     'Którą podstawkę wybrać?',

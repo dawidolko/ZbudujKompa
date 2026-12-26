@@ -1,3 +1,5 @@
+/* Direct routes into the catalogue, for readers who already know what they are after and do not need the
+   filters. */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
@@ -48,8 +50,6 @@ export default async function PartsPage({ params }: { params: Promise<Params> })
         lead={dict.parts.lead}
       />
 
-      {/* Direct routes into the catalogue, for readers who already know what
-          they are after and do not need the filters. */}
       <section className="container-page pb-10">
         <SectionHeading title={dict.parts.browseBy} id="browse" />
         <div className="grid gap-6 md:grid-cols-2">

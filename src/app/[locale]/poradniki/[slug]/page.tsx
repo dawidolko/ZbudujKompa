@@ -1,3 +1,7 @@
+/* Side index: Stays beside the procedure and marks the step being read, as the thumb index of a service manual
+   does.
+   HowTo describes an ordered procedure, which is exactly what a guide is, and lets search engines surface the
+   individual steps. */
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -104,9 +108,6 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
       />
 
       <div className="container-page grid gap-8 pb-14 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12">
-        {/* ---- Side index ----
-            Stays beside the procedure and marks the step being read, as the
-            thumb index of a service manual does. */}
         <div className="lg:sticky lg:top-20 lg:self-start">
           <SideIndex
             headingId="toc-heading"
@@ -120,7 +121,6 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
           </SideIndex>
         </div>
 
-        {/* ---- Steps ---- */}
         <div className="min-w-0">
           <ol className="procedure">
             {guide.steps.map((step, index) => (
@@ -174,7 +174,6 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
             ))}
           </ol>
 
-          {/* ---- Related guides ---- */}
           {related.length > 0 ? (
             <section className="mt-14">
               <SectionHeading title={dict.guides.related} id="related" />
@@ -204,8 +203,6 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
         </div>
       </div>
 
-      {/* HowTo describes an ordered procedure, which is exactly what a guide
-          is, and lets search engines surface the individual steps. */}
       <JsonLd
         data={{
           '@context': 'https://schema.org',

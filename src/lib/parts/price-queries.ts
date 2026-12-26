@@ -12,6 +12,9 @@
  *
  * Processor searches start with "Procesor", because Google Shopping otherwise
  * fills the first page with gaming computers named after their processor.
+ * tb: A drive size. Google Shopping often drops the unit from a drive title, as in "Crucial T705 2 NVMe PCIe
+ * 5.0" or "Kingston NV3 Dysk SSD 2 2280", so a bare number counts when an interface or a form factor follows
+ * it. It must not be a PCIe generation ("PCIe 4 NVMe", "Gen 4 NVMe") or part of "M.2" or "4.0".
  */
 type Term = string | RegExp;
 
@@ -24,12 +27,6 @@ export type PriceQuery = {
 const mhz = (speed: number) => [`${speed}`, `${speed}MHz`, `${speed}MT/s`];
 const cl = (latency: number) => [`CL${latency}`, `C${latency}`];
 
-/*
- * A drive size. Google Shopping often drops the unit from a drive title, as in
- * "Crucial T705 2 NVMe PCIe 5.0" or "Kingston NV3 Dysk SSD 2 2280", so a bare
- * number counts when an interface or a form factor follows it. It must not be a
- * PCIe generation ("PCIe 4 NVMe", "Gen 4 NVMe") or part of "M.2" or "4.0".
- */
 const tb = (size: number): Term[] => [
   `${size} TB`,
   `${size * 1000} GB`,
@@ -39,7 +36,6 @@ const tb = (size: number): Term[] => [
 ];
 
 export const priceQueries: Record<string, PriceQuery> = {
-  /* ---------------------------------------------------------------- CPUs --- */
   'ryzen-5-7600': { q: 'Procesor AMD Ryzen 5 7600', must: ['Ryzen 5', '7600'] },
   'ryzen-7-7800x3d': { q: 'Procesor AMD Ryzen 7 7800X3D', must: ['7800X3D'] },
   'ryzen-7-9700x': { q: 'Procesor AMD Ryzen 7 9700X', must: ['9700X'] },
@@ -65,7 +61,6 @@ export const priceQueries: Record<string, PriceQuery> = {
   },
   'core-i3-14100f': { q: 'Procesor Intel Core i3-14100F', must: ['14100F'] },
 
-  /* -------------------------------------------------------- Motherboards --- */
   'b650m-pro-rs': { q: 'ASRock B650M Pro RS', must: ['B650M', 'Pro RS'], not: ['WiFi'] },
   'tuf-b650-plus-wifi': {
     q: 'ASUS TUF Gaming B650-PLUS WiFi',
@@ -92,7 +87,6 @@ export const priceQueries: Record<string, PriceQuery> = {
     not: ['PLUS', 'ICE'],
   },
 
-  /* -------------------------------------------------------------- Memory --- */
   'flare-x5-32-6000': {
     q: 'G.Skill Flare X5 32GB DDR5-6000 CL30',
     must: ['Flare X5', '32GB', mhz(6000), cl(30)],
@@ -136,7 +130,6 @@ export const priceQueries: Record<string, PriceQuery> = {
     must: ['Crucial', 'Pro', '32GB', mhz(5600)],
   },
 
-  /* ------------------------------------------------------ Graphics cards --- */
   'rtx-5090': { q: 'GeForce RTX 5090', must: ['RTX 5090'], not: ['5090 D'] },
   'rtx-5080': { q: 'GeForce RTX 5080', must: ['RTX 5080'], not: ['SUPER'] },
   'rtx-5070-ti': { q: 'GeForce RTX 5070 Ti', must: ['RTX 5070 Ti'], not: ['SUPER'] },
@@ -150,7 +143,6 @@ export const priceQueries: Record<string, PriceQuery> = {
   'rtx-5050': { q: 'GeForce RTX 5050', must: ['RTX 5050'] },
   'arc-b580': { q: 'Intel Arc B580', must: ['Arc', 'B580'] },
 
-  /* ------------------------------------------------------------- Storage --- */
   'nv3-1tb': { q: 'Kingston NV3 1TB', must: ['NV3', tb(1)], not: ['2230'] },
   '990-evo-plus-2tb': { q: 'Samsung 990 EVO Plus 2TB', must: ['990 EVO Plus', tb(2)] },
   '990-pro-2tb': { q: 'Samsung 990 PRO 2TB', must: ['990 PRO', tb(2)], not: ['Heatsink'] },
@@ -164,7 +156,6 @@ export const priceQueries: Record<string, PriceQuery> = {
   'sn850x-4tb': { q: 'SN850X 4TB', must: ['SN850X', tb(4)], not: ['Heatsink'] },
   'ironwolf-8tb': { q: 'Seagate IronWolf 8TB', must: ['IronWolf', tb(8)], not: ['Pro'] },
 
-  /* ------------------------------------------------------- Power supplies --- */
   'system-power-10-550': {
     q: 'be quiet! System Power 10 550W',
     must: ['System Power 10', '550W'],
@@ -185,7 +176,6 @@ export const priceQueries: Record<string, PriceQuery> = {
     must: ['System Power 11', '750W'],
   },
 
-  /* --------------------------------------------------------------- Cases --- */
   'focus-2': { q: 'Fractal Design Focus 2', must: ['Fractal', 'Focus 2'] },
   north: { q: 'Fractal Design North', must: ['Fractal', 'North'], not: ['XL'] },
   'define-7': {
@@ -209,7 +199,6 @@ export const priceQueries: Record<string, PriceQuery> = {
   },
   'ncase-m1': { q: 'NCASE M1 V6.1', must: ['NCASE', 'M1'] },
 
-  /* ------------------------------------------------------------- Coolers --- */
   'assassin-x-120': { q: 'Thermalright Assassin X 120 R SE', must: ['Assassin X 120'] },
   'peerless-assassin-120': {
     q: 'Thermalright Peerless Assassin 120 SE',

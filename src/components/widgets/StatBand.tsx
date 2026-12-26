@@ -1,11 +1,7 @@
+/* StatBand: A bill of materials: quantity, item, note. Rendered as a description list rather than styled divs,
+   so the relationship between each number and its label survives for a screen reader. */
 import { cn } from '@/lib/utils';
 
-/**
- * A bill of materials: quantity, item, note.
- *
- * Rendered as a description list rather than styled divs, so the relationship
- * between each number and its label survives for a screen reader.
- */
 export function StatBand({
   stats,
   className,

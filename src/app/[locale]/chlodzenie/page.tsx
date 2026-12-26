@@ -63,7 +63,6 @@ export default async function CoolingPage({ params }: { params: Promise<Params> 
         lead={dict.cooling.lead}
       />
 
-      {/* ---- Comparison table ---- */}
       <section className="container-page pb-12">
         <h2 className="sr-only">{dict.cooling.title}</h2>
         <div
@@ -132,7 +131,6 @@ export default async function CoolingPage({ params }: { params: Promise<Params> 
         />
       </section>
 
-      {/* ---- Cards ---- */}
       <section className="container-page pb-14">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {coolingProfiles.map((profile) => (

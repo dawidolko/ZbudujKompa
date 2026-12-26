@@ -1,19 +1,12 @@
+/* coolers: Cooler catalogue. `wattage` is the sustained heat this cooler removes while staying reasonably quiet,
+   not an absolute ceiling. That distinction matters: almost any cooler will keep almost any CPU below its
+   thermal limit if you let the fan scream, so a number that ignores noise describes a machine nobody wants to
+   sit next to. `ramClearance` is recorded for air coolers because a large tower overhanging the first memory
+   slot is one of the most common physical conflicts in a build, and it is invisible until the parts are in
+   your hands. */
 import type { Cooler } from './types.ts';
 import { priceOf, tierOf } from './pricing.ts';
 
-/**
- * Cooler catalogue.
- *
- * `wattage` is the sustained heat this cooler removes while staying reasonably
- * quiet, not an absolute ceiling. That distinction matters: almost any cooler
- * will keep almost any CPU below its thermal limit if you let the fan scream,
- * so a number that ignores noise describes a machine nobody wants to sit next
- * to.
- *
- * `ramClearance` is recorded for air coolers because a large tower overhanging
- * the first memory slot is one of the most common physical conflicts in a
- * build, and it is invisible until the parts are in your hands.
- */
 export const coolers: Cooler[] = [
   {
     id: 'assassin-x-120',

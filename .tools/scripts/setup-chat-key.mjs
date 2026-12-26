@@ -10,12 +10,13 @@
  * The key is verified against the provider before anything is written, so a
  * typo or an expired key is reported here rather than showing up later as an
  * assistant that silently falls back to local answers.
+ * A wrong-provider key is a common mistake and produces a confusing 401 much later, so flag the mismatch up
+ * front rather than failing at request time.
  */
 
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-/** Providers with a usable free tier, and the model to default to on each. */
 const PROVIDERS = {
   groq: {
     url: 'https://api.groq.com/openai/v1/chat/completions',
@@ -55,8 +56,6 @@ if (!provider) {
   process.exit(1);
 }
 
-/* A wrong-provider key is a common mistake and produces a confusing 401 much
-   later, so flag the mismatch up front rather than failing at request time. */
 if (provider.prefix && !key.startsWith(provider.prefix)) {
   console.warn(
     `Warning: ${providerName} keys usually start with "${provider.prefix}", but this one does not.`,

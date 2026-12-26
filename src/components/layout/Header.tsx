@@ -1,3 +1,34 @@
+/* Header: Site header with a disclosure-based mega menu. Keyboard and screen-reader behaviour, which is most of
+   the work here: - Each top-level item is a button with aria-expanded and aria-controls, so the relationship
+   between trigger and panel is programmatic rather than only visual. - Escape closes the open panel and
+   returns focus to its trigger, so focus never lands somewhere the user cannot see. - A pointerdown listener
+   outside the header closes the panel, but it is deliberately not a focusout handler: closing on focusout
+   would fight with the links inside the panel. - The mobile panel sets aria-modal and traps nothing — it is a
+   disclosure, not a dialog, so the page behind it stays reachable by scroll. The support cell (NavSupport)
+   sits before the language switch from 768 px up, and the mobile panel ends with the same two support
+   options.
+   path: The pathname the state belongs to. Comparing it against the current pathname is what closes the menus
+   on navigation.
+   stale: Any navigation closes the menus, otherwise the panel would stay open over the page the visitor just
+   moved to. This is derived during render rather than reset inside an effect: an effect would render the
+   stale open panel first and only then close it, producing a visible flicker and an extra render pass.
+   Comparing the stored pathname is the documented way to adjust state when a prop changes.
+   Escape closes the open panel and hands focus back to the trigger that opened it — otherwise focus would be
+   left on a hidden element.
+   onMouseEnter: Hover opens the panel, which is what a pointer user expects from a menu bar. It is only an
+   enhancement: the link works on click and the button works on keyboard, so nothing here depends on hovering.
+   The section label is a real link, so the overview page is reachable in one click instead of only through
+   the panel — the top level was previously a dead end.
+   Expanding is a separate control from navigating: one button that did both could not be operated by keyboard
+   without choosing which action to sacrifice.
+   hidden: `hidden` rather than a CSS-only hide: it keeps the links out of the tab order and out of the
+   accessibility tree while the panel is closed.
+   A full sheet under the strip, anchored to the header rather than to its item. It sits flush against the
+   strip: a gap would drop the hover as the pointer crossed it.
+   Help building a computer: one more cell of the strip, in the navigation's own colours, so it reads as a
+   page of the site rather than an advert beside it.
+   First, since the desktop strip shows it beside the menu and it would otherwise sit below every section
+   here. */
 'use client';
 
 import Link from 'next/link';
@@ -13,24 +44,6 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { MenuSupport, NavSupport } from './NavSupport';
 import { ThemeToggle } from './ThemeToggle';
 
-/**
- * Site header with a disclosure-based mega menu.
- *
- * Keyboard and screen-reader behaviour, which is most of the work here:
- *   - Each top-level item is a button with aria-expanded and aria-controls,
- *     so the relationship between trigger and panel is programmatic rather
- *     than only visual.
- *   - Escape closes the open panel and returns focus to its trigger, so focus
- *     never lands somewhere the user cannot see.
- *   - A pointerdown listener outside the header closes the panel, but it is
- *     deliberately not a focusout handler: closing on focusout would fight
- *     with the links inside the panel.
- *   - The mobile panel sets aria-modal and traps nothing — it is a disclosure,
- *     not a dialog, so the page behind it stays reachable by scroll.
- *
- * The support cell (NavSupport) sits before the language switch from 768 px
- * up, and the mobile panel ends with the same two support options.
- */
 export function Header({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
   const pathname = usePathname();
@@ -39,21 +52,12 @@ export function Header({ locale }: { locale: Locale }) {
   const [menuState, setMenuState] = useState<{
     section: string | null;
     mobile: boolean;
-    /* The pathname the state belongs to. Comparing it against the current
-       pathname is what closes the menus on navigation. */
     path: string;
   }>({ section: null, mobile: false, path: pathname });
 
   const headerRef = useRef<HTMLElement>(null);
   const triggerRefs = useRef(new Map<string, HTMLButtonElement>());
 
-  /* Any navigation closes the menus, otherwise the panel would stay open over
-     the page the visitor just moved to.
-
-     This is derived during render rather than reset inside an effect: an
-     effect would render the stale open panel first and only then close it,
-     producing a visible flicker and an extra render pass. Comparing the stored
-     pathname is the documented way to adjust state when a prop changes. */
   const stale = menuState.path !== pathname;
   const openSection = stale ? null : menuState.section;
   const mobileOpen = stale ? false : menuState.mobile;
@@ -76,8 +80,6 @@ export function Header({ locale }: { locale: Locale }) {
     [pathname],
   );
 
-  /* Escape closes the open panel and hands focus back to the trigger that
-     opened it — otherwise focus would be left on a hidden element. */
   useEffect(() => {
     if (!openSection && !mobileOpen) return;
 
@@ -93,7 +95,6 @@ export function Header({ locale }: { locale: Locale }) {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [openSection, mobileOpen, closeAll]);
 
-  /* A click anywhere outside the header dismisses the panel. */
   useEffect(() => {
     if (!openSection) return;
 
@@ -114,7 +115,6 @@ export function Header({ locale }: { locale: Locale }) {
       ref={headerRef}
       className="sticky top-0 z-50 border-b-2 border-border-strong bg-bg-base"
     >
-      {/* A strip of ruled cells, flush to both edges, like the head of a drawing. */}
       <div className="flex h-14 items-stretch">
         <Link
           href={localePath(locale)}
@@ -124,7 +124,6 @@ export function Header({ locale }: { locale: Locale }) {
           <Logo />
         </Link>
 
-        {/* ---- Desktop navigation ---- */}
         <nav aria-label={dict.nav.mainNavigation} className="hidden min-w-0 flex-1 lg:block">
           <ul className="flex h-full items-stretch">
             {navigation.map((section) => {
@@ -136,10 +135,6 @@ export function Header({ locale }: { locale: Locale }) {
                 <li
                   key={section.id}
                   className="flex border-r border-border-subtle"
-                  /* Hover opens the panel, which is what a pointer user
-                     expects from a menu bar. It is only an enhancement: the
-                     link works on click and the button works on keyboard, so
-                     nothing here depends on hovering. */
                   onMouseEnter={() => setOpenSection(section.id)}
                   onMouseLeave={() => setOpenSection(null)}
                 >
@@ -152,9 +147,6 @@ export function Header({ locale }: { locale: Locale }) {
                       expanded && 'bg-bg-muted text-text-primary',
                     )}
                   >
-                    {/* The section label is a real link, so the overview page
-                        is reachable in one click instead of only through the
-                        panel — the top level was previously a dead end. */}
                     <Link
                       href={localePath(locale, section.href)}
                       aria-current={current ? 'page' : undefined}
@@ -163,9 +155,6 @@ export function Header({ locale }: { locale: Locale }) {
                       {t(section.label, locale)}
                     </Link>
 
-                    {/* Expanding is a separate control from navigating: one
-                        button that did both could not be operated by keyboard
-                        without choosing which action to sacrifice. */}
                     <button
                       type="button"
                       ref={(node) => {
@@ -188,14 +177,8 @@ export function Header({ locale }: { locale: Locale }) {
 
                   <div
                     id={panelId}
-                    /* `hidden` rather than a CSS-only hide: it keeps the links
-                       out of the tab order and out of the accessibility tree
-                       while the panel is closed. */
                     hidden={!expanded}
                     className={cn(
-                      /* A full sheet under the strip, anchored to the header
-                         rather than to its item. It sits flush against the strip:
-                         a gap would drop the hover as the pointer crossed it. */
                       'absolute inset-x-0 top-full border-y-2 border-border-strong bg-surface-raised shadow-lg',
                       'max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain',
                     )}
@@ -227,9 +210,6 @@ export function Header({ locale }: { locale: Locale }) {
         </nav>
 
         <div className="ml-auto flex items-stretch border-l border-border-subtle">
-          {/* Help building a computer: one more cell of the strip, in the
-              navigation's own colours, so it reads as a page of the site
-              rather than an advert beside it. */}
           <Link
             href={localePath(locale, '/zloz-u-mnie')}
             aria-current={isCurrent('/zloz-u-mnie') ? 'page' : undefined}
@@ -259,15 +239,12 @@ export function Header({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      {/* ---- Mobile navigation ---- */}
       <div
         id={`${headerId}-mobile`}
         hidden={!mobileOpen}
         className="max-h-[calc(100dvh-3.75rem)] overflow-y-auto border-t border-border-strong bg-bg-base lg:hidden"
       >
         <nav aria-label={dict.nav.mainNavigation} className="container-page py-4">
-          {/* First, since the desktop strip shows it beside the menu and it
-              would otherwise sit below every section here. */}
           <Link
             href={localePath(locale, '/zloz-u-mnie')}
             aria-current={isCurrent('/zloz-u-mnie') ? 'page' : undefined}

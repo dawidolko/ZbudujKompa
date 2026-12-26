@@ -1,15 +1,17 @@
+/* sizes: Every size keeps the control at least 44px tall at `md` and above, which is the WCAG 2.2 target-size
+   minimum (2.5.8). The `sm` variant is 36px and is only used where an equivalent full-size control exists
+   nearby, which is the exception the success criterion allows.
+   primary: A solid block of mask in the light theme and of copper in the dark one, with the ink chosen for
+   each in the token.
+   ButtonLink: A link styled as a button. Kept separate from `Button` rather than merged behind an `as` prop:
+   a link navigates and a button acts, and conflating them tends to produce anchors without an href or buttons
+   that should have been links. Anything that navigates belongs here. */
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
-/**
- * Every size keeps the control at least 44px tall at `md` and above, which is
- * the WCAG 2.2 target-size minimum (2.5.8). The `sm` variant is 36px and is
- * only used where an equivalent full-size control exists nearby, which is the
- * exception the success criterion allows.
- */
 const sizes: Record<Size, string> = {
   sm: 'h-9 px-3.5 text-sm gap-1.5',
   md: 'h-11 px-5 text-base gap-2',
@@ -17,8 +19,6 @@ const sizes: Record<Size, string> = {
 };
 
 const variants: Record<Variant, string> = {
-  /* A solid block of mask in the light theme and of copper in the dark one, with
-     the ink chosen for each in the token. */
   primary: 'btn-pin bg-accent text-text-on-brand hover:bg-accent-hover active:bg-accent-active',
   secondary:
     'btn-pin border border-border-strong text-text-primary hover:border-border-brand hover:text-text-brand',
@@ -57,18 +57,9 @@ export function Button({
 
 type ButtonLinkProps = CommonProps & {
   href: string;
-  /** Set for links leaving the site — adds the security-relevant rel values. */
   external?: boolean;
 } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>;
 
-/**
- * A link styled as a button.
- *
- * Kept separate from `Button` rather than merged behind an `as` prop: a link
- * navigates and a button acts, and conflating them tends to produce anchors
- * without an href or buttons that should have been links. Anything that
- * navigates belongs here.
- */
 export function ButtonLink({
   href,
   variant = 'primary',
@@ -82,15 +73,7 @@ export function ButtonLink({
 
   if (external) {
     return (
-      <a
-        href={href}
-        target="_blank"
-        /* noopener blocks the new page from reaching back through
-           window.opener; noreferrer additionally withholds the referrer. */
-        rel="noopener noreferrer"
-        className={classes}
-        {...rest}
-      >
+      <a href={href} target="_blank" rel="noopener noreferrer" className={classes} {...rest}>
         {children}
       </a>
     );

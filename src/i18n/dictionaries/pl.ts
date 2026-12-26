@@ -1,12 +1,10 @@
+/* pl: Polish dictionary. Typed as `Dictionary`, so it has to match the English file key for key. A missing
+   translation is a compile error rather than an English string quietly appearing in the middle of a Polish
+   page.
+   Polish uses three plural forms. The rule below is the standard one: 1 takes the singular, 2-4 take the
+   "few" form except in the teens, and everything else takes the "many" form. */
 import type { Dictionary } from './en';
 
-/**
- * Polish dictionary.
- *
- * Typed as `Dictionary`, so it has to match the English file key for key. A
- * missing translation is a compile error rather than an English string quietly
- * appearing in the middle of a Polish page.
- */
 export const pl: Dictionary = {
   meta: {
     siteTitle: 'ZbudujKompa — złóż komputer bez zgadywania',
@@ -296,9 +294,6 @@ export const pl: Dictionary = {
     searchPlaceholder: 'Wpisz pojęcie…',
     noResults: 'Żadne pojęcie nie pasuje do tego wyszukiwania.',
     resultCount: (count: number) => {
-      /* Polish uses three plural forms. The rule below is the standard one:
-         1 takes the singular, 2-4 take the "few" form except in the teens,
-         and everything else takes the "many" form. */
       if (count === 1) return '1 pojęcie';
       const lastTwo = count % 100;
       const last = count % 10;
@@ -391,7 +386,6 @@ export const pl: Dictionary = {
     brandLead: (brand: string) => `Wszystko od marki ${brand} w katalogu.`,
     all: 'Wszystkie',
     resultCount: (count: number) => {
-      /* Polish has three plural forms; the rule is the standard one. */
       if (count === 1) return '1 podzespół';
       const lastTwo = count % 100;
       const last = count % 10;

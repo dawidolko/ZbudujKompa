@@ -1,3 +1,9 @@
+/* Price: A price, or a way to find the current one. Every figure on the site goes through here, so a price past
+   its age limit cannot be shown by accident. Once expired, the figure leaves the page and the reader gets the
+   live offers instead. Pass `query` wherever a single search can stand in for the figure; a total of many
+   parts has none, and relies on the links beside each of its parts. The expired state renders block content,
+   so a parent has to allow it.
+   query: The text entered into each price site's search once the figure expires. */
 'use client';
 
 import { getDictionary } from '@/i18n';
@@ -8,17 +14,6 @@ import { cn } from '@/lib/utils';
 import { PriceLinks } from './PriceLinks';
 import { usePriceStale } from './usePriceStale';
 
-/**
- * A price, or a way to find the current one.
- *
- * Every figure on the site goes through here, so a price past its age limit
- * cannot be shown by accident. Once expired, the figure leaves the page and the
- * reader gets the live offers instead. Pass `query` wherever a single search can
- * stand in for the figure; a total of many parts has none, and relies on the
- * links beside each of its parts.
- *
- * The expired state renders block content, so a parent has to allow it.
- */
 export function Price({
   range,
   locale,
@@ -28,9 +23,7 @@ export function Price({
 }: {
   range: PriceRange;
   locale: Locale;
-  /** The text entered into each price site's search once the figure expires. */
   query?: string;
-  /** The part's name, for the accessible label of those links. */
   name?: string;
   className?: string;
 }) {

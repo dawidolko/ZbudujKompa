@@ -1,12 +1,8 @@
+/* newsArticles: News and shorter pieces. Every item here is marked perishable, because news is by nature a
+   snapshot. The renderer uses that flag to show the reader how old a piece is rather than presenting it as
+   current indefinitely. */
 import type { Article } from './types.ts';
 
-/**
- * News and shorter pieces.
- *
- * Every item here is marked perishable, because news is by nature a snapshot.
- * The renderer uses that flag to show the reader how old a piece is rather
- * than presenting it as current indefinitely.
- */
 export const newsArticles: Article[] = [
   {
     slug: 'am5-wsparcie-przedluzone',

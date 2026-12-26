@@ -1,3 +1,10 @@
+/* MemoryCalculator: True memory latency, and what dual channel is worth. The question this answers is the one
+   that trips people up when moving to DDR5: a CL30 kit sounds slower than a CL16 one, but the clock is
+   running far faster, and only nanoseconds make the two comparable. Showing both kits' figures side by side
+   is the point of the tool. A kit from the catalogue fills its rated speed and CAS latency, and its module
+   count decides the channels: two or more modules populate both.
+   comparison: A familiar reference point, so the number means something: this is the kit most often
+   recommended for Ryzen. */
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -15,17 +22,6 @@ import {
   SelectField,
 } from '../CalculatorShell';
 
-/**
- * True memory latency, and what dual channel is worth.
- *
- * The question this answers is the one that trips people up when moving to
- * DDR5: a CL30 kit sounds slower than a CL16 one, but the clock is running far
- * faster, and only nanoseconds make the two comparable. Showing both kits'
- * figures side by side is the point of the tool.
- *
- * A kit from the catalogue fills its rated speed and CAS latency, and its
- * module count decides the channels: two or more modules populate both.
- */
 export function MemoryCalculator({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
 
@@ -49,8 +45,6 @@ export function MemoryCalculator({ locale }: { locale: Locale }) {
       latency: ns,
       bandwidth: memoryBandwidth(speed, Number(channels)),
       singleChannel: memoryBandwidth(speed, 1),
-      /* A familiar reference point, so the number means something: this is the
-         kit most often recommended for Ryzen. */
       comparison: memoryLatencyNs(6000, 30),
     };
   }, [speed, cas, channels]);

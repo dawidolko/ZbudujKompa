@@ -1,17 +1,10 @@
+/* ResourceCategory: External resources. Official manufacturer documentation, support tools and reputable
+   independent testing, grouped so a reader can go from a guide straight to the primary source. Everything
+   here points at a first-party page or a well-established independent outlet — no affiliate links, no
+   resellers, no aggregators that wrap someone else's content in advertising. Links rot. Each entry records
+   what it is for, so a dead link can be replaced with the current equivalent rather than silently dropped.
+   name: Organisation or publication name. Not translated. */
 import type { Localized } from './types';
-
-/**
- * External resources.
- *
- * Official manufacturer documentation, support tools and reputable independent
- * testing, grouped so a reader can go from a guide straight to the primary
- * source. Everything here points at a first-party page or a well-established
- * independent outlet — no affiliate links, no resellers, no aggregators that
- * wrap someone else's content in advertising.
- *
- * Links rot. Each entry records what it is for, so a dead link can be replaced
- * with the current equivalent rather than silently dropped.
- */
 
 export type ResourceCategory =
   | 'cpu'
@@ -27,18 +20,14 @@ export type ResourceCategory =
   | 'testing';
 
 export type Resource = {
-  /** Organisation or publication name. Not translated. */
   name: string;
   url: string;
   category: ResourceCategory;
-  /** What this link is actually good for. */
   note: Localized;
-  /** Marks first-party documentation, which outranks everything else. */
   official?: boolean;
 };
 
 export const resources: Resource[] = [
-  /* ------------------------------------------------------------- CPUs --- */
   {
     name: 'AMD — Processor Specifications',
     url: 'https://www.amd.com/en/products/specifications/processors',
@@ -70,7 +59,6 @@ export const resources: Resource[] = [
     },
   },
 
-  /* ------------------------------------------------------ Motherboards --- */
   {
     name: 'ASUS — Support and Manuals',
     url: 'https://www.asus.com/support/',
@@ -112,7 +100,6 @@ export const resources: Resource[] = [
     },
   },
 
-  /* ---------------------------------------------------------- Cooling --- */
   {
     name: 'Noctua — Compatibility Centre',
     url: 'https://noctua.at/en/products/cpu-cooler-retail',
@@ -154,7 +141,6 @@ export const resources: Resource[] = [
     },
   },
 
-  /* ----------------------------------------------------------- Memory --- */
   {
     name: 'Kingston — Memory Search',
     url: 'https://www.kingston.com/en/memory/search',
@@ -186,7 +172,6 @@ export const resources: Resource[] = [
     },
   },
 
-  /* ------------------------------------------------------------- GPUs --- */
   {
     name: 'NVIDIA — GeForce Graphics Cards',
     url: 'https://www.nvidia.com/en-eu/geforce/graphics-cards/',
@@ -218,7 +203,6 @@ export const resources: Resource[] = [
     },
   },
 
-  /* ------------------------------------------------------ Power supply --- */
   {
     name: 'Seasonic — Wattage Calculator',
     url: 'https://seasonic.com/wattage-calculator/',
@@ -250,7 +234,6 @@ export const resources: Resource[] = [
     },
   },
 
-  /* ------------------------------------------------------------ Cases --- */
   {
     name: 'Fractal Design',
     url: 'https://www.fractal-design.com/products/cases/',
@@ -272,7 +255,6 @@ export const resources: Resource[] = [
     },
   },
 
-  /* ---------------------------------------------------------- Storage --- */
   {
     name: 'Samsung — SSD',
     url: 'https://semiconductor.samsung.com/consumer-storage/internal-ssd/',
@@ -294,7 +276,6 @@ export const resources: Resource[] = [
     },
   },
 
-  /* ------------------------------------------------------ Operating system --- */
   {
     name: 'Microsoft — Windows 11 Download',
     url: 'https://www.microsoft.com/software-download/windows11',
@@ -356,7 +337,6 @@ export const resources: Resource[] = [
     },
   },
 
-  /* ------------------------------------------------------------ Tools --- */
   {
     name: 'CPU-Z',
     url: 'https://www.cpuid.com/softwares/cpu-z.html',
@@ -408,7 +388,6 @@ export const resources: Resource[] = [
     },
   },
 
-  /* ---------------------------------------------------------- Testing --- */
   {
     name: 'Gamers Nexus',
     url: 'https://gamersnexus.net/',
@@ -445,7 +424,6 @@ export function getResourcesByCategory(category: ResourceCategory): Resource[] {
   return resources.filter((resource) => resource.category === category);
 }
 
-/** Categories that actually have entries, in a sensible reading order. */
 export const resourceCategoryOrder: ResourceCategory[] = [
   'cpu',
   'motherboard',

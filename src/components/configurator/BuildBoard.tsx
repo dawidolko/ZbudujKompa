@@ -1,11 +1,8 @@
+/* BuildBoard: The build as a board: each part chosen fills its place. A picture of the list beside it, so it is
+   hidden from assistive technology. */
 import { board, dimmSlots, rect, zones, type Box } from '@/components/diagrams/boardLayout';
 import type { BuildSelection, PartCategory } from '@/lib/parts';
 
-/**
- * The build as a board: each part chosen fills its place.
- *
- * A picture of the list beside it, so it is hidden from assistive technology.
- */
 export function BuildBoard({ selection }: { selection: BuildSelection }) {
   const filled = (category: PartCategory) => Boolean(selection[category]);
   const part = (box: Box, on: boolean, rx = 1) => (

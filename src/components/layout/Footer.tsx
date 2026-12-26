@@ -1,3 +1,11 @@
+/* Footer: The title block of the sheet. An engineering drawing closes with a ruled block saying what it is and
+   who drew it, so the site does the same: one grid of cells, with the links filed into it, a row for the
+   support block (GitHub Sponsors and Buy Coffee) and the install button under the description. The install
+   button stays hidden until public/pwa.js marks the page installable in <html data-pwa>. Up to 1540 px the
+   footer ends with room for the floating support, accessibility and chat buttons, so they never cover its
+   last row.
+   The visible icon signals the new tab to sighted users; this text carries the same information to screen
+   readers. */
 import Link from 'next/link';
 import { Logo } from '@/components/brand/Logo';
 import { DownloadIcon, ExternalIcon } from '@/components/ui/Icon';
@@ -8,17 +16,6 @@ import { site } from '@/lib/site';
 import { t } from '@/lib/utils';
 import { SupportLinks } from './SupportLinks';
 
-/**
- * The title block of the sheet.
- *
- * An engineering drawing closes with a ruled block saying what it is and who
- * drew it, so the site does the same: one grid of cells, with the links filed
- * into it, a row for the support block (GitHub Sponsors and Buy Coffee) and
- * the install button under the description. The install button stays hidden
- * until public/pwa.js marks the page installable in <html data-pwa>. Up to
- * 1540 px the footer ends with room for the floating support, accessibility
- * and chat buttons, so they never cover its last row.
- */
 export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const year = new Date().getFullYear();
 
@@ -78,8 +75,6 @@ export function Footer({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             >
               {site.author}
               <ExternalIcon className="size-3.5" />
-              {/* The visible icon signals the new tab to sighted users; this
-                  text carries the same information to screen readers. */}
               <span className="sr-only">({dict.common.externalLink})</span>
             </a>
           </p>

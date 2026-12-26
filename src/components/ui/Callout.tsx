@@ -1,3 +1,6 @@
+/* Callout: A highlighted aside — used for the warnings inside guide steps. The tone is carried by a visible text
+   label as well as by colour, because colour alone is not an acceptable way to convey meaning (WCAG 1.4.1).
+   The icon is decorative; the label is what actually communicates the severity. */
 import { cn } from '@/lib/utils';
 import { AlertIcon, CheckIcon, InfoIcon } from './Icon';
 
@@ -15,13 +18,6 @@ const icons: Record<Tone, typeof InfoIcon> = {
   success: CheckIcon,
 };
 
-/**
- * A highlighted aside — used for the warnings inside guide steps.
- *
- * The tone is carried by a visible text label as well as by colour, because
- * colour alone is not an acceptable way to convey meaning (WCAG 1.4.1). The
- * icon is decorative; the label is what actually communicates the severity.
- */
 export function Callout({
   tone = 'info',
   label,

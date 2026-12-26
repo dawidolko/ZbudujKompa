@@ -1,3 +1,7 @@
+/* CalculatorsPage: All calculators on one page. Kept together rather than split across nine routes: they answer
+   questions that arise at the same moment — while planning a build — and a reader checking the power draw
+   usually wants the running cost straight afterwards. Each is anchored so it can still be linked to directly.
+   Jump list, so a reader arriving for one calculator can reach it without scrolling past the other nine. */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
@@ -42,14 +46,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   });
 }
 
-/**
- * All calculators on one page.
- *
- * Kept together rather than split across nine routes: they answer questions
- * that arise at the same moment — while planning a build — and a reader
- * checking the power draw usually wants the running cost straight afterwards.
- * Each is anchored so it can still be linked to directly.
- */
 export default async function CalculatorsPage({ params }: { params: Promise<Params> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -158,8 +154,6 @@ export default async function CalculatorsPage({ params }: { params: Promise<Para
         lead={dict.calc.lead}
       />
 
-      {/* Jump list, so a reader arriving for one calculator can reach it
-          without scrolling past the other nine. */}
       <nav aria-label={dict.nav.onThisPage} className="container-page mb-12">
         <ul className="flex flex-wrap gap-2">
           {sections.map((section) => (

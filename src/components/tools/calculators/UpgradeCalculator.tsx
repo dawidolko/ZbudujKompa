@@ -1,3 +1,16 @@
+/* UpgradeCalculator: Whether an upgrade is worth its price. The threshold matters more than the arithmetic:
+   below roughly 15 per cent a difference is rarely perceptible in use, so an upgrade under that is money
+   spent on a number rather than on an experience. Saying so plainly is more useful than reporting a gain of
+   any size as progress.
+   stale: The score still needs a cost once prices expire, so it stays, as an estimate.
+   targets: Any part can be the one you own, but the cost comes from the new part, so the target has to be
+   something with a price.
+   cost: The cost is the new part's midpoint, not the difference between them: what matters is what leaves
+   your pocket, and the old part's value is recovered only if you actually sell it.
+   The build supplies the part you own; what to buy stays the reader's choice. The card is preferred, because
+   it is the upgrade that changes gaming performance most.
+   next: Switching category invalidates both selections, so they are reset to that category's first entries
+   rather than left pointing at parts that no longer exist in the pool. */
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -13,14 +26,6 @@ import { formatPln } from '@/lib/utils';
 import { LoadBuildButton } from '../CataloguePicker';
 import { CalculatorShell, ResultRow, ResultValue, SelectField } from '../CalculatorShell';
 
-/**
- * Whether an upgrade is worth its price.
- *
- * The threshold matters more than the arithmetic: below roughly 15 per cent a
- * difference is rarely perceptible in use, so an upgrade under that is money
- * spent on a number rather than on an experience. Saying so plainly is more
- * useful than reporting a gain of any size as progress.
- */
 export function UpgradeCalculator({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
 
@@ -30,11 +35,8 @@ export function UpgradeCalculator({ locale }: { locale: Locale }) {
 
   const pool = kind === 'gpu' ? gpus : cpus;
 
-  /* The score still needs a cost once prices expire, so it stays, as an estimate. */
   const stale = usePriceStale();
 
-  /* Any part can be the one you own, but the cost comes from the new part, so
-     the target has to be something with a price. */
   const targets = pool.filter((part) => !part.price.unavailable);
 
   const result = useMemo(() => {
@@ -45,9 +47,6 @@ export function UpgradeCalculator({ locale }: { locale: Locale }) {
     const score = (part: (typeof pool)[number]) =>
       part.category === 'gpu' ? part.performanceScore : part.gamingScore;
 
-    /* The cost is the new part's midpoint, not the difference between them:
-       what matters is what leaves your pocket, and the old part's value is
-       recovered only if you actually sell it. */
     const cost = (to.price.min + to.price.max) / 2;
 
     return { from, to, cost, ...upgradeValue(score(from), score(to), cost) };
@@ -59,9 +58,6 @@ export function UpgradeCalculator({ locale }: { locale: Locale }) {
     <CalculatorShell
       inputs={
         <>
-          {/* The build supplies the part you own; what to buy stays the
-              reader's choice. The card is preferred, because it is the
-              upgrade that changes gaming performance most. */}
           <LoadBuildButton
             locale={locale}
             uses={['cpu', 'gpu']}
@@ -82,9 +78,6 @@ export function UpgradeCalculator({ locale }: { locale: Locale }) {
             value={kind}
             onChange={(value) => {
               setKind(value);
-              /* Switching category invalidates both selections, so they are
-                 reset to that category's first entries rather than left
-                 pointing at parts that no longer exist in the pool. */
               const next = value === 'gpu' ? gpus : cpus;
               setFromId(next[0]!.id);
               setToId(next[Math.min(2, next.length - 1)]!.id);

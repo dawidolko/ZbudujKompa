@@ -1,3 +1,10 @@
+/* descriptionExtra: The opening paragraph fills out a short summary, so the snippet says what the article argues
+   rather than only what it is about.
+   age: A fixed date rather than `new Date()`: the age is computed at build time, and using the current clock
+   would make every build produce different HTML for the same content.
+   related: Related entries may be articles or guides, so both are resolved.
+   headings: Headings become an on-page table of contents, collected from the typed blocks rather than by
+   parsing rendered markup. */
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -34,8 +41,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     path: `/artykuly/${slug}`,
     label: t(article.title, locale),
     description: t(article.summary, locale),
-    /* The opening paragraph fills out a short summary, so the snippet says what
-       the article argues rather than only what it is about. */
     descriptionExtra: (() => {
       const first = article.body.find((block) => block.type === 'paragraph');
       return first && first.type === 'paragraph' ? t(first.text, locale) : '';
@@ -57,7 +62,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   };
 }
 
-/** Anything older than this is flagged to the reader as possibly stale. */
 const STALE_AFTER_MONTHS = 12;
 
 export default async function ArticlePage({ params }: { params: Promise<Params> }) {
@@ -70,13 +74,9 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
   const typedLocale: Locale = locale;
   const dict = getDictionary(typedLocale);
 
-  /* A fixed date rather than `new Date()`: the age is computed at build time,
-     and using the current clock would make every build produce different HTML
-     for the same content. */
   const age = monthsOld(article, new Date('2026-08-19'));
   const stale = article.perishable && age >= STALE_AFTER_MONTHS;
 
-  /* Related entries may be articles or guides, so both are resolved. */
   const related = (article.related ?? [])
     .map((relatedSlug) => {
       const relatedArticle = getArticle(relatedSlug);
@@ -99,8 +99,6 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
     })
     .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
 
-  /* Headings become an on-page table of contents, collected from the typed
-     blocks rather than by parsing rendered markup. */
   const headings = article.body.filter((block) => block.type === 'heading');
 
   return (
@@ -138,7 +136,6 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
       />
 
       <div className="container-page grid gap-8 pb-14 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12">
-        {/* ---- Side index and tags ---- */}
         <aside aria-label={dict.blog.tags} className="lg:sticky lg:top-20 lg:self-start">
           {headings.length > 1 ? (
             <div className="mb-6">
@@ -170,7 +167,6 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
           </div>
         </aside>
 
-        {/* ---- The article ---- */}
         <div className="min-w-0">
           {stale ? (
             <div className="mb-6 max-w-[46rem]">

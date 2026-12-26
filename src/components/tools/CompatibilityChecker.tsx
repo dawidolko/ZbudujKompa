@@ -1,3 +1,10 @@
+/* Finding: Compatibility checker. Answers the three questions that actually cause returns: does the memory
+   generation match the socket, is the cooler rated for the CPU, and does the platform still have a future. It
+   deliberately reports *why* something fails rather than only that it does, because "incompatible" without a
+   reason sends the reader straight back to a forum. Results are announced through aria-live, and every result
+   also carries an icon plus a text label — never colour alone (WCAG 1.4.1).
+   A board that offers both never offers both at once, and choosing the wrong revision is a mistake that
+   cannot be undone without a new board. */
 'use client';
 
 import { useId, useMemo, useState } from 'react';
@@ -8,18 +15,6 @@ import { coolingProfiles } from '@/lib/cooling';
 import { sockets } from '@/lib/sockets';
 import { cn, clamp, t } from '@/lib/utils';
 
-/**
- * Compatibility checker.
- *
- * Answers the three questions that actually cause returns: does the memory
- * generation match the socket, is the cooler rated for the CPU, and does the
- * platform still have a future. It deliberately reports *why* something fails
- * rather than only that it does, because "incompatible" without a reason sends
- * the reader straight back to a forum.
- *
- * Results are announced through aria-live, and every result also carries an
- * icon plus a text label — never colour alone (WCAG 1.4.1).
- */
 type Finding = {
   level: 'ok' | 'warning' | 'error';
   message: string;
@@ -41,7 +36,6 @@ export function CompatibilityChecker({ locale }: { locale: Locale }) {
 
     const results: Finding[] = [];
 
-    /* --- Memory generation --- */
     if (socket.memory.includes(memory)) {
       results.push({
         level: 'ok',
@@ -60,8 +54,6 @@ export function CompatibilityChecker({ locale }: { locale: Locale }) {
       });
     }
 
-    /* A board that offers both never offers both at once, and choosing the
-       wrong revision is a mistake that cannot be undone without a new board. */
     if (socket.memory.length > 1) {
       results.push({
         level: 'warning',
@@ -72,7 +64,6 @@ export function CompatibilityChecker({ locale }: { locale: Locale }) {
       });
     }
 
-    /* --- Cooling capacity --- */
     if (cooling.wattage.max >= cpuWatts + 15) {
       results.push({
         level: 'ok',
@@ -99,7 +90,6 @@ export function CompatibilityChecker({ locale }: { locale: Locale }) {
       });
     }
 
-    /* --- Platform longevity --- */
     if (socket.status === 'legacy') {
       results.push({
         level: 'warning',
@@ -110,7 +100,6 @@ export function CompatibilityChecker({ locale }: { locale: Locale }) {
       });
     }
 
-    /* --- Cooler mounting --- */
     results.push({
       level: 'ok',
       message:
@@ -126,7 +115,6 @@ export function CompatibilityChecker({ locale }: { locale: Locale }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      {/* ---- Inputs ---- */}
       <div className="space-y-5 footprint p-5 md:p-6">
         <div>
           <label
@@ -231,7 +219,6 @@ export function CompatibilityChecker({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      {/* ---- Result ---- */}
       <div className="border border-border-strong p-5 md:p-6">
         <h2 className="font-display mb-4 text-sm font-semibold text-text-primary">
           {dict.tools.compatibility.resultTitle}

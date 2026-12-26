@@ -1,3 +1,5 @@
+/* description: The on-page lead is two long sentences; the snippet needs a shorter version of the same promise
+   to leave room for the call to action. */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
@@ -23,8 +25,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     locale,
     path: '/narzedzia/zasilacz',
     label: dict.tools.psu.title,
-    /* The on-page lead is two long sentences; the snippet needs a shorter
-       version of the same promise to leave room for the call to action. */
     description:
       locale === 'pl'
         ? 'Wybierz podzespoły z katalogu albo wpisz ich pobór ręcznie. Kalkulator rozpisze zestaw na części, poda przewody i potrzebny zapas mocy.'

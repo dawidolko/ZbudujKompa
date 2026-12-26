@@ -1,17 +1,15 @@
+/* ArticleBody: Renders an article body from its structured blocks. Articles are stored as typed blocks rather
+   than as HTML strings, which buys three things: the content is translatable field by field, a heading can be
+   collected into a table of contents without parsing, and there is no path by which markup from the content
+   could reach the page unescaped.
+   The table scrolls inside its own container so the article body never scrolls sideways on a narrow screen.
+   A pulled-out statistic. The label carries the meaning, so the figure is never left to speak for itself. */
 import { Callout } from '@/components/ui/Callout';
 import { PhotoFigure } from '@/components/ui/Photo';
 import type { Locale } from '@/i18n/config';
 import type { ArticleBlock } from '@/lib/blog';
 import { t } from '@/lib/utils';
 
-/**
- * Renders an article body from its structured blocks.
- *
- * Articles are stored as typed blocks rather than as HTML strings, which buys
- * three things: the content is translatable field by field, a heading can be
- * collected into a table of contents without parsing, and there is no path by
- * which markup from the content could reach the page unescaped.
- */
 export function ArticleBody({ blocks, locale }: { blocks: ArticleBlock[]; locale: Locale }) {
   return (
     <div className="prose-guide max-w-[46rem]">
@@ -76,8 +74,6 @@ function Block({ block, locale }: { block: ArticleBlock; locale: Locale }) {
     case 'table': {
       const headers = t(block.headers, locale);
       return (
-        /* The table scrolls inside its own container so the article body never
-           scrolls sideways on a narrow screen. */
         <div
           tabIndex={0}
           role="region"
@@ -139,8 +135,6 @@ function Block({ block, locale }: { block: ArticleBlock; locale: Locale }) {
       );
 
     case 'keyFigure':
-      /* A pulled-out statistic. The label carries the meaning, so the figure
-         is never left to speak for itself. */
       return (
         <div className="my-6 grid gap-x-5 border-y border-border-strong py-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
           <p className="font-display row-span-2 text-3xl font-semibold text-accent-fg">

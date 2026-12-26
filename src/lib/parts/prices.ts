@@ -1,17 +1,11 @@
+/* priceRecords: Price data for the catalogue, and the only place a price is written down. Generated:
+   scripts/update-prices.mjs rewrites this file, so an edit by hand has to keep this shape. `min` is the
+   lowest sensible new retail price and `max` the typical price at a mainstream shop, both in PLN. `min` and
+   `max` are null when no credible Polish price was found, and `reason` then says why. `tier` is where the
+   part sits in its category, and follows the price. Records marked `manual` are not touched by the automated
+   refresh. */
 import type { PriceRecord } from './price-types.ts';
 
-/**
- * Price data for the catalogue, and the only place a price is written down.
- *
- * Generated: scripts/update-prices.mjs rewrites this file, so an edit by hand
- * has to keep this shape.
- *
- * `min` is the lowest sensible new retail price and `max` the typical price at
- * a mainstream shop, both in PLN. `min` and `max` are null when no credible
- * Polish price was found, and `reason` then says why. `tier` is where the part
- * sits in its category, and follows the price. Records marked `manual` are not
- * touched by the automated refresh.
- */
 export const priceRecords: Record<string, PriceRecord> = {
   'ryzen-5-7600': {
     min: 649,

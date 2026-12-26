@@ -1,3 +1,7 @@
+/* SideIndex: The side index of a document. It stays beside the text and marks the section being read. On a
+   narrow screen it folds into a single control above the text. The list is in the served HTML, and folding
+   only applies once scripts run, so it is never out of reach.
+   observer: A band across the upper part of the screen: whichever section crosses it is the one being read. */
 'use client';
 
 import { useEffect, useId, useState } from 'react';
@@ -6,13 +10,6 @@ import { getDictionary } from '@/i18n';
 import type { Locale } from '@/i18n/config';
 import { cn } from '@/lib/utils';
 
-/**
- * The side index of a document.
- *
- * It stays beside the text and marks the section being read. On a narrow screen
- * it folds into a single control above the text. The list is in the served HTML,
- * and folding only applies once scripts run, so it is never out of reach.
- */
 export function SideIndex({
   headingId,
   items,
@@ -36,8 +33,6 @@ export function SideIndex({
       .map((item) => document.getElementById(item.id))
       .filter((target): target is HTMLElement => target !== null);
 
-    /* A band across the upper part of the screen: whichever section crosses it
-       is the one being read. */
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {

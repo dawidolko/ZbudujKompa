@@ -20,6 +20,15 @@
  * follows its price. A run that refreshes nothing writes nothing and exits with
  * an error; otherwise it keeps what it found, and a run that stopped early still
  * exits with an error.
+ * DELAY_MS: 75 seconds a search is 48 an hour, just inside the free plan's limit of 50.
+ * search: Fetches one search. The key stays out of every log line and error message.
+ * searchesLeft: Reads the searches the account has left. SerpApi does not count this call. Returns null when
+ * the answer cannot be read; the per-run cap still applies.
+ * stoppedBy: Usually the key or the quota, which the next search would hit as well.
+ * refusal: A failed run writes nothing: the file keeps its good data, and the failure reaches the workflow
+ * through the exit code.
+ * The date has moved even where no number did. Skipping the write would leave a confirmed price to expire.
+ * What was found is kept, but the run still reports the failure instead of passing for a complete one.
  */
 import { writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -50,7 +59,6 @@ const ENDPOINT = process.env.SERPAPI_ENDPOINT ?? 'https://serpapi.com/search';
 const ACCOUNT_ENDPOINT = process.env.SERPAPI_ACCOUNT_ENDPOINT ?? 'https://serpapi.com/account.json';
 const MAX_SEARCHES = Number(process.env.PRICE_MAX_SEARCHES ?? MAX_SEARCHES_PER_RUN);
 
-/* 75 seconds a search is 48 an hour, just inside the free plan's limit of 50. */
 const DELAY_MS = Number(process.env.PRICE_DELAY_MS ?? 75_000);
 const TIMEOUT_MS = 60_000;
 
@@ -61,7 +69,6 @@ if (!apiKey) {
   process.exit(0);
 }
 
-/* Fetches one search. The key stays out of every log line and error message. */
 async function search(query) {
   const url = new URL(ENDPOINT);
   url.search = new URLSearchParams({
@@ -83,10 +90,6 @@ async function search(query) {
   return body;
 }
 
-/*
- * Reads the searches the account has left. SerpApi does not count this call.
- * Returns null when the answer cannot be read; the per-run cap still applies.
- */
 async function searchesLeft() {
   const url = new URL(ACCOUNT_ENDPOINT);
   url.search = new URLSearchParams({ api_key: apiKey }).toString();
@@ -111,7 +114,6 @@ console.log(
     : `The account has ${left} searches left this month; spending at most ${MAX_SEARCHES}.`,
 );
 
-/* Priced parts first, oldest check first, within the run's allowance. */
 const { queue, deferred } = planQueue(priceRecords, priceQueries, {
   searchesLeft: left,
   cap: MAX_SEARCHES,
@@ -137,7 +139,6 @@ for (const [index, [id, record]] of queue.entries()) {
   try {
     response = await search(priceQueries[id].q);
   } catch (error) {
-    /* Usually the key or the quota, which the next search would hit as well. */
     stoppedBy = `Stopped at ${id}: ${error.message}`;
     console.error(stoppedBy);
     break;
@@ -172,23 +173,17 @@ console.log(
 for (const move of run.retiered) console.log(`  tier ${move}`);
 for (const hold of run.held) console.log(`::warning::Held, check by hand: ${hold}`);
 
-/* A failed run writes nothing: the file keeps its good data, and the failure
-   reaches the workflow through the exit code. */
 const refusal = refusalReason(run);
 if (refusal) {
   console.error(`::error::Prices left unchanged. ${refusal}${stoppedBy ? ` ${stoppedBy}` : ''}`);
   process.exit(1);
 }
 
-/* The date has moved even where no number did. Skipping the write would leave
-   a confirmed price to expire. */
 await writeFile(OUTPUT, renderPricesModule(run.next));
 
 const short = shortfall({ ...run, pricedQueued });
 if (short) console.log(`::warning::${short} The rest keep their previous check.`);
 
-/* What was found is kept, but the run still reports the failure instead of
-   passing for a complete one. */
 if (stoppedBy) {
   console.error(`::error::The refresh stopped early. ${stoppedBy}`);
   process.exitCode = 1;

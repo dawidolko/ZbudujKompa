@@ -1,16 +1,18 @@
+/* FanLoader: Loading indicators drawn on the site's own subject matter. All are inline SVG that inherit the
+   theme, and all are marked `role="status"` with a text label, so a screen reader announces that something is
+   loading rather than encountering a decorative graphic and silence. Every animation sits behind
+   `prefers-reduced-motion` in the stylesheet, so a static shape remains for readers who asked for less
+   motion.
+   ScanLoader: A progress bar with a scanning highlight, for indeterminate waits. Deliberately not given
+   `aria-valuenow`: the wait has no known length, and inventing a percentage would tell a screen reader
+   something untrue.
+   CircuitLoader: A circuit trace whose junction dots pulse in sequence. Used where a wait is expected to be
+   short — the sequence reads as progress without implying a measurable proportion.
+   style: Staggered so the pulse travels along the trace rather than every dot flashing together.
+   Skeleton: A placeholder block for content still arriving. Hidden from assistive technology: a screen reader
+   gains nothing from a grey rectangle, and the surrounding region already carries a live status. */
 import { cn } from '@/lib/utils';
 
-/**
- * Loading indicators drawn on the site's own subject matter.
- *
- * All are inline SVG that inherit the theme, and all are marked
- * `role="status"` with a text label, so a screen reader announces that
- * something is loading rather than encountering a decorative graphic and
- * silence. Every animation sits behind `prefers-reduced-motion` in the
- * stylesheet, so a static shape remains for readers who asked for less motion.
- */
-
-/** A spinning fan, for general waiting. */
 export function FanLoader({ label, className }: { label: string; className?: string }) {
   return (
     <div role="status" className={cn('inline-flex items-center gap-3', className)}>
@@ -32,12 +34,6 @@ export function FanLoader({ label, className }: { label: string; className?: str
   );
 }
 
-/**
- * A progress bar with a scanning highlight, for indeterminate waits.
- *
- * Deliberately not given `aria-valuenow`: the wait has no known length, and
- * inventing a percentage would tell a screen reader something untrue.
- */
 export function ScanLoader({ label, className }: { label: string; className?: string }) {
   return (
     <div role="status" className={cn('w-full', className)}>
@@ -49,12 +45,6 @@ export function ScanLoader({ label, className }: { label: string; className?: st
   );
 }
 
-/**
- * A circuit trace whose junction dots pulse in sequence.
- *
- * Used where a wait is expected to be short — the sequence reads as progress
- * without implying a measurable proportion.
- */
 export function CircuitLoader({ label, className }: { label: string; className?: string }) {
   return (
     <div role="status" className={cn('inline-flex flex-col items-center gap-3', className)}>
@@ -73,8 +63,6 @@ export function CircuitLoader({ label, className }: { label: string; className?:
             r="3.5"
             fill="currentColor"
             className="animate-trace-pulse"
-            /* Staggered so the pulse travels along the trace rather than every
-               dot flashing together. */
             style={{ animationDelay: `${index * 0.18}s` }}
           />
         ))}
@@ -84,12 +72,6 @@ export function CircuitLoader({ label, className }: { label: string; className?:
   );
 }
 
-/**
- * A placeholder block for content still arriving.
- *
- * Hidden from assistive technology: a screen reader gains nothing from a grey
- * rectangle, and the surrounding region already carries a live status.
- */
 export function Skeleton({ className }: { className?: string }) {
   return (
     <div aria-hidden="true" className={cn('animate-pulse rounded-md bg-bg-muted', className)} />

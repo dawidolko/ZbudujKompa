@@ -1,3 +1,27 @@
+/* ChatWidget: Build assistant, docked in the bottom-right corner. Accessibility decisions, which drive most of
+   the structure here: - The panel is a labelled dialog. Focus moves into the input when it opens and returns
+   to the launcher when it closes, so keyboard users are never left with focus on a hidden element. - Focus is
+   trapped inside the panel while it is open, because a dialog that lets focus wander behind it is
+   disorienting for anyone who cannot see which layer they are on. - The transcript is an aria-live region, so
+   new answers are announced without stealing focus from the input the visitor is still typing in. - Escape
+   closes the panel, matching every other dialog on the web.
+   messagesRef: Mirrors `messages` so `ask` can read the latest transcript without taking it as a dependency,
+   which would otherwise capture a stale copy. Synced in an effect rather than during render, because writing
+   a ref while rendering is not safe under concurrent rendering.
+   Move focus into the panel when it opens.
+   Escape closes, and Tab is cycled inside the panel while it is open.
+   Wrap in both directions so focus cannot escape behind the panel.
+   Keep the newest message in view as the transcript grows.
+   Abandon an in-flight request if the component goes away.
+   history: History is read from a ref rather than from `messages`, so `ask` does not need the transcript in
+   its dependency list — closing over the state would send a stale history on every turn after the first. The
+   greeting is dropped: it is UI copy the assistant never said, and feeding it back as an assistant turn would
+   have the model treat its own greeting as prior context.
+   answer: The remote path already falls back to the local answer internally, so a single call covers both
+   configurations.
+   Only offered once there is something to clear.
+   role: Polite rather than assertive: a new answer should be announced, but it must not interrupt someone
+   mid-sentence in the input. */
 'use client';
 
 import Link from 'next/link';
@@ -22,20 +46,6 @@ type Message = {
   links?: { href: string; label: string }[];
 };
 
-/**
- * Build assistant, docked in the bottom-right corner.
- *
- * Accessibility decisions, which drive most of the structure here:
- *   - The panel is a labelled dialog. Focus moves into the input when it
- *     opens and returns to the launcher when it closes, so keyboard users are
- *     never left with focus on a hidden element.
- *   - Focus is trapped inside the panel while it is open, because a dialog
- *     that lets focus wander behind it is disorienting for anyone who cannot
- *     see which layer they are on.
- *   - The transcript is an aria-live region, so new answers are announced
- *     without stealing focus from the input the visitor is still typing in.
- *   - Escape closes the panel, matching every other dialog on the web.
- */
 export function ChatWidget({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
   const panelId = useId();
@@ -54,10 +64,6 @@ export function ChatWidget({ locale }: { locale: Locale }) {
   const nextId = useRef(1);
   const abortRef = useRef<AbortController | null>(null);
 
-  /* Mirrors `messages` so `ask` can read the latest transcript without taking
-     it as a dependency, which would otherwise capture a stale copy. Synced in
-     an effect rather than during render, because writing a ref while
-     rendering is not safe under concurrent rendering. */
   const messagesRef = useRef(messages);
   useEffect(() => {
     messagesRef.current = messages;
@@ -68,12 +74,10 @@ export function ChatWidget({ locale }: { locale: Locale }) {
     launcherRef.current?.focus();
   }, []);
 
-  /* Move focus into the panel when it opens. */
   useEffect(() => {
     if (open) inputRef.current?.focus();
   }, [open]);
 
-  /* Escape closes, and Tab is cycled inside the panel while it is open. */
   useEffect(() => {
     if (!open) return;
 
@@ -94,7 +98,6 @@ export function ChatWidget({ locale }: { locale: Locale }) {
       const first = focusable[0]!;
       const last = focusable[focusable.length - 1]!;
 
-      /* Wrap in both directions so focus cannot escape behind the panel. */
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
@@ -108,12 +111,10 @@ export function ChatWidget({ locale }: { locale: Locale }) {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open, close]);
 
-  /* Keep the newest message in view as the transcript grows. */
   useEffect(() => {
     transcriptRef.current?.scrollTo({ top: transcriptRef.current.scrollHeight });
   }, [messages, pending]);
 
-  /* Abandon an in-flight request if the component goes away. */
   useEffect(() => () => abortRef.current?.abort(), []);
 
   const ask = useCallback(
@@ -129,13 +130,6 @@ export function ChatWidget({ locale }: { locale: Locale }) {
       const controller = new AbortController();
       abortRef.current = controller;
 
-      /* History is read from a ref rather than from `messages`, so `ask` does
-         not need the transcript in its dependency list — closing over the
-         state would send a stale history on every turn after the first.
-
-         The greeting is dropped: it is UI copy the assistant never said, and
-         feeding it back as an assistant turn would have the model treat its
-         own greeting as prior context. */
       const history: ChatTurn[] = messagesRef.current
         .filter((message) => message.id !== 0)
         .map((message) => ({
@@ -143,8 +137,6 @@ export function ChatWidget({ locale }: { locale: Locale }) {
           content: message.text,
         }));
 
-      /* The remote path already falls back to the local answer internally, so
-         a single call covers both configurations. */
       let answer: ChatAnswer;
       if (remoteChatEnabled) {
         answer = await answerRemotely(
@@ -176,7 +168,6 @@ export function ChatWidget({ locale }: { locale: Locale }) {
 
   return (
     <>
-      {/* ---- Launcher ---- */}
       <button
         ref={launcherRef}
         type="button"
@@ -194,7 +185,6 @@ export function ChatWidget({ locale }: { locale: Locale }) {
         <ChatIcon className="size-6" />
       </button>
 
-      {/* ---- Panel ---- */}
       <div
         ref={panelRef}
         id={panelId}
@@ -213,7 +203,6 @@ export function ChatWidget({ locale }: { locale: Locale }) {
             {dict.chat.title}
           </h2>
           <div className="flex items-center gap-1">
-            {/* Only offered once there is something to clear. */}
             {messages.length > 1 ? (
               <button
                 type="button"
@@ -241,8 +230,6 @@ export function ChatWidget({ locale }: { locale: Locale }) {
 
         <div
           ref={transcriptRef}
-          /* Polite rather than assertive: a new answer should be announced,
-             but it must not interrupt someone mid-sentence in the input. */
           role="log"
           aria-live="polite"
           aria-label={dict.chat.conversation}

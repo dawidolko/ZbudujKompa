@@ -1,3 +1,6 @@
+/* ComparisonPage: Comparison page. One table per category, each opening on a pre-selected pair that represents a
+   decision people actually face — the two mid-range cards, air against liquid — so the page is useful before
+   the reader has chosen anything. */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
@@ -31,13 +34,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   });
 }
 
-/**
- * Comparison page.
- *
- * One table per category, each opening on a pre-selected pair that represents a
- * decision people actually face — the two mid-range cards, air against liquid —
- * so the page is useful before the reader has chosen anything.
- */
 export default async function ComparisonPage({ params }: { params: Promise<Params> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();

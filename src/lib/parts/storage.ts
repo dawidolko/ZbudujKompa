@@ -1,15 +1,12 @@
+/* storage: Storage catalogue. PCIe generation is recorded because it decides which M.2 slot a drive should go
+   in, not because the speed difference is felt: a Gen 5 drive in a Gen 4 slot works fine and simply runs at
+   Gen 4 speeds. Beyond about 3 GB/s the difference stops being noticeable in games and desktop use anyway —
+   sustained write speed and endurance matter far more for real work.
+   power: Crucial's flyer gives no power figure; this is the peak Tom's Hardware measured, matching the 11.5 W
+   the drive itself reports over SMART. */
 import type { Storage } from './types.ts';
 import { priceOf, tierOf } from './pricing.ts';
 
-/**
- * Storage catalogue.
- *
- * PCIe generation is recorded because it decides which M.2 slot a drive should
- * go in, not because the speed difference is felt: a Gen 5 drive in a Gen 4
- * slot works fine and simply runs at Gen 4 speeds. Beyond about 3 GB/s the
- * difference stops being noticeable in games and desktop use anyway — sustained
- * write speed and endurance matter far more for real work.
- */
 export const storage: Storage[] = [
   {
     id: 'nv3-1tb',
@@ -94,8 +91,6 @@ export const storage: Storage[] = [
     brand: 'Crucial',
     kind: 'nvme',
     capacity: 2000,
-    /* Crucial's flyer gives no power figure; this is the peak Tom's Hardware
-       measured, matching the 11.5 W the drive itself reports over SMART. */
     power: 11.5,
     powerSource: 'https://www.tomshardware.com/pc-components/ssds/crucial-t705-2tb-ssd-review/2',
     readSpeed: 14500,

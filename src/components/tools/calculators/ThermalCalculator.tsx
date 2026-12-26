@@ -1,3 +1,9 @@
+/* ThermalCalculator: Estimated temperature under sustained load. Broken into its two contributions — what the
+   case adds and what the cooler adds — because that is what tells the reader which one to change. A high
+   figure driven by the case rise is a different problem from one driven by the cooler, and a single number
+   hides which. A catalogue processor fills its peak power (AMD PPT or Intel PL2), and a catalogue cooler
+   selects its class — by radiator size for an AiO, by design for an air cooler — rather than turning its
+   wattage rating into a thermal resistance, which would invent a figure no manufacturer publishes. */
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -16,19 +22,6 @@ import {
   SelectField,
 } from '../CalculatorShell';
 
-/**
- * Estimated temperature under sustained load.
- *
- * Broken into its two contributions — what the case adds and what the cooler
- * adds — because that is what tells the reader which one to change. A high
- * figure driven by the case rise is a different problem from one driven by the
- * cooler, and a single number hides which.
- *
- * A catalogue processor fills its peak power (AMD PPT or Intel PL2), and a
- * catalogue cooler selects its class — by radiator size for an AiO, by design
- * for an air cooler — rather than turning its wattage rating into a thermal
- * resistance, which would invent a figure no manufacturer publishes.
- */
 export function ThermalCalculator({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
 

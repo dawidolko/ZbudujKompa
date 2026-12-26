@@ -1,3 +1,5 @@
+/* categories: Group by category, keeping only the categories that actually have guides so the page never renders
+   an empty heading. */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Badge } from '@/components/ui/Badge';
@@ -43,8 +45,6 @@ export default async function GuidesPage({ params }: { params: Promise<Params> }
   const typedLocale: Locale = locale;
   const dict = getDictionary(typedLocale);
 
-  /* Group by category, keeping only the categories that actually have guides
-     so the page never renders an empty heading. */
   const categories = Array.from(new Set(guides.map((guide) => guide.category))) as GuideCategory[];
 
   return (

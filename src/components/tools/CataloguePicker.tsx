@@ -1,3 +1,18 @@
+/* PartOption: Catalogue pickers shared by the calculators. A calculator asks for numbers — watts, millimetres, a
+   CAS latency — and most readers know a part's name, not its specification. These controls let them pick the
+   part instead and fill the numbers from the catalogue, while the numbers stay editable and the first option
+   keeps manual entry for a part the catalogue does not list. Both are native controls on purpose: a
+   `<select>` with option groups is keyboard- and screen-reader-accessible everywhere, and on a phone it opens
+   the platform's own picker, which beats any custom list at 390 px.
+   PartSelect: A part picker whose empty value means "not on the list, entered by hand". Choosing a part calls
+   `onChange` with its id; the calculator fills its own fields from it. Editing one of those fields afterwards
+   is expected to set the picker back to manual, so it never claims a part the figures no longer describe.
+   manualLabel: Overrides the default "not on the list" wording for the empty option.
+   LoadBuildButton: "Load my build from the configurator". Reads the build only when pressed, never on render,
+   so the static page and the hydrated one match and a reader who never used the configurator sees no
+   difference. The outcome is announced in a status region, because the fields change without any focus
+   movement.
+   uses: Categories this calculator reads, so an irrelevant build reports nothing to load. */
 'use client';
 
 import Link from 'next/link';
@@ -8,23 +23,8 @@ import { localePath } from '@/i18n/config';
 import { buildParts, partLabel, type BuildParts } from '@/lib/parts/calculator-inputs';
 import { readSavedBuild } from '@/lib/parts/saved-build';
 
-/**
- * Catalogue pickers shared by the calculators.
- *
- * A calculator asks for numbers — watts, millimetres, a CAS latency — and
- * most readers know a part's name, not its specification. These controls let
- * them pick the part instead and fill the numbers from the catalogue, while
- * the numbers stay editable and the first option keeps manual entry for a
- * part the catalogue does not list.
- *
- * Both are native controls on purpose: a `<select>` with option groups is
- * keyboard- and screen-reader-accessible everywhere, and on a phone it opens
- * the platform's own picker, which beats any custom list at 390 px.
- */
-
 export type PartOption = { value: string; label: string; group?: string };
 
-/** Builds options from parts, grouped by a key such as brand or socket. */
 export function partOptions<T extends { id: string; brand: string; name: string }>(
   parts: readonly T[],
   group?: (part: T) => string,
@@ -37,14 +37,6 @@ export function partOptions<T extends { id: string; brand: string; name: string 
   }));
 }
 
-/**
- * A part picker whose empty value means "not on the list, entered by hand".
- *
- * Choosing a part calls `onChange` with its id; the calculator fills its own
- * fields from it. Editing one of those fields afterwards is expected to set
- * the picker back to manual, so it never claims a part the figures no longer
- * describe.
- */
 export function PartSelect({
   label,
   value,
@@ -57,7 +49,6 @@ export function PartSelect({
   value: string;
   onChange: (id: string) => void;
   options: PartOption[];
-  /** Overrides the default "not on the list" wording for the empty option. */
   manualLabel?: string;
   hint?: string;
 }) {
@@ -110,23 +101,13 @@ export function PartSelect({
   );
 }
 
-/**
- * "Load my build from the configurator".
- *
- * Reads the build only when pressed, never on render, so the static page and
- * the hydrated one match and a reader who never used the configurator sees no
- * difference. The outcome is announced in a status region, because the
- * fields change without any focus movement.
- */
 export function LoadBuildButton({
   locale,
   onLoad,
   uses,
 }: {
   locale: Locale;
-  /** Receives the parts; returns the names it actually used, for the announcement. */
   onLoad: (parts: BuildParts) => string[];
-  /** Categories this calculator reads, so an irrelevant build reports nothing to load. */
   uses: (keyof BuildParts)[];
 }) {
   const dict = getDictionary(locale);

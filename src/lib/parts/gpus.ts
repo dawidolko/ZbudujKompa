@@ -1,28 +1,17 @@
+/* gpus: Graphics card catalogue. `recommendedPsu` is the manufacturer's own figure rather than something derived
+   from board power. That is deliberate: modern cards draw brief transient spikes well above their rated
+   wattage, and the vendor number already accounts for them where a simple sum would not. `length` and `slots`
+   exist because they are the two specifications that actually stop a build — a card that does not physically
+   fit the case is a problem no amount of performance makes up for. Where the vendor sells its own card
+   (NVIDIA Founders Edition, AMD reference RX 7600, Intel Arc B580 Limited Edition) the figures are that
+   card's; otherwise they are a typical partner model, and the specific model's page is the one to check.
+   `power` is copied from the vendor's own specification page, linked in `source`: NVIDIA's "Supplementary
+   Power Connectors", AMD's "Additional Power Connector" and Intel's reference-card "Power Connectors". AMD
+   sells no reference RX 9000 card, so a partner model can differ — some RX 9070 XT designs use three 8-pin
+   plugs or a 12V-2x6 — and the figure here is the one AMD specifies. */
 import type { Gpu } from './types.ts';
 import { priceOf, tierOf } from './pricing.ts';
 
-/**
- * Graphics card catalogue.
- *
- * `recommendedPsu` is the manufacturer's own figure rather than something
- * derived from board power. That is deliberate: modern cards draw brief
- * transient spikes well above their rated wattage, and the vendor number
- * already accounts for them where a simple sum would not.
- *
- * `length` and `slots` exist because they are the two specifications that
- * actually stop a build — a card that does not physically fit the case is a
- * problem no amount of performance makes up for. Where the vendor sells its
- * own card (NVIDIA Founders Edition, AMD reference RX 7600, Intel Arc B580
- * Limited Edition) the figures are that card's; otherwise they are a typical
- * partner model, and the specific model's page is the one to check.
- *
- * `power` is copied from the vendor's own specification page, linked in
- * `source`: NVIDIA's "Supplementary Power Connectors", AMD's "Additional
- * Power Connector" and Intel's reference-card "Power Connectors". AMD sells
- * no reference RX 9000 card, so a partner model can differ — some RX 9070 XT
- * designs use three 8-pin plugs or a 12V-2x6 — and the figure here is the
- * one AMD specifies.
- */
 export const gpus: Gpu[] = [
   {
     id: 'rtx-5090',

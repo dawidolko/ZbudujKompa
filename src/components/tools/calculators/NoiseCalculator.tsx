@@ -1,3 +1,12 @@
+/* NoiseCalculator: Combined noise level of several fans. This exists because decibel addition is the most widely
+   misunderstood figure in fan selection: people assume two 30 dBA fans give 60 dBA, when the answer is 33.
+   The calculator shows the arithmetic alongside the result so the reader takes away the rule rather than just
+   the number. The CPU cooler can be added as one more source, picked from the catalogue with its rated noise
+   under load, or typed in; zero leaves it out.
+   extras: The pump and the cooler stay in both totals, so doubling the fans is compared like for like and the
+   difference can never come out negative.
+   reference: A rough, honest description of what the level sounds like. Decibels mean nothing to most readers
+   without a familiar comparison. */
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -9,17 +18,6 @@ import { partLabel } from '@/lib/parts/calculator-inputs';
 import { LoadBuildButton, PartSelect, partOptions } from '../CataloguePicker';
 import { CalculatorShell, NumberField, ResultRow, ResultValue } from '../CalculatorShell';
 
-/**
- * Combined noise level of several fans.
- *
- * This exists because decibel addition is the most widely misunderstood figure
- * in fan selection: people assume two 30 dBA fans give 60 dBA, when the answer
- * is 33. The calculator shows the arithmetic alongside the result so the reader
- * takes away the rule rather than just the number.
- *
- * The CPU cooler can be added as one more source, picked from the catalogue
- * with its rated noise under load, or typed in; zero leaves it out.
- */
 export function NoiseCalculator({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
 
@@ -36,8 +34,6 @@ export function NoiseCalculator({ locale }: { locale: Locale }) {
   };
 
   const { total, singleFan, doubled } = useMemo(() => {
-    /* The pump and the cooler stay in both totals, so doubling the fans is
-       compared like for like and the difference can never come out negative. */
     const extras = [pumpNoise, coolerNoise].filter((level) => level > 0);
     return {
       total: combineDecibels([...Array<number>(fanCount).fill(fanNoise), ...extras]),
@@ -46,8 +42,6 @@ export function NoiseCalculator({ locale }: { locale: Locale }) {
     };
   }, [fanCount, fanNoise, pumpNoise, coolerNoise]);
 
-  /* A rough, honest description of what the level sounds like. Decibels mean
-     nothing to most readers without a familiar comparison. */
   const reference =
     total < 25
       ? dict.calc.noise.refWhisper

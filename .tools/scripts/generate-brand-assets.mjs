@@ -12,6 +12,10 @@
  *
  * Requires `sharp`, which is a development-only dependency — the generated
  * files are committed, so a normal build and deploy never runs this.
+ * markSvg: The logo mark: a CPU die with contact pins and a build arrow rising through the middle. `scale`
+ * lets the same geometry render at any output size.
+ * The SVG favicon is written directly — it is the sharpest option wherever it is supported, and the PNGs
+ * below only exist as a fallback.
  */
 
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -21,15 +25,10 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '..', '..', 'public');
 
-/* Brand colours, kept in step with the tokens in globals.css. */
 const COPPER = '#e8a46c';
 const MASK = '#0f4a39';
 const WHITE = '#f3f7ef';
 
-/**
- * The logo mark: a CPU die with contact pins and a build arrow rising through
- * the middle. `scale` lets the same geometry render at any output size.
- */
 function markSvg({ size = 512, background = 'transparent', padding = 0.16 } = {}) {
   const inner = size * (1 - padding * 2);
   const offset = size * padding;
@@ -66,7 +65,6 @@ function markSvg({ size = 512, background = 'transparent', padding = 0.16 } = {}
 </svg>`;
 }
 
-/** The favicon, which adapts to the browser's own light or dark chrome. */
 function faviconSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
   <style>
@@ -104,8 +102,6 @@ async function main() {
 
   await mkdir(publicDir, { recursive: true });
 
-  /* The SVG favicon is written directly — it is the sharpest option wherever
-     it is supported, and the PNGs below only exist as a fallback. */
   await writeFile(join(publicDir, 'favicon.svg'), faviconSvg(), 'utf8');
 
   const iconSource = Buffer.from(markSvg({ size: 512, background: MASK }));
@@ -125,7 +121,6 @@ async function main() {
     console.log(`wrote ${target.file} (${target.size}x${target.size})`);
   }
 
-  /* favicon.ico carries the two sizes that legacy browsers actually request. */
   await sharp(iconSource, { density: 400 })
     .resize(32, 32)
     .toFormat('png')

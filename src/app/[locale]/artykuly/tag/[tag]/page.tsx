@@ -1,3 +1,12 @@
+/* tagFromSlug: Recovers the original tag from its slug. Slugifying is lossy — diacritics are folded and spaces
+   become hyphens — so the way back is to slugify every known tag and find the one that matches, rather than
+   trying to reverse the transformation.
+   generateStaticParams: One page per tag, per locale. Tags are slugified rather than URL-encoded. Encoding
+   them here produced a directory literally named "pami%C4%99%C4%87", because Next.js encodes the segment
+   again on top — so a browser requesting the correctly encoded URL got a 404. A plain ASCII slug avoids the
+   double encoding entirely and gives a more readable URL.
+   robots: Tag pages are thin aggregations of content indexed elsewhere, so they are followed but not indexed
+   themselves, and left out of the sitemap. */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
@@ -10,28 +19,12 @@ import { articleReadingTime, getArticlesByTag, getTags } from '@/lib/blog';
 import { pageMetadata } from '@/lib/site';
 import { formatDate, slugify, t } from '@/lib/utils';
 
-/**
- * Recovers the original tag from its slug.
- *
- * Slugifying is lossy — diacritics are folded and spaces become hyphens — so
- * the way back is to slugify every known tag and find the one that matches,
- * rather than trying to reverse the transformation.
- */
 function tagFromSlug(slug: string): string | undefined {
   return getTags().find(({ tag }) => slugify(tag) === slug)?.tag;
 }
 
 type Params = { locale: string; tag: string };
 
-/**
- * One page per tag, per locale.
- *
- * Tags are slugified rather than URL-encoded. Encoding them here produced a
- * directory literally named "pami%C4%99%C4%87", because Next.js encodes the
- * segment again on top — so a browser requesting the correctly encoded URL got
- * a 404. A plain ASCII slug avoids the double encoding entirely and gives a
- * more readable URL.
- */
 export function generateStaticParams(): Params[] {
   return locales.flatMap((locale) => getTags().map(({ tag }) => ({ locale, tag: slugify(tag) })));
 }
@@ -54,8 +47,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     label: dict.blog.taggedWith(decoded),
     description: dict.blog.tagLead(decoded),
     descriptionExtra: titles,
-    /* Tag pages are thin aggregations of content indexed elsewhere, so they
-       are followed but not indexed themselves, and left out of the sitemap. */
     robots: { index: false, follow: true },
   });
 }

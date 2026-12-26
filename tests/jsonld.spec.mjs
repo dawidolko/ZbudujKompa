@@ -1,12 +1,6 @@
+/* failed: Structured data is printed inside an inline <script>. A value that holds "</script>" must not be able
+   to close that tag, and the escaped output must still parse back to the same data. npm run test:jsonld */
 import { serializeJsonLd } from '../src/lib/json-ld.ts';
-
-/*
- * Structured data is printed inside an inline <script>. A value that holds
- * "</script>" must not be able to close that tag, and the escaped output must
- * still parse back to the same data.
- *
- *   npm run test:jsonld
- */
 
 let failed = 0;
 const check = (name, ok) => {

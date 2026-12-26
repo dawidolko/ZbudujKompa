@@ -1,20 +1,12 @@
+/* ramKits: Memory catalogue. Every kit here is two modules rather than one or four, and that is a recommendation
+   rather than an accident: two modules populate both channels, which is worth 10 to 20 per cent of frame
+   rate, while four sticks often stop a controller holding its rated profile. `height` is included because it
+   is the specification that causes physical conflicts: tall heat spreaders foul large air coolers, and the
+   two are frequently bought without checking one against the other. */
 import type { Ram } from './types.ts';
 import { priceOf, tierOf } from './pricing.ts';
 
-/**
- * Memory catalogue.
- *
- * Every kit here is two modules rather than one or four, and that is a
- * recommendation rather than an accident: two modules populate both channels,
- * which is worth 10 to 20 per cent of frame rate, while four sticks often stop
- * a controller holding its rated profile.
- *
- * `height` is included because it is the specification that causes physical
- * conflicts: tall heat spreaders foul large air coolers, and the two are
- * frequently bought without checking one against the other.
- */
 export const ramKits: Ram[] = [
-  /* --------------------------------------------------------------- DDR5 --- */
   {
     id: 'flare-x5-32-6000',
     category: 'ram',
@@ -108,7 +100,6 @@ export const ramKits: Ram[] = [
       en: 'Low 33 mm modules without tall heat spreaders — they clear most large air towers and suit Mini-ITX cases.',
     },
   },
-  /* --------------------------------------------------------------- DDR4 --- */
   {
     id: 'fury-beast-16-3200',
     category: 'ram',

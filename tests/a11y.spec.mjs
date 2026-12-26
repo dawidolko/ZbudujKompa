@@ -1,21 +1,10 @@
+/* BASE: Accessibility audit. Runs axe against a representative page from every section, in both themes, because
+   a contrast failure can exist in one theme and not the other — and a single-theme audit would miss exactly
+   half of them. Automated testing catches roughly a third of accessibility problems. Passing this suite is a
+   floor, not a certificate: keyboard order, focus handling and whether the wording actually makes sense still
+   need a person. Run against a built site: npm run build && npm run serve node tests/a11y.spec.mjs */
 import { chromium } from 'playwright';
 import { AxeBuilder } from '@axe-core/playwright';
-
-/**
- * Accessibility audit.
- *
- * Runs axe against a representative page from every section, in both themes,
- * because a contrast failure can exist in one theme and not the other — and a
- * single-theme audit would miss exactly half of them.
- *
- * Automated testing catches roughly a third of accessibility problems. Passing
- * this suite is a floor, not a certificate: keyboard order, focus handling and
- * whether the wording actually makes sense still need a person. Run against a
- * built site:
- *
- *   npm run build && npm run serve
- *   node tests/a11y.spec.mjs
- */
 
 const BASE = process.env.TEST_BASE_URL ?? 'http://localhost:3000';
 

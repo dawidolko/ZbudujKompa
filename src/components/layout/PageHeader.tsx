@@ -1,15 +1,12 @@
+/* PageHeader: The head of a page, printed on the board. Every content page opens with this, so the h1, the lead
+   and the spacing stay identical across the site. `photo` adds a plate beside the title on a wide screen; a
+   narrow one has no room for it, and the image is then never fetched. Its subject is decoration here, so it
+   is hidden from assistive technology.
+   photo: Photograph slug for the plate. Requires `locale`. */
 import type { Locale } from '@/i18n/config';
 import { Photo } from '@/components/ui/Photo';
 import { cn } from '@/lib/utils';
 
-/**
- * The head of a page, printed on the board.
- *
- * Every content page opens with this, so the h1, the lead and the spacing stay
- * identical across the site. `photo` adds a plate beside the title on a wide
- * screen; a narrow one has no room for it, and the image is then never fetched.
- * Its subject is decoration here, so it is hidden from assistive technology.
- */
 export function PageHeader({
   eyebrow,
   title,
@@ -22,10 +19,8 @@ export function PageHeader({
   eyebrow?: React.ReactNode;
   title: string;
   lead?: string;
-  /** Badges or metadata rendered under the lead. */
   meta?: React.ReactNode;
   className?: string;
-  /** Photograph slug for the plate. Requires `locale`. */
   photo?: string;
   locale?: Locale;
 }) {
@@ -61,7 +56,6 @@ export function PageHeader({
   );
 }
 
-/** Section heading used inside a page, below the h1. */
 export function SectionHeading({
   title,
   lead,

@@ -9,32 +9,31 @@
  * Everything here is expressed as a data attribute on <html> plus CSS. Nothing
  * rewrites the DOM, so no adjustment can break the page structure or interfere
  * with a screen reader's view of it.
+ * VisualFilter: The visual filters. Mutually exclusive by design: greyscale, high contrast and negative all
+ * transform the whole palette, and combining them produces something no one asked for. The panel enforces
+ * that by treating them as one setting.
+ * underlineLinks: Underline every link, not only on hover — WCAG 1.4.1 as a preference.
+ * fontStep: Clamped rather than trusted: a stored index from an older version with more steps would otherwise
+ * index past the end of the array.
+ * Attributes rather than classes: they read as state in devtools, and a single attribute cannot accumulate
+ * stale values the way a class list can.
+ * a11yInitScript: Script injected into <head> and run before first paint. Without this the page renders at
+ * the default size and then jumps to the chosen one — which is worst for exactly the readers who need the
+ * setting.
  */
 
 export const A11Y_STORAGE_KEY = 'zbudujkompa-a11y';
 
-/** Font scale steps, as multipliers of the base size. */
 export const FONT_STEPS = [0.9, 1, 1.15, 1.3, 1.5] as const;
 export const DEFAULT_FONT_STEP = 1;
 
-/**
- * The visual filters.
- *
- * Mutually exclusive by design: greyscale, high contrast and negative all
- * transform the whole palette, and combining them produces something no one
- * asked for. The panel enforces that by treating them as one setting.
- */
 export type VisualFilter = 'none' | 'grayscale' | 'high-contrast' | 'negative' | 'light';
 
 export type A11ySettings = {
-  /** Index into FONT_STEPS. */
   fontStep: number;
   filter: VisualFilter;
-  /** Underline every link, not only on hover — WCAG 1.4.1 as a preference. */
   underlineLinks: boolean;
-  /** Switch to a face tuned for dyslexia and low vision. */
   readableFont: boolean;
-  /** Stop animations and transitions, for readers the movement distracts or unsettles. */
   stopMotion: boolean;
 };
 
@@ -46,7 +45,6 @@ export const defaultA11ySettings: A11ySettings = {
   stopMotion: false,
 };
 
-/** Narrows unknown parsed JSON into settings, falling back per field. */
 export function parseSettings(value: unknown): A11ySettings {
   if (typeof value !== 'object' || value === null) return defaultA11ySettings;
   const raw = value as Partial<Record<keyof A11ySettings, unknown>>;
@@ -55,8 +53,6 @@ export function parseSettings(value: unknown): A11ySettings {
   const filter = raw.filter;
 
   return {
-    /* Clamped rather than trusted: a stored index from an older version with
-       more steps would otherwise index past the end of the array. */
     fontStep: Math.min(Math.max(Math.round(step), 0), FONT_STEPS.length - 1),
     filter:
       filter === 'grayscale' ||
@@ -71,14 +67,11 @@ export function parseSettings(value: unknown): A11ySettings {
   };
 }
 
-/** Writes the settings onto <html> as attributes and a font-scale variable. */
 export function applyA11ySettings(settings: A11ySettings): void {
   const root = document.documentElement;
 
   root.style.setProperty('--font-scale', String(FONT_STEPS[settings.fontStep] ?? 1));
 
-  /* Attributes rather than classes: they read as state in devtools, and a
-     single attribute cannot accumulate stale values the way a class list can. */
   if (settings.filter === 'none') root.removeAttribute('data-a11y-filter');
   else root.setAttribute('data-a11y-filter', settings.filter);
 
@@ -103,12 +96,6 @@ export function readA11ySettings(): A11ySettings {
   }
 }
 
-/**
- * Script injected into <head> and run before first paint.
- *
- * Without this the page renders at the default size and then jumps to the
- * chosen one — which is worst for exactly the readers who need the setting.
- */
 export const a11yInitScript = `
 (function () {
   var KEY = ${JSON.stringify(A11Y_STORAGE_KEY)};

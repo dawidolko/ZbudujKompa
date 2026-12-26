@@ -1,3 +1,23 @@
+/* generateMetadata: The home page sets its own title rather than inheriting the layout's default, which the root
+   template would otherwise suffix with the brand a second time.
+   netHrefs: Where each net on the board leads, in the order the fingers sit on its edge.
+   coolingScale: A shared axis, so the classes can be compared at a glance.
+   The board: The page opens on a drawing of the thing being built. Its edge connector is the way into the
+   site: every finger is a link, and a trace runs from it to the part it is about.
+   Where to start: First, because an undecided reader is the one most likely to bounce, and three questions is
+   a lower barrier than a configurator.
+   Cooling: A range plot rather than a set of cards: what separates the classes is how much heat each handles,
+   so that is what the layout shows.
+   The figures above carry the values, so the bar is decoration.
+   What the site holds: Concrete counts rather than claims, so the scale is verifiable rather than asserted.
+   Printed on the board, as a parts list would be.
+   Recommended videos: Placed after the written content, since this site is the reference and these are a
+   companion to it rather than a replacement.
+   Finished machine: The one full-width picture, and the thing all of it is aimed at producing.
+   A native details element gives keyboard operation, the correct expanded state and find-in-page support with
+   no JavaScript at all.
+   Help building it: Last, after every piece of free reference material, so the site reads as help first and
+   an offer of a hand second. It is a plain chapter in the site's own colours, not a banner. */
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -31,8 +51,6 @@ export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
-/* The home page sets its own title rather than inheriting the layout's default,
-   which the root template would otherwise suffix with the brand a second time. */
 export async function generateMetadata({
   params,
 }: {
@@ -53,7 +71,6 @@ export async function generateMetadata({
   });
 }
 
-/* Where each net on the board leads, in the order the fingers sit on its edge. */
 const netHrefs: Record<Net, string> = {
   cooling: '/chlodzenie',
   cpu: '/platformy',
@@ -83,15 +100,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     { net: 'psu', ref: 'J1', label: dict.configurator.category.psu },
   ];
 
-  /* A shared axis, so the classes can be compared at a glance. */
   const coolingScale = Math.max(...coolingProfiles.map((profile) => profile.wattage.max));
 
   return (
     <>
-      {/* ---- The board ----
-           The page opens on a drawing of the thing being built. Its edge
-           connector is the way into the site: every finger is a link, and a
-           trace runs from it to the part it is about. */}
       <section className="mask hero-board">
         <div className="container-page">
           <div className="hero-stage">
@@ -147,9 +159,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
 
-      {/* ---- Where to start ----
-           First, because an undecided reader is the one most likely to bounce,
-           and three questions is a lower barrier than a configurator. */}
       <Chapter
         id="start"
         number={1}
@@ -160,7 +169,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <QuickPicker locale={typedLocale} />
       </Chapter>
 
-      {/* ---- Platforms ---- */}
       <Chapter
         id="platforms"
         number={2}
@@ -234,9 +242,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </ul>
       </Chapter>
 
-      {/* ---- Cooling ----
-           A range plot rather than a set of cards: what separates the classes
-           is how much heat each handles, so that is what the layout shows. */}
       <Chapter
         id="cooling"
         number={3}
@@ -290,7 +295,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <p className="mt-0.5 text-sm text-text-secondary">
                   {t(profile.tagline, typedLocale)}
                 </p>
-                {/* The figures above carry the values, so the bar is decoration. */}
                 <div className="relative mt-2 h-1.5 bg-bg-muted" aria-hidden="true">
                   <div
                     className="absolute inset-y-0 bg-accent-fg"
@@ -306,7 +310,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </ul>
       </Chapter>
 
-      {/* ---- Builds ---- */}
       <Chapter
         id="builds"
         number={4}
@@ -341,7 +344,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </ul>
       </Chapter>
 
-      {/* ---- Guides ---- */}
       <Chapter
         id="guides"
         number={5}
@@ -386,9 +388,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </ul>
       </Chapter>
 
-      {/* ---- What the site holds ----
-           Concrete counts rather than claims, so the scale is verifiable
-           rather than asserted. Printed on the board, as a parts list would be. */}
       <div className="mask">
         <Chapter
           id="library"
@@ -424,7 +423,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </Chapter>
       </div>
 
-      {/* ---- Recent articles, as a scrolling row ---- */}
       <Chapter
         id="latest"
         number={7}
@@ -475,9 +473,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </Carousel>
       </Chapter>
 
-      {/* ---- Recommended videos ----
-           Placed after the written content, since this site is the reference
-           and these are a companion to it rather than a replacement. */}
       <Chapter
         id="videos"
         number={8}
@@ -504,9 +499,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <p className="mt-4 max-w-3xl text-xs text-text-muted">{dict.widgets.videoNote}</p>
       </Chapter>
 
-      {/* ---- Finished machine ----
-           The one full-width picture, and the thing all of it is aimed at
-           producing. */}
       <section className="container-page pt-6 pb-2">
         <PhotoFigure
           slug="workstation"
@@ -517,7 +509,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         />
       </section>
 
-      {/* ---- FAQ ---- */}
       <Chapter
         id="faq"
         number={9}
@@ -531,9 +522,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <ul className="bom-list">
           {faq.slice(0, 5).map((entry) => (
             <li key={entry.id} className="border-b border-border-subtle">
-              {/* A native details element gives keyboard operation, the
-                  correct expanded state and find-in-page support with no
-                  JavaScript at all. */}
               <details className="group">
                 <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-3.5 font-semibold text-text-primary marker:content-none focus-ring">
                   {t(entry.question, typedLocale)}
@@ -551,10 +539,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </ul>
       </Chapter>
 
-      {/* ---- Help building it ----
-           Last, after every piece of free reference material, so the site
-           reads as help first and an offer of a hand second. It is a plain
-           chapter in the site's own colours, not a banner. */}
       <Chapter id="build-help" number={10} title={dict.services.bandTitle}>
         <div className="footprint p-5 md:p-6">
           <p className="max-w-2xl leading-relaxed text-text-secondary">{dict.services.bandLead}</p>

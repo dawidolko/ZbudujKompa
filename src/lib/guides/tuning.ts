@@ -1,12 +1,8 @@
+/* tuningGuides: BIOS, tuning and maintenance guides. Separate from the assembly guides because these are things
+   you do to a machine that already works, and a reader arrives at them with a different question: not "how do
+   I put this together" but "how do I make it better". */
 import type { Guide } from '../types';
 
-/**
- * BIOS, tuning and maintenance guides.
- *
- * Separate from the assembly guides because these are things you do to a
- * machine that already works, and a reader arrives at them with a different
- * question: not "how do I put this together" but "how do I make it better".
- */
 export const tuningGuides: Guide[] = [
   {
     slug: 'ustawienia-bios',

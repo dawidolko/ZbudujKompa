@@ -1,3 +1,11 @@
+/* StorageCalculator: What actually fits on a drive, and how long it lasts. The headline answer is the usable
+   capacity, because "where did my 70 GB go" is one of the most common questions about a new drive — and the
+   answer is arithmetic, not a fault. Manufacturers count a gigabyte as 1,000,000,000 bytes while the
+   operating system divides by 1024 three times. A catalogue drive fills its capacity and, where the maker
+   rates one, its endurance. Hard drives carry a workload rating rather than a TBW figure, so for them the
+   endurance field is left as it was.
+   photos: Typical figures for a 24-megapixel raw file and an hour of 4K footage at 60 Mbps, so the abstract
+   capacity maps onto something familiar. */
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -9,18 +17,6 @@ import { partLabel } from '@/lib/parts/calculator-inputs';
 import { LoadBuildButton, PartSelect, partOptions } from '../CataloguePicker';
 import { CalculatorShell, NumberField, ResultRow, ResultValue } from '../CalculatorShell';
 
-/**
- * What actually fits on a drive, and how long it lasts.
- *
- * The headline answer is the usable capacity, because "where did my 70 GB go"
- * is one of the most common questions about a new drive — and the answer is
- * arithmetic, not a fault. Manufacturers count a gigabyte as 1,000,000,000
- * bytes while the operating system divides by 1024 three times.
- *
- * A catalogue drive fills its capacity and, where the maker rates one, its
- * endurance. Hard drives carry a workload rating rather than a TBW figure, so
- * for them the endurance field is left as it was.
- */
 export function StorageCalculator({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
 
@@ -45,8 +41,6 @@ export function StorageCalculator({ locale }: { locale: Locale }) {
       usable,
       lost: capacity - usable,
       games: itemsThatFit(capacity, gameSize),
-      /* Typical figures for a 24-megapixel raw file and an hour of 4K footage
-         at 60 Mbps, so the abstract capacity maps onto something familiar. */
       photos: itemsThatFit(capacity, 0.03),
       videoHours: Math.floor(itemsThatFit(capacity, 27) * 1),
       lifespan: driveLifespanYears(tbw, dailyWrites),

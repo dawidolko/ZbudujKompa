@@ -1,3 +1,6 @@
+/* ResourcesPage: External resources, grouped by component type. Every link is first-party documentation or
+   well-established independent testing. Links carry rel="nofollow" alongside the usual security values: these
+   are references for the reader, and this page should not read as an attempt to pass ranking signal around. */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
@@ -29,14 +32,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   });
 }
 
-/**
- * External resources, grouped by component type.
- *
- * Every link is first-party documentation or well-established independent
- * testing. Links carry rel="nofollow" alongside the usual security values:
- * these are references for the reader, and this page should not read as an
- * attempt to pass ranking signal around.
- */
 export default async function ResourcesPage({ params }: { params: Promise<Params> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();

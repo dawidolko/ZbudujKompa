@@ -23,17 +23,23 @@
  *      that attribute as authoritative over `prefers-color-scheme`. The
  *      attribute is set by a blocking script in <head>, so the correct theme
  *      is in place before the first paint of the new document.
+ * ThemePreference: What the visitor chose. 'system' means "keep following the OS", which is the default until
+ * they express a preference.
+ * themeInitScript: Script injected into <head> and executed synchronously, before the browser paints
+ * anything. It runs on every document, which is exactly what makes the language switch safe: the new document
+ * reads the same persisted preference and paints the same theme the visitor was already looking at. Kept as a
+ * hand-written string rather than a bundled module because it has to execute before any JavaScript chunk is
+ * fetched — a deferred script would run after first paint and reintroduce the flash it exists to prevent.
+ * readStoredPreference: Reads the stored preference. Returns 'system' when nothing is stored.
+ * applyTheme: Applies a theme to the document and persists it. `colorScheme` is set alongside the attribute
+ * so that form controls, scrollbars and other user-agent widgets follow the theme as well — CSS alone would
+ * leave them light on a dark page.
  */
 
 export const THEME_STORAGE_KEY = 'zbudujkompa-theme';
 
-/** A concrete theme that can be painted. */
 export type Theme = 'light' | 'dark';
 
-/**
- * What the visitor chose. 'system' means "keep following the OS", which is the
- * default until they express a preference.
- */
 export type ThemePreference = Theme | 'system';
 
 export const themePreferences: readonly ThemePreference[] = ['light', 'dark', 'system'] as const;
@@ -42,18 +48,6 @@ export function isThemePreference(value: unknown): value is ThemePreference {
   return value === 'light' || value === 'dark' || value === 'system';
 }
 
-/**
- * Script injected into <head> and executed synchronously, before the browser
- * paints anything.
- *
- * It runs on every document, which is exactly what makes the language switch
- * safe: the new document reads the same persisted preference and paints the
- * same theme the visitor was already looking at.
- *
- * Kept as a hand-written string rather than a bundled module because it has to
- * execute before any JavaScript chunk is fetched — a deferred script would run
- * after first paint and reintroduce the flash it exists to prevent.
- */
 export const themeInitScript = `
 (function () {
   var KEY = ${JSON.stringify(THEME_STORAGE_KEY)};
@@ -94,7 +88,6 @@ export const themeInitScript = `
 })();
 `.trim();
 
-/** Reads the stored preference. Returns 'system' when nothing is stored. */
 export function readStoredPreference(): ThemePreference {
   try {
     const stored = localStorage.getItem(THEME_STORAGE_KEY);
@@ -104,7 +97,6 @@ export function readStoredPreference(): ThemePreference {
   }
 }
 
-/** Resolves a preference against the OS setting into a paintable theme. */
 export function resolveTheme(preference: ThemePreference): Theme {
   if (preference === 'light' || preference === 'dark') return preference;
   return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches
@@ -112,13 +104,6 @@ export function resolveTheme(preference: ThemePreference): Theme {
     : 'light';
 }
 
-/**
- * Applies a theme to the document and persists it.
- *
- * `colorScheme` is set alongside the attribute so that form controls,
- * scrollbars and other user-agent widgets follow the theme as well — CSS
- * alone would leave them light on a dark page.
- */
 export function applyTheme(preference: ThemePreference): Theme {
   const theme = resolveTheme(preference);
   const root = document.documentElement;
@@ -135,7 +120,6 @@ export function applyTheme(preference: ThemePreference): Theme {
   return theme;
 }
 
-/** Reads the theme currently painted, straight from the DOM. */
 export function readAppliedTheme(): Theme {
   return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 }

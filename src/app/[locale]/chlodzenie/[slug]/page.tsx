@@ -85,7 +85,6 @@ export default async function CoolingDetailPage({ params }: { params: Promise<Pa
         meta={<Badge tone="brand">{typeLabel[profile.type]}</Badge>}
       />
 
-      {/* ---- Key figures ---- */}
       <section className="container-page pb-12">
         <dl className="grid gap-px overflow-hidden rounded-lg border border-border-subtle bg-border-subtle sm:grid-cols-3">
           <div className="bg-surface p-4">
@@ -118,7 +117,6 @@ export default async function CoolingDetailPage({ params }: { params: Promise<Pa
         />
       </section>
 
-      {/* ---- Description ---- */}
       <section className="container-page pb-12">
         <div className="container-prose mx-0 prose-guide">
           {t(profile.description, typedLocale)
@@ -129,7 +127,6 @@ export default async function CoolingDetailPage({ params }: { params: Promise<Pa
         </div>
       </section>
 
-      {/* ---- Pros and cons ---- */}
       <section className="container-page pb-12">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="footprint p-5">

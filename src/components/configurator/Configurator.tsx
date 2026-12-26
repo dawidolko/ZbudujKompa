@@ -1,3 +1,22 @@
+/* Configurator: Build configurator. Every check re-runs on each change rather than behind a submit button, so a
+   conflict surfaces the moment it is created — at the point the reader can still see which choice caused it.
+   Waiting for a submit would report the same problem several decisions later, when the cause is no longer
+   obvious. Results are announced through an aria-live region: the verdict changes without any focus movement,
+   which would otherwise leave a screen-reader user unaware that anything happened.
+   mounted: Every change is kept on this device so the calculators can load the build. The first render is
+   skipped: opening the configurator starts empty, and saving that would wipe a build put together earlier.
+   Announced separately from the selection, because filling eight pickers at once produces no focus movement
+   and would otherwise be silent.
+   Set when the picked build costs more than was asked for. A complete PC has a real floor, and a low budget
+   should be told so rather than exceeded in silence.
+   conflicting: Categories touched by a hard error, so the offending pickers can flag themselves rather than
+   leaving the reader to match a message to a control.
+   Automatic selection, placed above the pickers because it is the shortcut for someone who does not want to
+   make eight decisions.
+   One bill of materials rather than eight separate boxes.
+   Filling every picker at once moves no focus, so the result is announced rather than left silent.
+   IssueList: A group of findings at one severity. Each carries an icon and sits under a text heading naming
+   the severity, so the level is never conveyed by colour alone (WCAG 1.4.1). */
 'use client';
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -16,26 +35,11 @@ import { ShoppingList } from './ShoppingList';
 import { autoPick } from '@/lib/parts/autopick';
 import { saveBuild } from '@/lib/parts/saved-build';
 
-/**
- * Build configurator.
- *
- * Every check re-runs on each change rather than behind a submit button, so a
- * conflict surfaces the moment it is created — at the point the reader can still
- * see which choice caused it. Waiting for a submit would report the same problem
- * several decisions later, when the cause is no longer obvious.
- *
- * Results are announced through an aria-live region: the verdict changes without
- * any focus movement, which would otherwise leave a screen-reader user unaware
- * that anything happened.
- */
 export function Configurator({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
   const pickerId = useId();
   const [selection, setSelection] = useState<BuildSelection>({});
 
-  /* Every change is kept on this device so the calculators can load the
-     build. The first render is skipped: opening the configurator starts
-     empty, and saving that would wipe a build put together earlier. */
   const mounted = useRef(false);
   useEffect(() => {
     if (!mounted.current) {
@@ -48,13 +52,8 @@ export function Configurator({ locale }: { locale: Locale }) {
   const [budget, setBudget] = useState(8000);
   const [purpose, setPurpose] = useState<'gaming' | 'work' | 'office' | 'compact'>('gaming');
 
-  /* Announced separately from the selection, because filling eight pickers at
-     once produces no focus movement and would otherwise be silent. */
   const [announcement, setAnnouncement] = useState('');
 
-  /* Set when the picked build costs more than was asked for. A complete PC has
-     a real floor, and a low budget should be told so rather than exceeded in
-     silence. */
   const [overBudget, setOverBudget] = useState<string | null>(null);
 
   const pickForMe = useCallback(() => {
@@ -79,8 +78,6 @@ export function Configurator({ locale }: { locale: Locale }) {
   const stale = usePriceStale(price.checkedAt);
   const chosenCount = Object.keys(selection).length;
 
-  /* Categories touched by a hard error, so the offending pickers can flag
-     themselves rather than leaving the reader to match a message to a control. */
   const conflicting = useMemo(() => {
     const set = new Set<string>();
     for (const issue of report.issues) {
@@ -95,10 +92,7 @@ export function Configurator({ locale }: { locale: Locale }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-      {/* ---- Pickers ---- */}
       <div className="grid gap-3">
-        {/* Automatic selection, placed above the pickers because it is the
-            shortcut for someone who does not want to make eight decisions. */}
         <section className="border-l-4 border-border-brand bg-accent-subtle p-4 md:p-5">
           <h2 className="font-display text-base font-bold text-text-primary">
             {dict.autoPick.title}
@@ -171,7 +165,6 @@ export function Configurator({ locale }: { locale: Locale }) {
           <p className="mt-3 text-xs leading-relaxed text-text-muted">{dict.autoPick.note}</p>
         </section>
 
-        {/* One bill of materials rather than eight separate boxes. */}
         <div className="divide-y divide-border-default border border-border-strong bg-surface">
           {categoryOrder.map((category) => (
             <PartPicker
@@ -198,7 +191,6 @@ export function Configurator({ locale }: { locale: Locale }) {
         ) : null}
       </div>
 
-      {/* ---- Summary, sticky beside the pickers on wide screens ---- */}
       <aside className="lg:sticky lg:top-20">
         <div className="border border-border-strong bg-surface">
           <div className="mask p-3">
@@ -284,8 +276,6 @@ export function Configurator({ locale }: { locale: Locale }) {
         </div>
       </aside>
 
-      {/* Filling every picker at once moves no focus, so the result is
-          announced rather than left silent. */}
       <div role="status" aria-live="polite" className="sr-only">
         {announcement}
       </div>
@@ -293,12 +283,6 @@ export function Configurator({ locale }: { locale: Locale }) {
   );
 }
 
-/**
- * A group of findings at one severity.
- *
- * Each carries an icon and sits under a text heading naming the severity, so
- * the level is never conveyed by colour alone (WCAG 1.4.1).
- */
 function IssueList({
   issues,
   level,

@@ -1,17 +1,14 @@
+/* coolingProfiles: Cooling catalogue. Split by class rather than by product, because the choice a reader
+   actually faces is "air or AiO", not "which of these forty coolers". Wattage and noise figures are realistic
+   bands for the class, not headline numbers from a single product's marketing page. A class price is derived
+   from the catalogue coolers that belong to it, so it follows their dated records in `parts/prices.ts` and
+   every price refresh; only the custom loop, which no shop sells as one kit, keeps a record of its own.
+   recommendCooling: Suggests cooling classes able to handle a given CPU power draw. A 15 W margin is added
+   because the rated figure is a sustained-load ceiling, and a cooler run permanently at its limit is a loud
+   cooler. */
 import { groupPriceOf, priceOf } from './parts/pricing.ts';
 import type { CoolingProfile, CoolingType } from './types';
 
-/**
- * Cooling catalogue.
- *
- * Split by class rather than by product, because the choice a reader actually
- * faces is "air or AiO", not "which of these forty coolers". Wattage and noise
- * figures are realistic bands for the class, not headline numbers from a single
- * product's marketing page. A class price is derived from the catalogue coolers
- * that belong to it, so it follows their dated records in `parts/prices.ts` and
- * every price refresh; only the custom loop, which no shop sells as one kit,
- * keeps a record of its own.
- */
 export const coolingProfiles: CoolingProfile[] = [
   {
     slug: 'air-tower-single',
@@ -262,12 +259,6 @@ export function getCoolingByType(type: CoolingType): CoolingProfile[] {
   return coolingProfiles.filter((profile) => profile.type === type);
 }
 
-/**
- * Suggests cooling classes able to handle a given CPU power draw.
- *
- * A 15 W margin is added because the rated figure is a sustained-load ceiling,
- * and a cooler run permanently at its limit is a loud cooler.
- */
 export function recommendCooling(cpuWatts: number): CoolingProfile[] {
   return coolingProfiles.filter((profile) => profile.wattage.max >= cpuWatts + 15);
 }

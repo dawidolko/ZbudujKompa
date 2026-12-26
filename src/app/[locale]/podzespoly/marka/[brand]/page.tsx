@@ -1,3 +1,10 @@
+/* generateStaticParams: One page per manufacturer. Brands are slugified rather than URL-encoded, for the same
+   reason the tag pages are: encoding a segment that Next also encodes produces a directory whose name
+   contains literal percent escapes, and correctly formed requests then 404.
+   parts: The categories this brand actually has in the catalogue, so the snippet says what the page lists
+   instead of a sentence shared by every brand.
+   byCategory: Grouped by category, because a manufacturer making both boards and coolers is common and mixing
+   them in one list helps nobody. */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
@@ -14,14 +21,6 @@ import { slugify, t } from '@/lib/utils';
 
 type Params = { locale: string; brand: string };
 
-/**
- * One page per manufacturer.
- *
- * Brands are slugified rather than URL-encoded, for the same reason the tag
- * pages are: encoding a segment that Next also encodes produces a directory
- * whose name contains literal percent escapes, and correctly formed requests
- * then 404.
- */
 export function generateStaticParams(): Params[] {
   return locales.flatMap((locale) =>
     getBrands().map(({ brand }) => ({ locale, brand: slugify(brand) })),
@@ -40,8 +39,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!name) return {};
 
   const dict = getDictionary(locale);
-  /* The categories this brand actually has in the catalogue, so the snippet
-     says what the page lists instead of a sentence shared by every brand. */
   const parts = getPartsByBrand(name);
   const categories = categoryOrder
     .filter((category) => parts.some((part) => part.category === category))
@@ -78,8 +75,6 @@ export default async function BrandPage({ params }: { params: Promise<Params> })
   const dict = getDictionary(typedLocale);
   const parts = getPartsByBrand(name);
 
-  /* Grouped by category, because a manufacturer making both boards and
-     coolers is common and mixing them in one list helps nobody. */
   const byCategory = categoryOrder
     .map((category) => ({ category, items: parts.filter((part) => part.category === category) }))
     .filter((group) => group.items.length > 0);

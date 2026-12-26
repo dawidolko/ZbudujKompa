@@ -1,9 +1,7 @@
+/* Chapter: A chapter of the home page: the number and title held in the margin, the content beside them, as a
+   manual lays out its sections. */
 import { cn } from '@/lib/utils';
 
-/**
- * A chapter of the home page: the number and title held in the margin, the
- * content beside them, as a manual lays out its sections.
- */
 export function Chapter({
   id,
   number,
@@ -15,12 +13,10 @@ export function Chapter({
   className,
 }: {
   id: string;
-  /** The chapter's place in the sequence. */
   number: number;
   title: string;
   lead?: string;
   action?: React.ReactNode;
-  /** Sits under the title in the margin, such as a figure. */
   aside?: React.ReactNode;
   children: React.ReactNode;
   className?: string;

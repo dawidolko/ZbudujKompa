@@ -1,17 +1,11 @@
+/* cases: Case catalogue. `maxCoolerHeight` and `maxGpuLength` are the two figures that decide whether a build
+   physically goes together, and they are the two most often skipped. Everything else about a case is
+   preference; these two are pass or fail. `volume` is included because it is the honest way to describe
+   "small". A case can be short and deep or tall and narrow, and litres compares them directly where three
+   separate dimensions do not. */
 import type { Case } from './types.ts';
 import { priceOf, tierOf } from './pricing.ts';
 
-/**
- * Case catalogue.
- *
- * `maxCoolerHeight` and `maxGpuLength` are the two figures that decide whether
- * a build physically goes together, and they are the two most often skipped.
- * Everything else about a case is preference; these two are pass or fail.
- *
- * `volume` is included because it is the honest way to describe "small". A case
- * can be short and deep or tall and narrow, and litres compares them directly
- * where three separate dimensions do not.
- */
 export const cases: Case[] = [
   {
     id: 'focus-2',

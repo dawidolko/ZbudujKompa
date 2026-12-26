@@ -1,3 +1,6 @@
+/* LanguageSwitcher: Language switcher. Renders real links rather than a scripted control, so the alternate
+   language is crawlable and works without JavaScript. Each link points at the same page in the other locale
+   by swapping only the locale segment of the path. */
 'use client';
 
 import Link from 'next/link';
@@ -6,13 +9,6 @@ import { getDictionary } from '@/i18n';
 import { locales, localeNames, switchLocaleInPath, type Locale } from '@/i18n/config';
 import { cn } from '@/lib/utils';
 
-/**
- * Language switcher.
- *
- * Renders real links rather than a scripted control, so the alternate language
- * is crawlable and works without JavaScript. Each link points at the same page
- * in the other locale by swapping only the locale segment of the path.
- */
 export function LanguageSwitcher({ locale, className }: { locale: Locale; className?: string }) {
   const dict = getDictionary(locale);
   const pathname = usePathname();

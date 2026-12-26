@@ -1,3 +1,19 @@
+/* AccessibilityPanel: Accessibility preferences panel. Docked to the left edge, deliberately opposite the chat
+   launcher so the two never overlap on a narrow screen. The panel itself has to be usable by the people it
+   serves, which drives most of what follows: it is a labelled dialog, focus moves into it on open and back to
+   the launcher on close, Escape dismisses it, and every control is a real button or checkbox rather than a
+   styled div. Each change is announced so a screen reader user knows the setting took effect.
+   Initialised lazily from storage rather than set in an effect. The initialiser runs during the first client
+   render, so there is no second render pass and no flash of the default values — and the blocking head script
+   has already applied them to the document by then anyway. The guard is required because the initialiser also
+   runs during prerender, where there is no localStorage; returning the defaults there keeps the server and
+   first client render in agreement.
+   Escape closes; Tab cycles within the panel so focus cannot wander behind an open dialog.
+   Visual filters: Rendered as toggle buttons rather than a radio group because pressing the active one turns
+   it off, which a radio cannot do.
+   Changes happen without focus moving, so each one is announced. The region lives outside the panel so it is
+   still read when the panel is closed by a control inside it.
+   Toggle: A labelled switch built on a real checkbox, so it is operable and announced. */
 'use client';
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
@@ -14,31 +30,11 @@ import {
 } from '@/lib/accessibility';
 import { cn } from '@/lib/utils';
 
-/**
- * Accessibility preferences panel.
- *
- * Docked to the left edge, deliberately opposite the chat launcher so the two
- * never overlap on a narrow screen.
- *
- * The panel itself has to be usable by the people it serves, which drives most
- * of what follows: it is a labelled dialog, focus moves into it on open and
- * back to the launcher on close, Escape dismisses it, and every control is a
- * real button or checkbox rather than a styled div. Each change is announced
- * so a screen reader user knows the setting took effect.
- */
 export function AccessibilityPanel({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
   const panelId = useId();
 
   const [open, setOpen] = useState(false);
-  /* Initialised lazily from storage rather than set in an effect. The
-     initialiser runs during the first client render, so there is no second
-     render pass and no flash of the default values — and the blocking head
-     script has already applied them to the document by then anyway.
-
-     The guard is required because the initialiser also runs during prerender,
-     where there is no localStorage; returning the defaults there keeps the
-     server and first client render in agreement. */
   const [settings, setSettings] = useState<A11ySettings>(() =>
     typeof window === 'undefined' ? defaultA11ySettings : readA11ySettings(),
   );
@@ -66,8 +62,6 @@ export function AccessibilityPanel({ locale }: { locale: Locale }) {
     if (open) firstControlRef.current?.focus();
   }, [open]);
 
-  /* Escape closes; Tab cycles within the panel so focus cannot wander behind
-     an open dialog. */
   useEffect(() => {
     if (!open) return;
 
@@ -156,7 +150,6 @@ export function AccessibilityPanel({ locale }: { locale: Locale }) {
         </div>
 
         <div className="space-y-5 p-4">
-          {/* ---- Text size ---- */}
           <section>
             <h3 className="mb-2 spec-label">{dict.a11yPanel.textSize}</h3>
             <div className="flex items-center gap-2">
@@ -204,9 +197,6 @@ export function AccessibilityPanel({ locale }: { locale: Locale }) {
             </div>
           </section>
 
-          {/* ---- Visual filters ----
-              Rendered as toggle buttons rather than a radio group because
-              pressing the active one turns it off, which a radio cannot do. */}
           <section>
             <h3 className="mb-2 spec-label">{dict.a11yPanel.contrast}</h3>
             <div className="grid grid-cols-2 gap-2">
@@ -239,7 +229,6 @@ export function AccessibilityPanel({ locale }: { locale: Locale }) {
             </div>
           </section>
 
-          {/* ---- Reading aids ---- */}
           <section>
             <h3 className="mb-2 spec-label">{dict.a11yPanel.reading}</h3>
             <div className="space-y-2">
@@ -298,9 +287,6 @@ export function AccessibilityPanel({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      {/* Changes happen without focus moving, so each one is announced.
-          The region lives outside the panel so it is still read when the panel
-          is closed by a control inside it. */}
       <div role="status" aria-live="polite" className="sr-only">
         {announcement}
       </div>
@@ -308,7 +294,6 @@ export function AccessibilityPanel({ locale }: { locale: Locale }) {
   );
 }
 
-/** A labelled switch built on a real checkbox, so it is operable and announced. */
 function Toggle({
   label,
   checked,
@@ -353,7 +338,6 @@ function Toggle({
   );
 }
 
-/** The universal accessibility mark. */
 function AccessibilityIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">

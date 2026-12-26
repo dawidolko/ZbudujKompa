@@ -14,13 +14,15 @@
  * know, because it answers confidently and wrongly.
  *
  *   node tests/chat.spec.mjs
+ * Questions that must find an answer.
+ * Off-topic questions must be refused rather than answered badly.
+ * "ram" appears inside "program" — the prefix boundary must reject it.
+ * englishCases: The English side has to work too, not only Polish.
  */
 
 const { findAnswer } = await import('../src/lib/chat/knowledge-base.ts');
 
-/** [question, expected entry id or null for "no good answer"] */
 const cases = [
-  // Questions that must find an answer.
   ['Ile RAM-u potrzebuję?', 'memory'],
   ['ile ram', 'memory'],
   ['pamięć DDR5', 'memory'],
@@ -38,14 +40,11 @@ const cases = [
   ['czy to pasuje do mojej płyty', 'compatibility'],
   ['jak złożyć komputer', 'first-build'],
 
-  // Off-topic questions must be refused rather than answered badly.
   ['jaki jest sens życia', null],
   ['pogoda jutro', null],
-  // "ram" appears inside "program" — the prefix boundary must reject it.
   ['program telewizyjny', null],
 ];
 
-/** The English side has to work too, not only Polish. */
 const englishCases = [
   ['How much RAM do I need?', 'memory'],
   ['hello', 'greeting'],

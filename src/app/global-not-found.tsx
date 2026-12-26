@@ -1,3 +1,12 @@
+/* GlobalNotFound: Global 404 page. A separate entry rather than app/not-found.tsx, whose stylesheet would also
+   load on the root redirect page and hold up the redirect. It sits outside the locale segments and so carries
+   its own document shell, falling back to the default language — the visitor reached a URL matching no route,
+   so there is no locale in the path to read. The illustration is an idle fan and a dead diagnostic LED, which
+   fits the subject and, more usefully, reads as "nothing here" rather than as an error the visitor caused. It
+   links the Polish web app manifest and loads public/pwa.js like the localised pages, so the service worker
+   is registered from here too.
+   Decorative: the heading below carries the meaning, so a screen reader gains nothing from the drawing.
+   A fan turning slowly — the machine has power but nothing to show */
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import './globals.css';
@@ -16,21 +25,6 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
 };
 
-/**
- * Global 404 page. A separate entry rather than app/not-found.tsx, whose
- * stylesheet would also load on the root redirect page and hold up the redirect.
- *
- * It sits outside the locale segments and so carries its own document shell,
- * falling back to the default language — the visitor reached a URL matching no
- * route, so there is no locale in the path to read.
- *
- * The illustration is an idle fan and a dead diagnostic LED, which fits the
- * subject and, more usefully, reads as "nothing here" rather than as an error
- * the visitor caused.
- *
- * It links the Polish web app manifest and loads public/pwa.js like the
- * localised pages, so the service worker is registered from here too.
- */
 export default function GlobalNotFound() {
   return (
     <html lang={localeTags[defaultLocale]} suppressHydrationWarning>
@@ -43,15 +37,12 @@ export default function GlobalNotFound() {
       <body>
         <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4 py-20 text-center">
           <div className="relative">
-            {/* Decorative: the heading below carries the meaning, so a screen
-                reader gains nothing from the drawing. */}
             <svg
               viewBox="0 0 200 120"
               className="mx-auto h-32 w-52 text-accent"
               aria-hidden="true"
               fill="none"
             >
-              {/* Case outline */}
               <rect
                 x="46"
                 y="8"
@@ -62,7 +53,6 @@ export default function GlobalNotFound() {
                 strokeWidth="2"
               />
 
-              {/* A fan turning slowly — the machine has power but nothing to show */}
               <g className="animate-spin-slow" style={{ transformOrigin: '100px 52px' }}>
                 <circle
                   cx="100"
@@ -82,7 +72,6 @@ export default function GlobalNotFound() {
                 <circle cx="100" cy="52" r="4" fill="currentColor" />
               </g>
 
-              {/* Diagnostic LEDs: three lit, the fourth dark — the missing page */}
               {[0, 1, 2].map((index) => (
                 <circle
                   key={index}

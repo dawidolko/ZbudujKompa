@@ -1,12 +1,10 @@
+/* glossary: Glossary. Terms are defined in the sense a first-time builder meets them, not in the fullest
+   technical sense, because a definition that needs three more definitions to parse is not a definition for
+   this audience.
+   faq: Frequently asked questions. Also emitted as FAQPage structured data, so the answers are written to
+   stand on their own in a search result without the surrounding page for context. */
 import type { FaqEntry, GlossaryTerm } from './types';
 
-/**
- * Glossary.
- *
- * Terms are defined in the sense a first-time builder meets them, not in the
- * fullest technical sense, because a definition that needs three more
- * definitions to parse is not a definition for this audience.
- */
 export const glossary: GlossaryTerm[] = [
   {
     slug: 'tdp',
@@ -100,12 +98,6 @@ export const glossary: GlossaryTerm[] = [
   },
 ];
 
-/**
- * Frequently asked questions.
- *
- * Also emitted as FAQPage structured data, so the answers are written to stand
- * on their own in a search result without the surrounding page for context.
- */
 export const faq: FaqEntry[] = [
   {
     id: 'harder-than-it-looks',

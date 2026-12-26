@@ -1,3 +1,9 @@
+/* CableCalculator: Whether a cable carries a given display mode. This answers a question people hit constantly
+   and cannot answer from the box: a monitor advertises 4K at 144 Hz, a card has DisplayPort 1.4, and it does
+   not work at full quality without compression. The reason is that the headline signalling rate is not the
+   payload rate, and the difference decides the outcome.
+   verdict: Three outcomes rather than two: fitting outright, fitting with compression, and not fitting at all
+   are genuinely different answers for the reader. */
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -23,15 +29,6 @@ const MODES = {
 type ModeKey = keyof typeof MODES;
 type InterfaceKey = keyof typeof DISPLAY_INTERFACES;
 
-/**
- * Whether a cable carries a given display mode.
- *
- * This answers a question people hit constantly and cannot answer from the box:
- * a monitor advertises 4K at 144 Hz, a card has DisplayPort 1.4, and it does
- * not work at full quality without compression. The reason is that the
- * headline signalling rate is not the payload rate, and the difference decides
- * the outcome.
- */
 export function CableCalculator({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
 
@@ -47,8 +44,6 @@ export function CableCalculator({ locale }: { locale: Locale }) {
     return { required, target, ...checkDisplayLink(required, target.effective) };
   }, [mode, refresh, depth, link]);
 
-  /* Three outcomes rather than two: fitting outright, fitting with compression,
-     and not fitting at all are genuinely different answers for the reader. */
   const verdict = result.fits
     ? { text: dict.calc.cable.fits, tone: 'success' as const }
     : result.withDsc

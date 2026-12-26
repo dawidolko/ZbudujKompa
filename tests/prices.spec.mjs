@@ -4,6 +4,7 @@
  * The SerpApi fixture is hand-written to the provider's documented shape. These
  * tests prove the parsing against that shape, not against the real API. The
  * titles in "Titles from the 2026-12-04 run" are real, from that run's log.
+ * categoryOf: Every query as the refresh uses it, with its category words added.
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -400,7 +401,6 @@ report(
 
 console.log('\nTitles from the 2026-12-04 run');
 
-/* Every query as the refresh uses it, with its category words added. */
 const categoryOf = new Map(allParts.map((part) => [part.id, part.category]));
 const queryFor = (id) => ({
   ...priceQueries[id],
@@ -733,7 +733,6 @@ report(
 
 console.log('\nThe electricity price');
 
-/* Shaped like Eurostat's JSON-stat answer for nrg_pc_204, trimmed to what is read. */
 const eurostat = {
   updated: '2026-10-19T23:00:00+0200',
   value: { 0: 1.0827, 1: 1.1505, 2: 1.2724 },

@@ -1,16 +1,13 @@
+/* BASE: Accessibility panel tests. The panel exists for readers who depend on it, so a silent regression would
+   hurt precisely the people least able to work around it. The persistence cases matter most: settings that
+   reset on navigation are worse than none, because the reader has to reapply them on every page. npm run
+   build && npm run serve node tests/accessibility-panel.spec.mjs
+   The settings have to outlive both a reload and the full document swap the language switcher performs — the
+   case that previously broke the theme. Waiting for the attribute rather than for a lifecycle event: reload()
+   resolves against the new document, and sampling immediately can race the head script that writes it. The
+   attribute appearing is the actual condition under test.
+   Reset must clear everything, not merely the last thing changed. */
 import { chromium } from 'playwright';
-
-/**
- * Accessibility panel tests.
- *
- * The panel exists for readers who depend on it, so a silent regression would
- * hurt precisely the people least able to work around it. The persistence
- * cases matter most: settings that reset on navigation are worse than none,
- * because the reader has to reapply them on every page.
- *
- *   npm run build && npm run serve
- *   node tests/accessibility-panel.spec.mjs
- */
 
 const BASE = process.env.TEST_BASE_URL ?? 'http://localhost:3000';
 
@@ -58,13 +55,6 @@ check(
   (await page.getAttribute('html', 'data-a11y-motion')) !== null,
 );
 
-/* The settings have to outlive both a reload and the full document swap the
-   language switcher performs — the case that previously broke the theme.
-
-   Waiting for the attribute rather than for a lifecycle event: reload()
-   resolves against the new document, and sampling immediately can race the
-   head script that writes it. The attribute appearing is the actual condition
-   under test. */
 await page.reload({ waitUntil: 'domcontentloaded' });
 await page
   .waitForFunction(() => document.documentElement.hasAttribute('data-a11y-filter'), null, {
@@ -91,7 +81,6 @@ check(
   (await page.getAttribute('html', 'data-a11y-filter')) === 'high-contrast',
 );
 
-/* Reset must clear everything, not merely the last thing changed. */
 await page.locator('button:has(span:text("Open accessibility settings"))').click();
 await page.waitForTimeout(300);
 await page.locator('button:text("Reset all")').click();

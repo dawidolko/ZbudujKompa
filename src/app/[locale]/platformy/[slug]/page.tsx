@@ -1,3 +1,4 @@
+/* The table scrolls inside its own container so the page body never scrolls sideways on a narrow screen. */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Badge } from '@/components/ui/Badge';
@@ -15,7 +16,6 @@ import { t } from '@/lib/utils';
 
 type Params = { locale: string; slug: string };
 
-/** One page per socket per locale — the full matrix is generated at build. */
 export function generateStaticParams(): Params[] {
   return locales.flatMap((locale) => sockets.map((socket) => ({ locale, slug: socket.slug })));
 }
@@ -108,7 +108,6 @@ export default async function SocketPage({ params }: { params: Promise<Params> }
         }
       />
 
-      {/* ---- Specification ---- */}
       <section className="container-page pb-12">
         <dl className="grid gap-px overflow-hidden rounded-lg border border-border-subtle bg-border-subtle sm:grid-cols-2 lg:grid-cols-3">
           {[
@@ -135,7 +134,6 @@ export default async function SocketPage({ params }: { params: Promise<Params> }
         </dl>
       </section>
 
-      {/* ---- Description ---- */}
       <section className="container-page pb-12">
         <div className="container-prose mx-0 prose-guide">
           {t(socket.description, typedLocale)
@@ -152,12 +150,9 @@ export default async function SocketPage({ params }: { params: Promise<Params> }
         </div>
       </section>
 
-      {/* ---- Chipsets ---- */}
       <section className="container-page pb-14">
         <SectionHeading title={dict.platform.chipsets} id="chipsets" />
 
-        {/* The table scrolls inside its own container so the page body never
-            scrolls sideways on a narrow screen. */}
         <div
           tabIndex={0}
           role="region"
@@ -206,7 +201,6 @@ export default async function SocketPage({ params }: { params: Promise<Params> }
         </div>
       </section>
 
-      {/* ---- Related builds ---- */}
       {relatedBuilds.length > 0 ? (
         <section className="container-page pb-14">
           <SectionHeading title={dict.platform.relatedBuilds} id="related-builds" />

@@ -1,3 +1,10 @@
+/* VideoCard: A linked video. A link with a thumbnail rather than an embedded player: embedding loads Google's
+   tracking on every page view, and the thumbnail is served from this site so nothing reaches a third party
+   until the reader chooses to go. The play mark is decorative — the accessible name comes from the title and
+   the channel, which is what a screen reader user needs to decide.
+   Thumbnails come in every colour there is, so they are printed in the board's green like the photographs.
+   className: The stretched pseudo-element makes the whole card clickable while the accessible name stays the
+   title alone. */
 import { Badge } from '@/components/ui/Badge';
 import { ExternalIcon } from '@/components/ui/Icon';
 import { getDictionary } from '@/i18n';
@@ -6,16 +13,6 @@ import type { Video } from '@/lib/videos';
 import { videoThumbnail, videoUrl } from '@/lib/videos';
 import { asset, cn, t } from '@/lib/utils';
 
-/**
- * A linked video.
- *
- * A link with a thumbnail rather than an embedded player: embedding loads
- * Google's tracking on every page view, and the thumbnail is served from this
- * site so nothing reaches a third party until the reader chooses to go.
- *
- * The play mark is decorative — the accessible name comes from the title and
- * the channel, which is what a screen reader user needs to decide.
- */
 export function VideoCard({
   video,
   locale,
@@ -36,8 +33,6 @@ export function VideoCard({
       )}
     >
       <div className="relative aspect-video overflow-hidden bg-[var(--color-mask-600)]">
-        {/* Thumbnails come in every colour there is, so they are printed in the
-            board's green like the photographs. */}
         <img
           src={asset(videoThumbnail(video.id))}
           alt=""
@@ -74,8 +69,6 @@ export function VideoCard({
             href={videoUrl(video.id)}
             target="_blank"
             rel="noopener noreferrer nofollow"
-            /* The stretched pseudo-element makes the whole card clickable while
-               the accessible name stays the title alone. */
             className="after:absolute after:inset-0 after:content-[''] focus:outline-none"
           >
             {video.title}

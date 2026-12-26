@@ -1,3 +1,19 @@
+/* PartPicker: Picker for one component category. Rendered as a disclosure rather than a `<select>`: each option
+   carries a price band, a specification summary and a sentence of reasoning, and a native select can show
+   none of that. The trade-off is that every keyboard and screen-reader behaviour a select gives for free has
+   to be built here, which is what the radio group below does — `role="radiogroup"` with real radio inputs, so
+   arrow keys and announcements work as they should.
+   Categories that are part of a conflict, so this picker can flag itself.
+   tiers: Only the tiers actually present in this category are offered. Showing an empty "flagship" filter for
+   storage would be a dead control.
+   PartOption: One selectable part. The radio input is visually hidden rather than replaced, so the control
+   keeps native keyboard behaviour — arrow keys move within the group — while the label carries the design.
+   `focus-within` moves the ring onto the card so a keyboard user sees the same boundary a pointer user hits.
+   OptionPrice: The price inside an option. An option is a label, which can hold neither a list nor a second
+   control, so the expired state is words alone. Choosing the part brings up its live links.
+   PartSpecs: Key specifications as badges. Each category shows the two or three figures that actually drive a
+   decision in that category — core count for a CPU, length for a graphics card — rather than a uniform row of
+   fields that would be padding for most parts. */
 'use client';
 
 import { useId, useMemo, useState } from 'react';
@@ -13,22 +29,11 @@ import type { Part, PartCategory, PriceTier } from '@/lib/parts';
 import { partQuery } from '@/lib/shops';
 import { cn, t } from '@/lib/utils';
 
-/**
- * Picker for one component category.
- *
- * Rendered as a disclosure rather than a `<select>`: each option carries a
- * price band, a specification summary and a sentence of reasoning, and a native
- * select can show none of that. The trade-off is that every keyboard and
- * screen-reader behaviour a select gives for free has to be built here, which
- * is what the radio group below does — `role="radiogroup"` with real radio
- * inputs, so arrow keys and announcements work as they should.
- */
 export function PartPicker({
   category,
   locale,
   selected,
   onSelect,
-  /** Categories that are part of a conflict, so this picker can flag itself. */
   conflicting,
 }: {
   category: PartCategory;
@@ -50,8 +55,6 @@ export function PartPicker({
 
   const chosen = parts.find((part) => part.id === selected);
 
-  /* Only the tiers actually present in this category are offered. Showing an
-     empty "flagship" filter for storage would be a dead control. */
   const tiers = useMemo(() => Array.from(new Set(parts.map((part) => part.tier))), [parts]);
 
   return (
@@ -182,14 +185,6 @@ function FilterChip({
   );
 }
 
-/**
- * One selectable part.
- *
- * The radio input is visually hidden rather than replaced, so the control keeps
- * native keyboard behaviour — arrow keys move within the group — while the
- * label carries the design. `focus-within` moves the ring onto the card so a
- * keyboard user sees the same boundary a pointer user hits.
- */
 function PartOption({
   part,
   locale,
@@ -245,12 +240,6 @@ function PartOption({
   );
 }
 
-/**
- * The price inside an option.
- *
- * An option is a label, which can hold neither a list nor a second control, so
- * the expired state is words alone. Choosing the part brings up its live links.
- */
 function OptionPrice({ part, locale }: { part: Part; locale: Locale }) {
   const stale = usePriceStale(part.price.checkedAt);
   if (stale && !part.price.unavailable) {
@@ -265,13 +254,6 @@ function OptionPrice({ part, locale }: { part: Part; locale: Locale }) {
   );
 }
 
-/**
- * Key specifications as badges.
- *
- * Each category shows the two or three figures that actually drive a decision
- * in that category — core count for a CPU, length for a graphics card — rather
- * than a uniform row of fields that would be padding for most parts.
- */
 function PartSpecs({ part }: { part: Part }) {
   switch (part.category) {
     case 'cpu':

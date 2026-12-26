@@ -1,39 +1,29 @@
+/* VideoCategory: Recommended videos. Every id here was verified against YouTube's oEmbed endpoint, which returns
+   the real title and channel — a check worth doing, because a plausible-looking eleven-character id is very
+   easy to produce and impossible to spot as wrong by reading it. Linked rather than embedded, deliberately:
+   an embedded player loads Google's tracking on every page view, which a site carrying no analytics has no
+   business doing on the reader's behalf. Thumbnails are served from this site, so nothing here reaches a
+   third party until the reader chooses to go.
+   channel: Channel name exactly as YouTube reports it.
+   title: Title as published, not translated — it is the title of a real video.
+   dated: Set where a video is sound on fundamentals but dated on specifics.
+   videoThumbnail: Locally hosted thumbnail, so nothing loads from a third party unbidden. */
 import type { Localized } from './types.ts';
-
-/**
- * Recommended videos.
- *
- * Every id here was verified against YouTube's oEmbed endpoint, which returns
- * the real title and channel — a check worth doing, because a plausible-looking
- * eleven-character id is very easy to produce and impossible to spot as wrong
- * by reading it.
- *
- * Linked rather than embedded, deliberately: an embedded player loads Google's
- * tracking on every page view, which a site carrying no analytics has no
- * business doing on the reader's behalf. Thumbnails are served from this site,
- * so nothing here reaches a third party until the reader chooses to go.
- */
 
 export type VideoCategory = 'assembly' | 'cooling' | 'testing' | 'troubleshooting' | 'components';
 
 export type Video = {
-  /** YouTube id, verified to resolve. */
   id: string;
-  /** Channel name exactly as YouTube reports it. */
   channel: string;
   category: VideoCategory;
-  /** Title as published, not translated — it is the title of a real video. */
   title: string;
-  /** Why it is worth the reader's time. */
   note: Localized;
   minutes: number;
   language: 'pl' | 'en';
-  /** Set where a video is sound on fundamentals but dated on specifics. */
   dated?: boolean;
 };
 
 export const videos: Video[] = [
-  /* ---------------------------------------------------------- Polish --- */
   {
     id: 'UcH6IsPT0r4',
     channel: 'x-kom',
@@ -94,7 +84,6 @@ export const videos: Video[] = [
       en: 'From a hardware testing outlet, with commentary on what to watch for when choosing parts.',
     },
   },
-  /* --------------------------------------------------------- English --- */
   {
     id: 'oc0yMoNMwek',
     channel: 'Gamers Nexus',
@@ -219,7 +208,6 @@ export const videos: Video[] = [
   },
 ];
 
-/** Locally hosted thumbnail, so nothing loads from a third party unbidden. */
 export function videoThumbnail(id: string): string {
   return `/videos/${id}.jpg`;
 }
@@ -232,7 +220,6 @@ export function videosByCategory(category: VideoCategory): Video[] {
   return videos.filter((video) => video.category === category);
 }
 
-/** Videos in the reader's language first, then the rest. */
 export function videosForLocale(locale: 'pl' | 'en'): Video[] {
   return [...videos].sort((a, b) => {
     if (a.language === b.language) return 0;

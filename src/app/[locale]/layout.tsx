@@ -1,3 +1,21 @@
+/* sofiaSans: Both faces are subsets cut for this site: Latin with the Polish letters, and only the weights in
+   use. next/font serves them from this origin and inlines fallback metrics, so the swap moves nothing.
+   x-default tells search engines which variant to serve when none of the visitor's languages match one we
+   publish. It follows defaultLocale rather than being hard-coded, so changing the default language cannot
+   leave this pointing at the old one.
+   LocaleLayout: Locale segment layout. The document shell lives here rather than in the root layout, because
+   this is the only place that knows the active locale and can therefore put the right value into the `lang`
+   attribute of the served HTML. Setting it client-side would leave crawlers and assistive technology reading
+   the page in the wrong language. Each language links its own web app manifest through generateMetadata, and
+   the head loads the shared floating support button and public/pwa.js, which registers the service worker and
+   drives the footer install button.
+   Runs before first paint and sets data-theme on <html>. It is what keeps the chosen theme stable across the
+   full document swap the language switcher performs.
+   Applies stored accessibility preferences before first paint, so a reader who has enlarged the text never
+   sees it at the default size first — the flash matters most to exactly those readers.
+   Hides prices past their age limit before anything is painted.
+   Re-applies the theme after a client-side navigation, which is where the <head> script above does not run.
+   Site-level identity, emitted once rather than per page. */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import localFont from 'next/font/local';
@@ -25,9 +43,6 @@ import {
   type Locale,
 } from '@/i18n/config';
 
-/* Both faces are subsets cut for this site: Latin with the Polish letters, and
-   only the weights in use. next/font serves them from this origin and inlines
-   fallback metrics, so the swap moves nothing. */
 const sofiaSans = localFont({
   src: '../../fonts/sofia-sans-wght.woff2',
   weight: '400 800',
@@ -75,10 +90,6 @@ export async function generateMetadata({
         ...Object.fromEntries(
           locales.map((code) => [localeTags[code], absoluteLocaleUrl(code, '/')]),
         ),
-        /* x-default tells search engines which variant to serve when none of
-           the visitor's languages match one we publish. It follows
-           defaultLocale rather than being hard-coded, so changing the default
-           language cannot leave this pointing at the old one. */
         'x-default': absoluteLocaleUrl(defaultLocale, '/'),
       },
     },
@@ -107,19 +118,6 @@ export async function generateMetadata({
   };
 }
 
-/**
- * Locale segment layout.
- *
- * The document shell lives here rather than in the root layout, because this
- * is the only place that knows the active locale and can therefore put the
- * right value into the `lang` attribute of the served HTML. Setting it
- * client-side would leave crawlers and assistive technology reading the page
- * in the wrong language.
- *
- * Each language links its own web app manifest through generateMetadata, and
- * the head loads the shared floating support button and public/pwa.js, which
- * registers the service worker and drives the footer install button.
- */
 export default async function LocaleLayout({
   children,
   params,
@@ -137,22 +135,13 @@ export default async function LocaleLayout({
     <html lang={localeTags[typedLocale]} className={fontVariables} suppressHydrationWarning>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
-        {/* Runs before first paint and sets data-theme on <html>. It is what
-            keeps the chosen theme stable across the full document swap the
-            language switcher performs. */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        {/* Applies stored accessibility preferences before first paint, so a
-            reader who has enlarged the text never sees it at the default size
-            first — the flash matters most to exactly those readers. */}
         <script dangerouslySetInnerHTML={{ __html: a11yInitScript }} />
-        {/* Hides prices past their age limit before anything is painted. */}
         <script dangerouslySetInnerHTML={{ __html: priceAgeScript() }} />
         <script src="/support/support-button.js" defer></script>
         <script src="/pwa.js" defer></script>
       </head>
       <body className="flex min-h-dvh flex-col">
-        {/* Re-applies the theme after a client-side navigation, which is where
-            the <head> script above does not run. */}
         <ThemeScript />
         <A11yScript />
 
@@ -170,7 +159,6 @@ export default async function LocaleLayout({
         <ChatWidget locale={typedLocale} />
         <AccessibilityPanel locale={typedLocale} />
 
-        {/* Site-level identity, emitted once rather than per page. */}
         <JsonLd
           data={{
             '@context': 'https://schema.org',

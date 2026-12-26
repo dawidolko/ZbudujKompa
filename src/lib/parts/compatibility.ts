@@ -1,41 +1,34 @@
+/* IssueLevel: Compatibility engine. Every check returns a reason, never a bare verdict. "Incompatible" on its
+   own sends the reader straight back to a forum; "this board takes DDR5 and that kit is DDR4" tells them what
+   to change. Severity is deliberately three-valued. A hard error means the build cannot work at all. A
+   warning means it works but something is compromised — a cooler at its limit, a board throttling a CPU — and
+   those are the cases people actually get wrong, because nothing visibly fails.
+   buildable: True when nothing blocks the build outright.
+   SUPPLY_STEPS: Common retail wattages, so a recommendation names a supply you can buy.
+   The VRM check catches the failure that hides: a weak board under a hungry CPU does not fail, it quietly
+   reduces clocks under sustained load.
+   Tall memory under a large air cooler: not a hard failure, but it is the conflict people discover with the
+   parts already in their hands. */
 import type { Locale } from '@/i18n/config';
 import type { BuildSelection } from './types.ts';
 import { resolveSelection, selectionPower } from './selection.ts';
-
-/**
- * Compatibility engine.
- *
- * Every check returns a reason, never a bare verdict. "Incompatible" on its own
- * sends the reader straight back to a forum; "this board takes DDR5 and that
- * kit is DDR4" tells them what to change.
- *
- * Severity is deliberately three-valued. A hard error means the build cannot
- * work at all. A warning means it works but something is compromised — a cooler
- * at its limit, a board throttling a CPU — and those are the cases people
- * actually get wrong, because nothing visibly fails.
- */
 
 export type IssueLevel = 'error' | 'warning' | 'ok';
 
 export type CompatibilityIssue = {
   level: IssueLevel;
-  /** Which categories the issue is about, for highlighting in the UI. */
   categories: string[];
   message: { pl: string; en: string };
 };
 
 export type CompatibilityReport = {
   issues: CompatibilityIssue[];
-  /** True when nothing blocks the build outright. */
   buildable: boolean;
-  /** Estimated draw and the supply size that covers it. */
   power: { estimated: number; recommended: number };
 };
 
-/** Common retail wattages, so a recommendation names a supply you can buy. */
 const SUPPLY_STEPS = [450, 550, 650, 750, 850, 1000, 1200, 1500];
 
-/** Headroom over estimated draw: efficiency peak plus transient spikes. */
 const HEADROOM = 1.3;
 
 export function checkCompatibility(selection: BuildSelection): CompatibilityReport {
@@ -50,7 +43,6 @@ export function checkCompatibility(selection: BuildSelection): CompatibilityRepo
   const pcCase = parts.case?.category === 'case' ? parts.case : undefined;
   const cooler = parts.cooler?.category === 'cooler' ? parts.cooler : undefined;
 
-  /* ---- CPU and motherboard: the socket ---- */
   if (cpu && board) {
     if (cpu.socket !== board.socket) {
       issues.push({
@@ -72,8 +64,6 @@ export function checkCompatibility(selection: BuildSelection): CompatibilityRepo
       });
     }
 
-    /* The VRM check catches the failure that hides: a weak board under a hungry
-       CPU does not fail, it quietly reduces clocks under sustained load. */
     if (board.vrmRating < cpu.tdp) {
       issues.push({
         level: 'error',
@@ -95,7 +85,6 @@ export function checkCompatibility(selection: BuildSelection): CompatibilityRepo
     }
   }
 
-  /* ---- Memory generation ---- */
   if (board && ram) {
     if (board.memoryType !== ram.type) {
       issues.push({
@@ -140,7 +129,6 @@ export function checkCompatibility(selection: BuildSelection): CompatibilityRepo
     });
   }
 
-  /* ---- Cooler: socket and capacity ---- */
   if (cpu && cooler) {
     if (!cooler.sockets.includes(cpu.socket)) {
       issues.push({
@@ -181,7 +169,6 @@ export function checkCompatibility(selection: BuildSelection): CompatibilityRepo
     }
   }
 
-  /* ---- Physical fit: the checks people skip and regret ---- */
   if (pcCase && cooler && cooler.kind === 'air' && cooler.height) {
     if (cooler.height > pcCase.maxCoolerHeight) {
       issues.push({
@@ -261,8 +248,6 @@ export function checkCompatibility(selection: BuildSelection): CompatibilityRepo
     });
   }
 
-  /* Tall memory under a large air cooler: not a hard failure, but it is the
-     conflict people discover with the parts already in their hands. */
   if (ram && cooler && cooler.kind === 'air' && cooler.ramClearance) {
     if (ram.height > cooler.ramClearance) {
       issues.push({
@@ -276,7 +261,6 @@ export function checkCompatibility(selection: BuildSelection): CompatibilityRepo
     }
   }
 
-  /* ---- Power ---- */
   const estimated = selectionPower(selection);
   const withHeadroom = Math.ceil(estimated * HEADROOM);
   const recommended = SUPPLY_STEPS.find((step) => step >= withHeadroom) ?? SUPPLY_STEPS.at(-1)!;
@@ -323,7 +307,6 @@ export function checkCompatibility(selection: BuildSelection): CompatibilityRepo
     }
   }
 
-  /* ---- Graphics: discrete card or integrated ---- */
   if (cpu && !gpu && !cpu.integratedGraphics) {
     issues.push({
       level: 'error',
@@ -342,7 +325,6 @@ export function checkCompatibility(selection: BuildSelection): CompatibilityRepo
   };
 }
 
-/** Picks the localised message from an issue. */
 export function issueText(issue: CompatibilityIssue, locale: Locale): string {
   return issue.message[locale];
 }

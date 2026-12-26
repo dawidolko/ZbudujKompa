@@ -96,7 +96,6 @@ export default async function BuildPage({ params }: { params: Promise<Params> })
         }
       />
 
-      {/* ---- Summary ---- */}
       <section className="container-page pb-12">
         <dl className="grid gap-px overflow-hidden rounded-lg border border-border-subtle bg-border-subtle sm:grid-cols-3">
           <div className="bg-surface p-4">
@@ -126,7 +125,6 @@ export default async function BuildPage({ params }: { params: Promise<Params> })
         </div>
       </section>
 
-      {/* ---- Parts list ---- */}
       <section className="container-page pb-12">
         <SectionHeading title={dict.builds.parts} id="parts" />
 
@@ -202,7 +200,6 @@ export default async function BuildPage({ params }: { params: Promise<Params> })
         </div>
       </section>
 
-      {/* ---- Platform cross-link ---- */}
       {socket ? (
         <section className="container-page pb-12">
           <div className="footprint p-5">

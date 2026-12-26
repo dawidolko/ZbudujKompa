@@ -1,3 +1,4 @@
+/* PriceChecked: The date prices were checked, and why they are hidden once it is too old. */
 'use client';
 
 import { getDictionary } from '@/i18n';
@@ -6,7 +7,6 @@ import { catalogueCheckedAt } from '@/lib/parts';
 import { cn, formatCalendarDate } from '@/lib/utils';
 import { usePriceStale } from './usePriceStale';
 
-/** The date prices were checked, and why they are hidden once it is too old. */
 export function PriceChecked({
   locale,
   checkedAt = catalogueCheckedAt(),

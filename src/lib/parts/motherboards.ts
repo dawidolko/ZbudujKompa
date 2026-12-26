@@ -1,28 +1,17 @@
+/* motherboards: Motherboard catalogue. `vrmRating` is an estimate of the sustained CPU power the board's power
+   delivery handles comfortably, not a published specification — manufacturers do not print one. It exists so
+   the configurator can warn about the pairing that actually causes trouble: a cheap A620 or H610 board under
+   a 200 W processor, which throttles rather than failing outright and so is easy to miss. `memoryType` is a
+   single value, never a list. No board takes both DDR4 and DDR5 — the choice is fixed the moment you buy it,
+   and modelling it as a list would let the checker approve a combination that cannot exist. `m2` and
+   `fanHeaders` are read from the manufacturer's specification page in `specSource`. Lane widths are for Ryzen
+   9000/7000 and the current Intel generation; Ryzen 8000 APUs run some slots narrower, which the page also
+   lists. `fanHeaders` counts every 4-pin fan and pump header — CPU, CPU_OPT, pump and system — because each
+   of them can drive a fan. */
 import type { Motherboard } from './types.ts';
 import { priceOf, tierOf } from './pricing.ts';
 
-/**
- * Motherboard catalogue.
- *
- * `vrmRating` is an estimate of the sustained CPU power the board's power
- * delivery handles comfortably, not a published specification — manufacturers
- * do not print one. It exists so the configurator can warn about the pairing
- * that actually causes trouble: a cheap A620 or H610 board under a 200 W
- * processor, which throttles rather than failing outright and so is easy to
- * miss.
- *
- * `memoryType` is a single value, never a list. No board takes both DDR4 and
- * DDR5 — the choice is fixed the moment you buy it, and modelling it as a list
- * would let the checker approve a combination that cannot exist.
- *
- * `m2` and `fanHeaders` are read from the manufacturer's specification page
- * in `specSource`. Lane widths are for Ryzen 9000/7000 and the current Intel
- * generation; Ryzen 8000 APUs run some slots narrower, which the page also
- * lists. `fanHeaders` counts every 4-pin fan and pump header — CPU, CPU_OPT,
- * pump and system — because each of them can drive a fan.
- */
 export const motherboards: Motherboard[] = [
-  /* ---------------------------------------------------------------- AM5 --- */
   {
     id: 'b650m-pro-rs',
     category: 'motherboard',
@@ -177,7 +166,6 @@ export const motherboards: Motherboard[] = [
       en: 'The cheapest Mini-ITX AM5 board in stock. Modest power delivery and one M.2 socket, but entirely enough for a 65–105 W processor.',
     },
   },
-  /* ---------------------------------------------------------------- AM4 --- */
   {
     id: 'b550-a-pro',
     category: 'motherboard',
@@ -213,7 +201,6 @@ export const motherboards: Motherboard[] = [
       en: 'A proven AM4 mid-range board with PCIe 4.0 for the GPU and primary drive, and no chipset fan. PCIe 4.0 works with Ryzen 3000 and 5000 — the 5600G and 5700G APUs run it at PCIe 3.0.',
     },
   },
-  /* ------------------------------------------------------------ LGA1851 --- */
   {
     id: 'z890-tomahawk',
     category: 'motherboard',
@@ -269,7 +256,6 @@ export const motherboards: Motherboard[] = [
       en: 'A sensible board for Core Ultra 5. Memory overclocking without CPU overclocking, which costs nothing on non-K models. Core Ultra 200S Plus processors need a BIOS update.',
     },
   },
-  /* ------------------------------------------------------------ LGA1700 --- */
   {
     id: 'prime-b760m-a',
     category: 'motherboard',

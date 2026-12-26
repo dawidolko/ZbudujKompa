@@ -1,20 +1,12 @@
+/* cpus: CPU catalogue. Specifications come from the vendors' published figures. `peakPower` is the boost ceiling
+   rather than the marketing TDP, because that is the number the power supply and the cooler actually have to
+   survive — the two places where trusting the TDP alone leads people wrong. The scores are relative positions
+   on a 0-100 scale, not benchmark results. They exist to drive comparison bars, and treating them as
+   measurements would be a mistake: they say "roughly this much faster", not "exactly this much". */
 import type { Cpu } from './types.ts';
 import { priceOf, tierOf } from './pricing.ts';
 
-/**
- * CPU catalogue.
- *
- * Specifications come from the vendors' published figures. `peakPower` is the
- * boost ceiling rather than the marketing TDP, because that is the number the
- * power supply and the cooler actually have to survive — the two places where
- * trusting the TDP alone leads people wrong.
- *
- * The scores are relative positions on a 0-100 scale, not benchmark results.
- * They exist to drive comparison bars, and treating them as measurements would
- * be a mistake: they say "roughly this much faster", not "exactly this much".
- */
 export const cpus: Cpu[] = [
-  /* ------------------------------------------------------------ AMD AM5 --- */
   {
     id: 'ryzen-5-7600',
     category: 'cpu',
@@ -126,7 +118,6 @@ export const cpus: Cpu[] = [
       en: 'The strongest integrated graphics of any socketed desktop processor. With no discrete card it plays 4K video and runs lighter games at 1080p, usually on low settings.',
     },
   },
-  /* ------------------------------------------------------------ AMD AM4 --- */
   {
     id: 'ryzen-5-5600',
     category: 'cpu',
@@ -171,7 +162,6 @@ export const cpus: Cpu[] = [
       en: 'The strongest gaming upgrade for AM4. AMD brought it back in June 2026 as the 10th Anniversary Edition. Worth it if you already own the board and DDR4 — not worth buying the platform from scratch.',
     },
   },
-  /* -------------------------------------------------------- Intel 1851 --- */
   {
     id: 'core-ultra-5-245k',
     category: 'cpu',
@@ -217,7 +207,6 @@ export const cpus: Cpu[] = [
       en: 'Plenty of cores for video editing and compiling. It can draw 250 W under full load, so it needs serious cooling.',
     },
   },
-  /* -------------------------------------------------------- Intel 1700 --- */
   {
     id: 'core-i5-14400f',
     category: 'cpu',

@@ -1,3 +1,6 @@
+/* ContactPage: Contact page. Deliberately no contact form: a static export has no server to receive a
+   submission, and a form that silently discards what someone typed is worse than no form. Direct email and
+   the issue tracker both work, and both let the sender keep a copy of what they sent. */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
@@ -32,14 +35,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   });
 }
 
-/**
- * Contact page.
- *
- * Deliberately no contact form: a static export has no server to receive a
- * submission, and a form that silently discards what someone typed is worse
- * than no form. Direct email and the issue tracker both work, and both let
- * the sender keep a copy of what they sent.
- */
 export default async function ContactPage({ params }: { params: Promise<Params> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();

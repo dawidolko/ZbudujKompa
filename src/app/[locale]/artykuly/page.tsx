@@ -53,7 +53,6 @@ export default async function ArticlesPage({ params }: { params: Promise<Params>
         lead={dict.blog.lead}
       />
 
-      {/* ---- Lead article ---- */}
       {featured ? (
         <section className="container-page pb-12">
           <Link
@@ -92,7 +91,6 @@ export default async function ArticlesPage({ params }: { params: Promise<Params>
         </section>
       ) : null}
 
-      {/* ---- Tag index ---- */}
       <section className="container-page pb-12">
         <SectionHeading title={dict.blog.topics} id="topics" />
         <ul className="flex flex-wrap gap-2">
@@ -110,7 +108,6 @@ export default async function ArticlesPage({ params }: { params: Promise<Params>
         </ul>
       </section>
 
-      {/* ---- Everything else, grouped by category ---- */}
       {articleCategoryOrder.map((category) => {
         const inCategory = rest.filter((article) => article.category === category);
         if (inCategory.length === 0) return null;

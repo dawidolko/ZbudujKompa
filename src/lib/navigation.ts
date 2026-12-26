@@ -1,3 +1,10 @@
+/* NavLink: Site navigation. Derived from the data modules rather than hand-listed, so a new socket, cooler
+   class, build or guide appears in the menu, the sitemap and the static params of its route without three
+   separate edits that can drift apart.
+   children: Rendered as a mega-menu column when present.
+   platformLinks: Every platform page, grouped by vendor.
+   allContentRoutes: Flat list of every content route, used by the sitemap and the search index.
+   footerNavigation: Footer link groups. Kept separate because the footer is not a mega-menu. */
 import type { Localized } from './types';
 import { sockets } from './sockets';
 import { coolingProfiles } from './cooling';
@@ -7,16 +14,7 @@ import { articles } from './blog';
 import { categoryOrder, getBrands } from './parts';
 import { slugify } from './utils';
 
-/**
- * Site navigation.
- *
- * Derived from the data modules rather than hand-listed, so a new socket,
- * cooler class, build or guide appears in the menu, the sitemap and the static
- * params of its route without three separate edits that can drift apart.
- */
-
 export type NavLink = {
-  /** Path relative to the locale segment, e.g. "/platformy/am5". */
   href: string;
   label: Localized;
   description?: Localized;
@@ -26,11 +24,9 @@ export type NavSection = {
   id: string;
   label: Localized;
   href: string;
-  /** Rendered as a mega-menu column when present. */
   children?: NavLink[];
 };
 
-/** Every platform page, grouped by vendor. */
 const platformLinks: NavLink[] = sockets.map((socket) => ({
   href: `/platformy/${socket.slug}`,
   label: {
@@ -58,7 +54,6 @@ const guideLinks: NavLink[] = guides.map((guide) => ({
   description: guide.summary,
 }));
 
-/** Recent articles, plus a link to each category that has any. */
 const articleLinks: NavLink[] = [
   {
     href: '/artykuly',
@@ -227,7 +222,6 @@ export const navigation: NavSection[] = [
   },
 ];
 
-/** Flat list of every content route, used by the sitemap and the search index. */
 export function allContentRoutes(): string[] {
   return [
     '/',
@@ -260,7 +254,6 @@ export function allContentRoutes(): string[] {
   ];
 }
 
-/** Footer link groups. Kept separate because the footer is not a mega-menu. */
 export const footerNavigation: { label: Localized; links: NavLink[] }[] = [
   {
     label: { pl: 'Platformy', en: 'Platforms' },

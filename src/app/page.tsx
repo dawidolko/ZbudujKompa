@@ -1,3 +1,16 @@
+/* No `robots: { index: false }` here, deliberately. The root is a redirect stop and must not be indexed in its
+   own right, but the canonical above already says so — it points at the default locale, so Google folds this
+   URL into that page instead of treating it as a separate one. Declaring `noindex` as well is the combination
+   Google documents as conflicting: the directive can travel along the canonical and take the page it points
+   at down with it. Search Console reported this URL as "excluded by noindex tag", which is the first half of
+   that going wrong.
+   RootPage: Root entry point. A static export has no server to issue a 3xx, so the redirect happens inside
+   the document: a meta refresh covers crawlers and visitors without JavaScript, while the inline script makes
+   it instant and uses `replace` so the root does not become a back-button trap. The visible links are the
+   fallback if both are blocked. The page loads no stylesheet on purpose. An inline script waits for pending
+   stylesheets, and every millisecond here delays the first paint of the site.
+   This page sits outside the locale segments, so it carries its own document shell. It is language-neutral by
+   design — the visitor has not chosen one yet — so `lang` falls back to the default locale. */
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CONTENT_SECURITY_POLICY } from '@/lib/csp';
@@ -15,38 +28,12 @@ export const metadata: Metadata = {
     images: [ogImage],
   },
   alternates: { canonical: defaultCanonicalUrl('/') },
-  /*
-   * No `robots: { index: false }` here, deliberately.
-   *
-   * The root is a redirect stop and must not be indexed in its own right, but
-   * the canonical above already says so — it points at the default locale, so
-   * Google folds this URL into that page instead of treating it as a separate
-   * one. Declaring `noindex` as well is the combination Google documents as
-   * conflicting: the directive can travel along the canonical and take the
-   * page it points at down with it. Search Console reported this URL as
-   * "excluded by noindex tag", which is the first half of that going wrong.
-   */
 };
 
 const target = asset(localePath(defaultLocale));
 
-/**
- * Root entry point.
- *
- * A static export has no server to issue a 3xx, so the redirect happens inside
- * the document: a meta refresh covers crawlers and visitors without
- * JavaScript, while the inline script makes it instant and uses `replace` so
- * the root does not become a back-button trap. The visible links are the
- * fallback if both are blocked.
- *
- * The page loads no stylesheet on purpose. An inline script waits for pending
- * stylesheets, and every millisecond here delays the first paint of the site.
- */
 export default function RootPage() {
   return (
-    /* This page sits outside the locale segments, so it carries its own
-       document shell. It is language-neutral by design — the visitor has not
-       chosen one yet — so `lang` falls back to the default locale. */
     <html lang={localeTags[defaultLocale]}>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />

@@ -4,13 +4,18 @@
  * This file is the shape the Polish dictionary is checked against: `pl.ts` is
  * typed as `Dictionary`, so a key added here and forgotten there is a build
  * error rather than a string that silently falls back to English at runtime.
+ * homeLead: The home page description, before its call to action.
+ * Widen: The dictionary shape. Deliberately not `typeof en` on an `as const` object: that would widen every
+ * value into a string *literal* type, and the Polish file — which holds different strings by definition —
+ * could never satisfy it. Mapping the literals back to their base types keeps the structural check (every key
+ * must exist, functions must keep their signatures) while allowing the values to differ, which is exactly the
+ * guarantee a translation file needs.
+ * Functions are kept as-is so a translated label builder still has to
  */
 export const en = {
   meta: {
     siteTitle: 'ZbudujKompa — build your PC with confidence',
-    /** The home page <title>: the search phrase first, the brand last, 50-60 characters. */
     homeTitle: 'How to build a PC: guides and reference builds — ZbudujKompa',
-    /** The home page description, before its call to action. */
     homeLead:
       'Step-by-step PC building guides, AMD and Intel platform comparisons, cooling advice and reference builds.',
     homeCta: 'Read on and build your PC with confidence.',
@@ -1022,23 +1027,11 @@ export const en = {
   },
 };
 
-/**
- * The dictionary shape.
- *
- * Deliberately not `typeof en` on an `as const` object: that would widen every
- * value into a string *literal* type, and the Polish file — which holds
- * different strings by definition — could never satisfy it. Mapping the
- * literals back to their base types keeps the structural check (every key must
- * exist, functions must keep their signatures) while allowing the values to
- * differ, which is exactly the guarantee a translation file needs.
- */
 type Widen<T> = T extends string
   ? string
   : T extends readonly (infer Item)[]
     ? Widen<Item>[]
-    : // Functions are kept as-is so a translated label builder still has to
-      // accept the same arguments as the English one.
-      T extends (...args: infer Args) => infer Return
+    : T extends (...args: infer Args) => infer Return
       ? (...args: Args) => Return
       : { -readonly [Key in keyof T]: Widen<T[Key]> };
 

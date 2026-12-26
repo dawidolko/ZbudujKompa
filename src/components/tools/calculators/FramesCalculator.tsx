@@ -1,3 +1,7 @@
+/* FramesCalculator: How a frame rate and a refresh rate fit together. The useful case is the mismatch in either
+   direction: a fast panel fed too few frames is money that should have gone on the card, and a card producing
+   far more frames than the panel can show is the reverse. Both are common and neither is obvious from the
+   specifications. */
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -7,14 +11,6 @@ import type { Locale } from '@/i18n/config';
 import { displayedFrames, frameTime } from '@/lib/calculators';
 import { CalculatorShell, NumberField, ResultRow, ResultValue } from '../CalculatorShell';
 
-/**
- * How a frame rate and a refresh rate fit together.
- *
- * The useful case is the mismatch in either direction: a fast panel fed too
- * few frames is money that should have gone on the card, and a card producing
- * far more frames than the panel can show is the reverse. Both are common and
- * neither is obvious from the specifications.
- */
 export function FramesCalculator({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
 

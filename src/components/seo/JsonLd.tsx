@@ -1,15 +1,13 @@
+/* JsonLd: Renders a JSON-LD structured data block. The payload goes through `serializeJsonLd`, which escapes
+   `<`, `>`, `&` and the two Unicode line separators. Without that escape a string containing "</script>"
+   would close the tag early and inject markup into the page — the standard XSS vector for inline JSON. All
+   data here is authored in the repository rather than user-supplied, but the escape costs nothing and makes
+   the component safe to reuse with any input.
+   ToolJsonLd: WebApplication structured data for an interactive tool page. Describes what the page visibly
+   is: a free tool that runs in the browser. The price is zero because the site is free; no rating is claimed,
+   since the site collects none. */
 import { serializeJsonLd } from '@/lib/json-ld';
 
-/**
- * Renders a JSON-LD structured data block.
- *
- * The payload goes through `serializeJsonLd`, which escapes `<`, `>`, `&` and
- * the two Unicode line separators. Without that escape a string containing "</script>" would close the
- * tag early and inject markup into the page — the standard XSS vector for
- * inline JSON. All data here is authored in the repository rather than
- * user-supplied, but the escape costs nothing and makes the component safe to
- * reuse with any input.
- */
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
     <script
@@ -21,13 +19,6 @@ export function JsonLd({ data }: { data: Record<string, unknown> }) {
   );
 }
 
-/**
- * WebApplication structured data for an interactive tool page.
- *
- * Describes what the page visibly is: a free tool that runs in the browser.
- * The price is zero because the site is free; no rating is claimed, since the
- * site collects none.
- */
 export function ToolJsonLd({
   name,
   description,

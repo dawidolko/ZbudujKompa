@@ -1,3 +1,5 @@
+/* content: About page. Content is written inline rather than pulled from a data module: it is prose that exists
+   once, on one page, and moving it into a dictionary would add indirection without adding reuse. */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
@@ -34,13 +36,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   });
 }
 
-/**
- * About page.
- *
- * Content is written inline rather than pulled from a data module: it is
- * prose that exists once, on one page, and moving it into a dictionary would
- * add indirection without adding reuse.
- */
 const content = {
   pl: [
     {

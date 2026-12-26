@@ -1,3 +1,11 @@
+/* MotherboardMap: Annotated map of an ATX motherboard. The spatial relationships a builder needs — memory to the
+   right of the socket, the primary PCIe slot nearest the CPU, the front panel block bottom right — are
+   genuinely where the drawing puts them, because `boardLayout` follows the ATX specification.
+   The rectangle is sized for the longest label across both languages, so a translation cannot overflow its
+   own shape.
+   The label sits above the heatsink rather than inside it: "Sekcja zasilania" would not fit within the shape
+   at any readable size.
+   Numbered, because the ordering is the point. */
 import {
   Diagram,
   accent,
@@ -52,14 +60,6 @@ const copy = {
   },
 };
 
-/**
- * Annotated map of an ATX motherboard.
- *
- * The spatial relationships a builder needs — memory to the right of the socket,
- * the primary PCIe slot nearest the CPU, the front panel block bottom right — are
- * genuinely where the drawing puts them, because `boardLayout` follows the
- * ATX specification.
- */
 export function MotherboardMap({ locale }: { locale: Locale }) {
   const text = copy[locale];
   const l = text.labels;
@@ -74,15 +74,11 @@ export function MotherboardMap({ locale }: { locale: Locale }) {
           {l.io}
         </text>
 
-        {/* The rectangle is sized for the longest label across both languages,
-            so a translation cannot overflow its own shape. */}
         <rect {...rect(zones.eps)} rx="2" fill={fillMuted} stroke={accent} strokeWidth="2" />
         <text x="224" y="34" fill={textPrimary} fontSize="11" textAnchor="middle" fontWeight="600">
           {l.eps}
         </text>
 
-        {/* The label sits above the heatsink rather than inside it: "Sekcja
-            zasilania" would not fit within the shape at any readable size. */}
         <rect {...rect(zones.vrmSide)} rx="2" fill={fillMuted} stroke={strokeSubtle} />
         <rect {...rect(zones.vrmTop)} rx="2" fill={fillMuted} stroke={strokeSubtle} />
         <text x="146" y="78" fill={textMuted} fontSize="10" textAnchor="middle">
@@ -95,7 +91,6 @@ export function MotherboardMap({ locale }: { locale: Locale }) {
           {l.cpu}
         </text>
 
-        {/* Numbered, because the ordering is the point. */}
         {dimmSlots.map((slot, index) => {
           const populated = index === 1 || index === 3;
           return (

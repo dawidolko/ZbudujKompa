@@ -1,3 +1,5 @@
+/* A native details/summary pair gives keyboard operation, the correct expanded state and find-in-page support
+   for free — none of which a scripted accordion gets without extra work. */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
@@ -54,9 +56,6 @@ export default async function FaqPage({ params }: { params: Promise<Params> }) {
         <ul className="container-prose mx-0 space-y-3">
           {faq.map((entry) => (
             <li key={entry.id} id={entry.id} className="scroll-mt-24">
-              {/* A native details/summary pair gives keyboard operation, the
-                  correct expanded state and find-in-page support for free —
-                  none of which a scripted accordion gets without extra work. */}
               <details className="rounded-md border border-border-subtle bg-surface">
                 <summary className="cursor-pointer list-none px-4 py-4 font-semibold text-text-primary marker:content-none focus-ring">
                   {t(entry.question, typedLocale)}

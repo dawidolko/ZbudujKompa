@@ -1,3 +1,11 @@
+/* EnergyCostCalculator: Running cost of a machine over a year. Idle and load are entered separately rather than
+   as one average, because a gaming machine idles for most of its life: costing every hour at peak draw
+   overstates the bill several times over, which is the flaw in most calculators of this kind. The load can be
+   filled from parts: the processor and card from the catalogue, summed with the rest of the build exactly as
+   the power supply calculator itemises it. That is a full-load figure — games rarely hold every part at its
+   peak — so it stays editable. A catalogue power supply sets the efficiency grade.
+   fillLoad: Recomputes the load from whichever of the processor and card are picked, with the rest of the
+   build taken from the loaded build when there is one and from the typical build otherwise. */
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -23,20 +31,6 @@ import {
   SelectField,
 } from '../CalculatorShell';
 
-/**
- * Running cost of a machine over a year.
- *
- * Idle and load are entered separately rather than as one average, because a
- * gaming machine idles for most of its life: costing every hour at peak draw
- * overstates the bill several times over, which is the flaw in most calculators
- * of this kind.
- *
- * The load can be filled from parts: the processor and card from the
- * catalogue, summed with the rest of the build exactly as the power supply
- * calculator itemises it. That is a full-load figure — games rarely hold every
- * part at its peak — so it stays editable. A catalogue power supply sets the
- * efficiency grade.
- */
 export function EnergyCostCalculator({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
 
@@ -50,9 +44,6 @@ export function EnergyCostCalculator({ locale }: { locale: Locale }) {
   const [gpuId, setGpuId] = useState('');
   const [psuId, setPsuId] = useState('');
 
-  /* Recomputes the load from whichever of the processor and card are
-     picked, with the rest of the build taken from the loaded build when
-     there is one and from the typical build otherwise. */
   const fillLoad = (nextCpuId: string, nextGpuId: string, build: BuildParts = {}) => {
     const cpu = cpus.find((item) => item.id === nextCpuId);
     const gpu = gpus.find((item) => item.id === nextGpuId);

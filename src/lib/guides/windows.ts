@@ -1,12 +1,8 @@
+/* osGuides: Operating system guides. Kept in their own module because the assembly guides and the software
+   guides are maintained on different rhythms: hardware advice ages over years, while an installer flow can
+   change with a single Windows feature update. */
 import type { Guide } from '../types';
 
-/**
- * Operating system guides.
- *
- * Kept in their own module because the assembly guides and the software guides
- * are maintained on different rhythms: hardware advice ages over years, while
- * an installer flow can change with a single Windows feature update.
- */
 export const osGuides: Guide[] = [
   {
     slug: 'instalacja-windows',

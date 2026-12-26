@@ -1,3 +1,7 @@
+/* GuideChecklist: Offers the guide as a downloadable plain-text checklist. The file is built in the browser from
+   data already on the page and handed over as a blob, so there is nothing to fetch and no server involved —
+   which is the only option on a static host anyway. The object URL is revoked after the click. Without that,
+   every download would leak a blob that lives until the tab closes. */
 'use client';
 
 import { useCallback, useState } from 'react';
@@ -8,16 +12,6 @@ import { site } from '@/lib/site';
 import type { Guide } from '@/lib/types';
 import { t } from '@/lib/utils';
 
-/**
- * Offers the guide as a downloadable plain-text checklist.
- *
- * The file is built in the browser from data already on the page and handed
- * over as a blob, so there is nothing to fetch and no server involved — which
- * is the only option on a static host anyway.
- *
- * The object URL is revoked after the click. Without that, every download
- * would leak a blob that lives until the tab closes.
- */
 export function GuideChecklist({ guide, locale }: { guide: Guide; locale: Locale }) {
   const dict = getDictionary(locale);
   const [busy, setBusy] = useState(false);

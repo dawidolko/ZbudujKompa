@@ -1,3 +1,16 @@
+/* ShoppingList: Shopping list for a configured build. On why these are search links rather than a basket: no
+   Polish retailer publishes a public product API, and a static site has no server to proxy one through even
+   if they did. A search deep link is the honest equivalent — it genuinely opens the shop with the part
+   entered, and it keeps working when a retailer reorganises its catalogue, which a scraped product id would
+   not.
+   openAll: Opens one search tab per part. Retailers match a search against a single product, so joining eight
+   part names into one query returned nothing at all. One tab per part is what a shopper would otherwise do by
+   hand. The first tab is opened synchronously inside the click so it inherits the user gesture; the rest
+   follow immediately after. A blocker that stops the others still lets the first through, which degrades to
+   the old behaviour rather than to nothing.
+   The list is a copy that outlives the page, so it follows the same rule as the page: an expired figure does
+   not get written into it.
+   Opening tabs is otherwise silent for a screen reader. */
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
@@ -14,15 +27,6 @@ import { partQuery, shopsFor } from '@/lib/shops';
 import { site } from '@/lib/site';
 import { cn, formatCalendarDate, t } from '@/lib/utils';
 
-/**
- * Shopping list for a configured build.
- *
- * On why these are search links rather than a basket: no Polish retailer
- * publishes a public product API, and a static site has no server to proxy one
- * through even if they did. A search deep link is the honest equivalent — it
- * genuinely opens the shop with the part entered, and it keeps working when a
- * retailer reorganises its catalogue, which a scraped product id would not.
- */
 export function ShoppingList({ selection, locale }: { selection: BuildSelection; locale: Locale }) {
   const dict = getDictionary(locale);
   const [copied, setCopied] = useState(false);
@@ -33,18 +37,6 @@ export function ShoppingList({ selection, locale }: { selection: BuildSelection;
   const availableShops = useMemo(() => shopsFor(locale), [locale]);
   const stale = usePriceStale(price.checkedAt);
 
-  /**
-   * Opens one search tab per part.
-   *
-   * Retailers match a search against a single product, so joining eight part
-   * names into one query returned nothing at all. One tab per part is what a
-   * shopper would otherwise do by hand.
-   *
-   * The first tab is opened synchronously inside the click so it inherits the
-   * user gesture; the rest follow immediately after. A blocker that stops the
-   * others still lets the first through, which degrades to the old behaviour
-   * rather than to nothing.
-   */
   const openAll = useCallback(
     (shop: (typeof availableShops)[number]) => {
       for (const part of parts) {
@@ -55,14 +47,11 @@ export function ShoppingList({ selection, locale }: { selection: BuildSelection;
     [parts, dict.shopping],
   );
 
-  /** The list as plain text, for pasting into a note or a message. */
   const asText = useMemo(() => {
     const lines = [
       dict.shopping.listTitle,
       '='.repeat(dict.shopping.listTitle.length),
       '',
-      /* The list is a copy that outlives the page, so it follows the same rule
-         as the page: an expired figure does not get written into it. */
       ...parts.map((part) => {
         const line = `- ${dict.configurator.category[part.category]}: ${part.brand} ${part.name}`;
         return stale ? line : `${line}  (${formatPriceRange(part.price, locale)})`;
@@ -121,7 +110,6 @@ export function ShoppingList({ selection, locale }: { selection: BuildSelection;
         </div>
       </div>
 
-      {/* ---- The parts, each with its own shop links ---- */}
       <ul className="divide-y divide-border-subtle">
         {parts.map((part) => (
           <li key={part.id} className="py-3 first:pt-0">
@@ -165,7 +153,6 @@ export function ShoppingList({ selection, locale }: { selection: BuildSelection;
         ))}
       </ul>
 
-      {/* ---- Whole-list actions ---- */}
       <div className="mt-5 flex flex-wrap gap-2 border-t border-border-subtle pt-4">
         <button
           type="button"
@@ -208,7 +195,6 @@ export function ShoppingList({ selection, locale }: { selection: BuildSelection;
       <PriceChecked locale={locale} className="mt-4" />
       <p className="mt-1 text-xs leading-relaxed text-text-muted">{dict.shopping.disclaimer}</p>
 
-      {/* Opening tabs is otherwise silent for a screen reader. */}
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>

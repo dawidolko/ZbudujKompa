@@ -1,14 +1,16 @@
+/* hardwareGuides: Guide catalogue. Each guide is a sequence of anchored steps rather than one block of prose, so
+   the table of contents, the deep links and the HowTo structured data can all be generated from the same
+   source instead of being maintained separately.
+   guides: The full guide catalogue. Hardware and software guides are authored in separate modules because
+   they age at different rates — assembly advice changes over years, while an installer flow can change with a
+   single feature update — but they are one list to every consumer.
+   readingTime: Estimated reading time in minutes. Based on 200 words per minute, which is a common figure for
+   technical prose. Rounded up, and never below one minute, so a short guide does not claim to take zero time
+   to read. */
 import type { Guide, GuideCategory } from './types';
 import { osGuides } from './guides/windows';
 import { tuningGuides } from './guides/tuning';
 
-/**
- * Guide catalogue.
- *
- * Each guide is a sequence of anchored steps rather than one block of prose, so
- * the table of contents, the deep links and the HowTo structured data can all
- * be generated from the same source instead of being maintained separately.
- */
 const hardwareGuides: Guide[] = [
   {
     slug: 'assembly-step-by-step',
@@ -637,14 +639,6 @@ const hardwareGuides: Guide[] = [
   },
 ];
 
-/**
- * The full guide catalogue.
- *
- * Hardware and software guides are authored in separate modules because they
- * age at different rates — assembly advice changes over years, while an
- * installer flow can change with a single feature update — but they are one
- * list to every consumer.
- */
 export const guides: Guide[] = [...hardwareGuides, ...osGuides, ...tuningGuides];
 
 export function getGuide(slug: string): Guide | undefined {
@@ -655,13 +649,6 @@ export function getGuidesByCategory(category: GuideCategory): Guide[] {
   return guides.filter((guide) => guide.category === category);
 }
 
-/**
- * Estimated reading time in minutes.
- *
- * Based on 200 words per minute, which is a common figure for technical prose.
- * Rounded up, and never below one minute, so a short guide does not claim to
- * take zero time to read.
- */
 export function readingTime(guide: Guide, locale: 'pl' | 'en'): number {
   const words = guide.steps.reduce((total, step) => {
     const stepWords = step.body[locale].join(' ').split(/\s+/).length;

@@ -1,3 +1,7 @@
+/* FrontPanelPins: The front panel header, drawn pin by pin. This is the step people get wrong most often, and no
+   amount of prose substitutes for seeing which pin is which. The layout is the near-universal Intel front
+   panel standard that virtually every consumer board follows.
+   Legend, so the colour coding is explained rather than assumed */
 import {
   Diagram,
   accent,
@@ -45,13 +49,6 @@ const copy = {
   },
 };
 
-/**
- * The front panel header, drawn pin by pin.
- *
- * This is the step people get wrong most often, and no amount of prose
- * substitutes for seeing which pin is which. The layout is the near-universal
- * Intel front panel standard that virtually every consumer board follows.
- */
 export function FrontPanelPins({ locale }: { locale: Locale }) {
   const text = copy[locale];
   const l = text.labels;
@@ -70,7 +67,6 @@ export function FrontPanelPins({ locale }: { locale: Locale }) {
   return (
     <Diagram title={text.title} caption={text.caption}>
       <svg viewBox="0 0 420 230" className="h-auto w-full" role="img" aria-label={text.caption}>
-        {/* Header housing */}
         <rect
           x="60"
           y="70"
@@ -82,11 +78,9 @@ export function FrontPanelPins({ locale }: { locale: Locale }) {
           strokeWidth="2"
         />
 
-        {/* Top row: LEDs, which are polarised */}
         {[0, 1, 2, 3].map((index) => (
           <g key={`top-${index}`}>{pin(90 + index * 60, 92, true)}</g>
         ))}
-        {/* The ninth position is empty — this gap is the orientation key */}
         <rect
           x="325"
           y="82"
@@ -101,13 +95,11 @@ export function FrontPanelPins({ locale }: { locale: Locale }) {
           {l.key}
         </text>
 
-        {/* Bottom row: buttons, not polarised */}
         {[0, 1, 2, 3].map((index) => (
           <g key={`bottom-${index}`}>{pin(90 + index * 60, 124, false)}</g>
         ))}
         {pin(335, 124, false)}
 
-        {/* Polarity marks on the LED pins */}
         <text x="90" y="60" fill={accent} fontSize="14" textAnchor="middle" fontWeight="700">
           {l.plus}
         </text>
@@ -121,7 +113,6 @@ export function FrontPanelPins({ locale }: { locale: Locale }) {
           {l.minus}
         </text>
 
-        {/* Group brackets and labels */}
         <path
           d="M78 160 L78 168 L162 168 L162 160"
           fill="none"
@@ -162,7 +153,6 @@ export function FrontPanelPins({ locale }: { locale: Locale }) {
           {l.resetSw}
         </text>
 
-        {/* Legend, so the colour coding is explained rather than assumed */}
         <circle cx="76" cy="210" r="6" fill={accent} />
         <text x="88" y="214" fill={textMuted} fontSize="11">
           {text.polarity}

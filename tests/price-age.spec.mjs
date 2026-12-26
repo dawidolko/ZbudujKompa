@@ -1,19 +1,15 @@
+/* BASE: The rule that a price past its age limit is never shown, checked against a shifted clock. Run against a
+   built site: npm run build && npm run serve npm run test:priceage
+   checked: Parts are checked on different days, so "fresh" counts from the oldest check and "expired" from
+   the newest: only then is every figure past the limit.
+   held: Scripts held back, so nothing has hydrated. This is the moment between the first paint and React
+   correcting the page. */
 import { chromium } from 'playwright';
 import { catalogueCheckedAt, PRICE_STALE_DAYS } from '../src/lib/parts/pricing.ts';
 import { priceRecords } from '../src/lib/parts/prices.ts';
 
-/*
- * The rule that a price past its age limit is never shown, checked against a
- * shifted clock. Run against a built site:
- *
- *   npm run build && npm run serve
- *   npm run test:priceage
- */
-
 const BASE = process.env.TEST_BASE_URL ?? 'http://localhost:3000';
 const DAY = 86_400_000;
-/* Parts are checked on different days, so "fresh" counts from the oldest check
-   and "expired" from the newest: only then is every figure past the limit. */
 const checked = Date.parse(`${catalogueCheckedAt()}T00:00:00Z`);
 const newest = Object.values(priceRecords)
   .map((record) => record.checkedAt)
@@ -22,7 +18,6 @@ const newest = Object.values(priceRecords)
 const fresh = new Date(checked + 10 * DAY);
 const expired = new Date(Date.parse(`${newest}T00:00:00Z`) + (PRICE_STALE_DAYS + 1) * DAY);
 
-/* A figure with its currency: "699 zł" in Polish, "PLN 699" in English. */
 const FIGURE = /\d[\d\s ,.]*\s?zł|PLN\s?\d/;
 
 const PRICED_PAGES = [
@@ -49,7 +44,6 @@ async function visibleText(page) {
 
 const browser = await chromium.launch();
 
-/* ---- Past the limit ---- */
 {
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -102,8 +96,6 @@ const browser = await chromium.launch();
     (await page.locator('main').getByText('szacunek z zapisanych cen').count()) > 0,
   );
 
-  /* Scripts held back, so nothing has hydrated. This is the moment between the
-     first paint and React correcting the page. */
   const held = await context.newPage();
   await held.clock.setFixedTime(expired);
   await held.route('**/_next/static/**/*.js', (route) => route.abort());
@@ -117,7 +109,6 @@ const browser = await chromium.launch();
   await context.close();
 }
 
-/* ---- Inside the limit ---- */
 {
   const context = await browser.newContext();
   const page = await context.newPage();

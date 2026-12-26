@@ -1,16 +1,15 @@
+/* builds: Reference builds. A build lists parts and the reasoning for them. Its prices come from the catalogue's
+   dated records through `buildPartIds`, because a static site cannot promise current pricing and a second
+   copy of the figures here would only drift away from the first.
+   buildPartIds: The catalogue parts behind each build line, by its name. A line can stand for several parts,
+   or for none: the few parts the builds name that are not in the catalogue are left out, and are reported as
+   unpriced.
+   buildSelection: The build as a configurator selection, so the compatibility engine can check it. */
 import { priceQueries } from './parts/price-queries.ts';
 import { priceOf, sumPrices } from './parts/pricing.ts';
 import type { BuildSelection, PriceRange, PriceTotal } from './parts/types.ts';
 import type { Build, BuildPart } from './types';
 
-/**
- * Reference builds.
- *
- * A build lists parts and the reasoning for them. Its prices come from the
- * catalogue's dated records through `buildPartIds`, because a static site cannot
- * promise current pricing and a second copy of the figures here would only
- * drift away from the first.
- */
 export const builds: Build[] = [
   {
     slug: 'budget-1080p',
@@ -554,12 +553,6 @@ export function getBuild(slug: string): Build | undefined {
   return builds.find((build) => build.slug === slug);
 }
 
-/**
- * The catalogue parts behind each build line, by its name.
- *
- * A line can stand for several parts, or for none: the few parts the builds name
- * that are not in the catalogue are left out, and are reported as unpriced.
- */
 const buildPartIds: Record<string, { id: string; quantity?: number }[]> = {
   'AMD Ryzen 5 5600': [{ id: 'ryzen-5-5600' }],
   'MSI B550-A PRO': [{ id: 'b550-a-pro' }],
@@ -601,28 +594,24 @@ const buildPartIds: Record<string, { id: string; quantity?: number }[]> = {
   'Kingston NV3 1 TB NVMe + 2× 8 TB HDD': [{ id: 'nv3-1tb' }, { id: 'ironwolf-8tb', quantity: 2 }],
 };
 
-/** The price of one build line. A line outside the catalogue has no price. */
 export function buildPartPrice(part: BuildPart): PriceRange {
   const ids = buildPartIds[part.name];
   if (!ids) return { min: 0, max: 0, unavailable: true };
   return lineTotal(ids);
 }
 
-/** What to search for at a shop for one build line, one query per part. */
 export function buildPartQueries(part: BuildPart): string[] {
   const ids = buildPartIds[part.name];
   if (!ids) return [part.name];
   return ids.map(({ id }) => priceQueries[id]?.q ?? part.name);
 }
 
-/** Sums one line, repeating a part as many times as the build uses it. */
 function lineTotal(ids: { id: string; quantity?: number }[]): PriceTotal {
   return sumPrices(
     ids.flatMap(({ id, quantity = 1 }) => Array.from({ length: quantity }, () => priceOf(id))),
   );
 }
 
-/** The build as a configurator selection, so the compatibility engine can check it. */
 export function buildSelection(build: Build): BuildSelection {
   const selection: BuildSelection = {};
   for (const part of build.parts) {
@@ -632,7 +621,6 @@ export function buildSelection(build: Build): BuildSelection {
   return selection;
 }
 
-/** The whole build, with a count of the parts that have no price. */
 export function buildTotal(build: Build): PriceTotal {
   const lines = build.parts.map((part) => buildPartIds[part.name]);
   const priced = sumPrices(lines.flatMap((ids) => (ids ? [lineTotal(ids)] : [])));

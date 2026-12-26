@@ -1,3 +1,8 @@
+/* DisplayCalculator: Pixel density and physical size of a monitor. Monitors are sold by diagonal, but what
+   decides whether one fits a desk is its width, and what decides how sharp it looks is its pixel density.
+   Both follow from the diagonal and the resolution, and neither is printed on the box.
+   dimensions: The aspect ratio is taken from the resolution itself rather than assumed, so ultrawide panels
+   report their true width. */
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -22,14 +27,6 @@ const RESOLUTIONS = {
 
 type ResolutionKey = keyof typeof RESOLUTIONS;
 
-/**
- * Pixel density and physical size of a monitor.
- *
- * Monitors are sold by diagonal, but what decides whether one fits a desk is
- * its width, and what decides how sharp it looks is its pixel density. Both
- * follow from the diagonal and the resolution, and neither is printed on the
- * box.
- */
 export function DisplayCalculator({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
 
@@ -41,8 +38,6 @@ export function DisplayCalculator({ locale }: { locale: Locale }) {
     const density = pixelsPerInch(width, height, diagonal);
     return {
       ppi: density,
-      /* The aspect ratio is taken from the resolution itself rather than
-         assumed, so ultrawide panels report their true width. */
       dimensions: screenDimensions(diagonal, width, height),
       distance: retinaDistance(density),
     };

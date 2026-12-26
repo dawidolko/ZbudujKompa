@@ -1,3 +1,11 @@
+/* nvmeDrives: Only NVMe drives have a PCIe generation; SATA drives never meet this limit.
+   M2Calculator: Whether an M.2 slot limits the drive in it. This exists because the mistake is silent: a
+   board's second and third M.2 slots often run a lower PCIe generation or fewer lanes, and a fast drive in
+   one of them simply runs slower with nothing anywhere reporting why. Picking a board lists its real slots,
+   read from the manufacturer's page, so the reader chooses "M.2_3" rather than having to know what it is
+   wired to; picking a drive fills its generation.
+   Starts on the first slot that runs the drive at full speed, which is the advice the calculator would give
+   anyway. */
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -11,20 +19,8 @@ import { t } from '@/lib/utils';
 import { LoadBuildButton, PartSelect, partOptions } from '../CataloguePicker';
 import { CalculatorShell, ResultRow, ResultValue, SelectField } from '../CalculatorShell';
 
-/* Only NVMe drives have a PCIe generation; SATA drives never meet this limit. */
 const nvmeDrives = storage.filter((drive) => drive.kind === 'nvme' && drive.pcieGen);
 
-/**
- * Whether an M.2 slot limits the drive in it.
- *
- * This exists because the mistake is silent: a board's second and third M.2
- * slots often run a lower PCIe generation or fewer lanes, and a fast drive in
- * one of them simply runs slower with nothing anywhere reporting why.
- *
- * Picking a board lists its real slots, read from the manufacturer's page,
- * so the reader chooses "M.2_3" rather than having to know what it is wired
- * to; picking a drive fills its generation.
- */
 export function M2Calculator({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
 
@@ -48,8 +44,6 @@ export function M2Calculator({ locale }: { locale: Locale }) {
   const pickBoard = (id: string, gen = Number(driveGen) as 3 | 4 | 5) => {
     setBoardId(id);
     const part = motherboards.find((item) => item.id === id);
-    /* Starts on the first slot that runs the drive at full speed, which is
-       the advice the calculator would give anyway. */
     if (part) pickSlot(Math.max(0, bestM2Slot(part, gen)), part);
   };
   const pickDrive = (id: string) => {

@@ -1,22 +1,109 @@
+/* ZbudujKompa - design system Direction: a hardware service manual, printed on a circuit board. The page is
+   drawing paper in the light theme and solder mask in the dark one. Copper is the accent in both, and a block
+   marked `.mask` is always a board: silkscreen ink on green, whichever theme is active. Type is DIN-derived
+   Sofia Sans for reading and Martian Mono for headings, figures and references. Every text and background
+   pair below was measured with the WCAG relative luminance formula, and the ratio sits next to the token it
+   applies to.
+   --color-paper-50: #f8faf5: Substrate: Each neutral carries the green of the solder mask, so paper and board
+   read as one material in two finishes.
+   --color-amd-500: #ed1c24: Vendor accents: Used only as small identifying marks (chips, chart keys), never
+   as a background for body text, so they are held to the 3:1 non-text rule.
+   --color-success-500: #16a34a: State scales: The 700 shades stay above 4.5:1 on the muted grey badge
+   background, not only on pure white, which is where the lighter shades fail.
+   --font-sans: var(--font-sofia): Typography: Both faces are subsets in src/fonts, loaded through
+   next/font/local, so there is no outside request and the swap causes no layout shift.
+   --text-xs: 0.8125rem: Type scale: The classical sequence, nudged up at the small end because Sofia Sans has
+   a modest x-height.
+   --radius-xs: 1px: Radii: a board edge is routed, not moulded
+   --shadow-xs: none: Elevation: flat, as on paper. Only floating panels cast a shadow.
+   :root: Semantic tokens - light theme Applied when <html> carries data-theme="light", and as the default
+   when no attribute is present. Selecting on :root rather than on a class means the theme is one attribute
+   write, which is what makes it survive the cross-document navigation the language switcher performs.
+   --mask: var(--color-mask-600): A board stays a board in either theme.
+   @media (prefers-color-scheme: dark): Semantic tokens - dark theme Two selectors, deliberately: the
+   attribute form wins when the visitor has chosen a theme, and the media form covers the first visit before
+   any choice exists. The media block is guarded with :not([data-theme='light']) so an explicit light choice
+   is never overridden by a dark system setting.
+   .mask: The board scope Anything marked `.mask` is silkscreen on solder mask. Rather than a second set of
+   colour utilities, it redefines the semantic tokens for its own subtree, so every component works on a board
+   without knowing it is on one.
+   scrollbar-gutter: stable: Reserving the scrollbar gutter stops the layout jumping sideways when a short
+   page is replaced by a tall one during navigation.
+   @media (prefers-reduced-motion: no-preference): Smooth scrolling only for visitors who have not asked for
+   less motion
+   code: Code would otherwise inherit the dimmed paragraph colour, which drops below 4.5:1 once it sits on the
+   muted grey background.
+   :focus-visible: A consistent, always-visible focus indicator - WCAG 2.4.7 and 2.4.13. The 2px outline plus
+   2px offset also satisfies the 3:1 contrast that 2.4.13 requires of the indicator itself against both
+   adjacent colours.
+   :focus:not(:focus-visible): The outline is never removed globally - only where a pointer does not need it,
+   which keyboard users still get through :focus-visible.
+   @media (prefers-contrast: more): Increased-contrast mode: strengthen the dividers and the dimmest text so
+   the lowest-contrast pairs in the palette move well clear of the AA floor.
+   @media (forced-colors: active): Forced-colours (Windows high contrast): let the system palette through and
+   keep the focus ring visible by switching it to the system colour.
+   .skip-link: Skip link - revealed on focus only (WCAG 2.4.1)
+   .focus-ring: Shared focus ring, so the pattern lives in one place instead of being repeated in every
+   interactive class
+   .container-prose: Narrower measure for long-form guide text - roughly 70 characters, which is where
+   sustained reading stays comfortable
+   .focus-ring-inset: Inside a flush cell an outline would be cut off by its neighbours.
+   .spec-label: The manual's parts Each device stands for something on a real board or drawing, so the marks
+   mean the same thing wherever they appear.
+   .footprint: A component footprint: a silkscreen outline with a pin 1 mark in the corner. The mark is a
+   background, not a clip, so a focus outline stays visible.
+   .ruler: A scale along the edge of a sheet, with a heavier tick every ten.
+   .bom-list: A row of a parts list: the whole row is the link, and copper marks it.
+   .hero-stage: The board on the home page Below the large breakpoint the copy sits above a crop of the board.
+   From it up the drawing fills the block and the copy is laid into the empty left side of the same grid cell,
+   so larger text can push the block taller but can never be cut off.
+   .hero-stage: One column that may shrink below its content, so the drawing bleeding into the gutters cannot
+   widen the page on a 320 px screen.
+   .hero-crop: Held to the bottom, so the traces always reach the connector under them.
+   .fingers: The edge connector: every finger is a link, and every trace ends in one.
+   @keyframes route-trace: The one orchestrated moment: on load the traces route themselves from the edge
+   connector to the parts. The finished drawing is the resting state, so anyone with motion turned off simply
+   sees it.
+   .prose-guide: Long-form article typography. Written as explicit rules rather than a plugin so the guide
+   pages depend on nothing outside this file.
+   Screen-reader-only content that becomes visible on focus
+   .no-scrollbar: Hide the scrollbar while keeping the element scrollable
+   :root: Accessibility preferences Driven entirely by attributes on <html>, written by the panel and by the
+   blocking init script. Nothing here rewrites the DOM, so no setting can change the page structure or what a
+   screen reader sees.
+   :root: Font scaling. Applied to the root font size so every rem-based measurement in the design scales with
+   it — spacing and line height included, which is what keeps the layout coherent rather than merely bigger.
+   :root[data-a11y-filter='grayscale'] body: Greyscale. Applied to the whole document so nothing is left in
+   colour and inconsistent with the rest.
+   :root[data-a11y-filter='negative'] body: Negative. Rotating the hue after inverting keeps photographs
+   recognisable — a plain inversion turns skin and sky into their complements.
+   :root[data-a11y-filter='light']: Forcing the light palette, for readers who find dark text on dark
+   uncomfortable regardless of the theme setting.
+   :root[data-a11y-filter='high-contrast']: High contrast. Pushes every pair to the extremes rather than
+   merely darkening them, which is what readers asking for this setting need.
+   :root[data-a11y-filter='high-contrast'] .mask: A board goes black as well, or the green would survive the
+   setting.
+   opacity: 0.75: Photographs are dimmed rather than hidden: they still convey what the page is about, without
+   competing with text that now needs maximum contrast.
+   :root[data-a11y-underline] a: Always-underlined links, for readers who cannot rely on colour to find them —
+   colour alone never identifies a link (WCAG 1.4.1).
+   :root[data-a11y-readable] body: A face with wider apertures and more distinct letterforms, which helps
+   readers with dyslexia and low vision. Verdana and Tahoma are chosen because they are near-universally
+   installed, so the setting works offline.
+   :root[data-a11y-motion]: The same stop as prefers-reduced-motion, for readers who want it on this site only
+   or cannot change the setting on their device.
+   .snap-row: Horizontal scroll container used by the sliders. Snap points make a swipe land on a card rather
+   than between two.
+   .support-links: Support placements and the installable app The footer's support block, the header's support
+   cell with its sheet, the support section at the end of the mobile menu, the footer install button and the
+   update notice of public/pwa.js. They are written outside the Tailwind layers, so the hidden state of the
+   install button cannot be undone by a utility class.
+   @media (max-width: 34rem): On a phone the notice is two rows: the words with the close button, then the
+   action over the full width. */
+
 @import 'tailwindcss';
 
-/* =============================================================================
-   ZbudujKompa - design system
-   Direction: a hardware service manual, printed on a circuit board.
-
-   The page is drawing paper in the light theme and solder mask in the dark one.
-   Copper is the accent in both, and a block marked `.mask` is always a board:
-   silkscreen ink on green, whichever theme is active. Type is DIN-derived Sofia
-   Sans for reading and Martian Mono for headings, figures and references.
-
-   Every text and background pair below was measured with the WCAG relative
-   luminance formula, and the ratio sits next to the token it applies to.
-   ============================================================================= */
-
 @theme {
-  /* ---- Substrate ----
-     Each neutral carries the green of the solder mask, so paper and board read
-     as one material in two finishes. */
   --color-paper-50: #f8faf5;
   --color-paper-100: #edf1ea;
   --color-paper-200: #e3e9df;
@@ -35,7 +122,6 @@
   --color-mask-900: #0b2a22;
   --color-mask-950: #08221b;
 
-  /* ---- Metal ---- */
   --color-copper-300: #f2b788;
   --color-copper-400: #e8a46c;
   --color-copper-500: #d98d50;
@@ -45,9 +131,6 @@
   --color-silk-100: #f3f7ef;
   --color-silk-300: #c4dacc;
 
-  /* ---- Vendor accents ----
-     Used only as small identifying marks (chips, chart keys), never as a
-     background for body text, so they are held to the 3:1 non-text rule. */
   --color-amd-500: #ed1c24;
   --color-amd-600: #b01218;
   --color-intel-500: #0068b5;
@@ -55,9 +138,6 @@
   --color-nvidia-500: #76b900;
   --color-nvidia-600: #5c8f00;
 
-  /* ---- State scales ----
-     The 700 shades stay above 4.5:1 on the muted grey badge background, not
-     only on pure white, which is where the lighter shades fail. */
   --color-success-500: #16a34a;
   --color-success-600: #15803d;
   --color-success-700: #166534;
@@ -71,18 +151,12 @@
   --color-info-600: #0369a1;
   --color-info-700: #075985;
 
-  /* ---- Typography ----
-     Both faces are subsets in src/fonts, loaded through next/font/local, so
-     there is no outside request and the swap causes no layout shift. */
   --font-sans:
     var(--font-sofia), 'DIN Alternate', 'Segoe UI', ui-sans-serif, system-ui, -apple-system,
     sans-serif;
   --font-display: var(--font-martian), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --font-mono: var(--font-martian), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  /* ---- Type scale ----
-     The classical sequence, nudged up at the small end because Sofia Sans has a
-     modest x-height. */
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.45;
   --text-sm: 0.9375rem;
@@ -102,7 +176,6 @@
   --text-5xl: 2.75rem;
   --text-5xl--line-height: 1.1;
 
-  /* ---- Radii: a board edge is routed, not moulded ---- */
   --radius-xs: 1px;
   --radius-sm: 2px;
   --radius-md: 2px;
@@ -110,28 +183,17 @@
   --radius-xl: 4px;
   --radius-2xl: 6px;
 
-  /* ---- Elevation: flat, as on paper. Only floating panels cast a shadow. ---- */
   --shadow-xs: none;
   --shadow-sm: none;
   --shadow-md: none;
   --shadow-lg: 0 14px 28px -14px rgb(8 34 27 / 0.45);
 
-  /* ---- Motion ---- */
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 
-  /* ---- Extra breakpoint for very wide displays ---- */
   --breakpoint-3xl: 112rem;
 }
 
-/* =============================================================================
-   Semantic tokens - light theme
-
-   Applied when <html> carries data-theme="light", and as the default when no
-   attribute is present. Selecting on :root rather than on a class means the
-   theme is one attribute write, which is what makes it survive the
-   cross-document navigation the language switcher performs.
-   ============================================================================= */
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
@@ -147,16 +209,11 @@
   --surface-raised: var(--color-paper-50);
   --surface-sunken: var(--color-paper-200);
 
-  /* ink-900 on paper-100 = 13.4:1, on paper-300 = 11.5:1 */
   --text-primary: var(--color-ink-900);
-  /* ink-700 on paper-100 = 9.1:1, on paper-300 = 7.9:1 */
   --text-secondary: var(--color-ink-700);
-  /* ink-500 on paper-100 = 6.6:1, on paper-300 = 5.6:1 */
   --text-muted: var(--color-ink-500);
   --text-inverse: var(--color-silk-100);
-  /* copper-800 on paper-100 = 6.7:1, on paper-300 = 5.7:1 */
   --text-brand: var(--color-copper-800);
-  /* silk on mask-600 = 9.4:1 */
   --text-on-brand: var(--color-silk-100);
 
   --border-subtle: var(--color-paper-400);
@@ -164,7 +221,6 @@
   --border-strong: var(--color-paper-600);
   --border-brand: var(--color-copper-800);
 
-  /* Fills are solder mask here and copper in the dark theme. */
   --accent: var(--color-mask-600);
   --accent-hover: var(--color-mask-700);
   --accent-active: var(--color-mask-900);
@@ -172,7 +228,6 @@
   --accent-ring: rgb(15 74 57 / 0.45);
   --accent-fg: var(--color-copper-800);
 
-  /* copper-800 on paper-100 = 6.7:1 */
   --focus-ring: var(--color-copper-800);
 
   --success-text: var(--color-success-700);
@@ -184,21 +239,12 @@
   --vendor-intel: var(--color-intel-600);
   --vendor-nvidia: var(--color-nvidia-600);
 
-  /* A board stays a board in either theme. */
   --mask: var(--color-mask-600);
   --mask-trace: #1c6e56;
   --mask-copper: var(--color-copper-300);
   --mask-gold: var(--color-gold-300);
 }
 
-/* =============================================================================
-   Semantic tokens - dark theme
-
-   Two selectors, deliberately: the attribute form wins when the visitor has
-   chosen a theme, and the media form covers the first visit before any choice
-   exists. The media block is guarded with :not([data-theme='light']) so an
-   explicit light choice is never overridden by a dark system setting.
-   ============================================================================= */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
@@ -214,16 +260,11 @@
     --surface-raised: #154437;
     --surface-sunken: var(--color-mask-950);
 
-    /* #eef4ec on mask-900 = 13.7:1, on the raised surface = 9.8:1 */
     --text-primary: #eef4ec;
-    /* #c6d8cc on mask-900 = 10.3:1, on the raised surface = 7.4:1 */
     --text-secondary: #c6d8cc;
-    /* #a6c1b2 on mask-900 = 8:1, on the raised surface = 5.7:1 */
     --text-muted: #a6c1b2;
     --text-inverse: var(--color-mask-900);
-    /* copper-300 on mask-900 = 8.7:1, on the raised surface = 6.2:1 */
     --text-brand: var(--color-copper-300);
-    /* #0a241c on copper-400 = 7.8:1 */
     --text-on-brand: #0a241c;
 
     --border-subtle: #265547;
@@ -265,16 +306,11 @@
   --surface-raised: #154437;
   --surface-sunken: var(--color-mask-950);
 
-  /* #eef4ec on mask-900 = 13.7:1, on the raised surface = 9.8:1 */
   --text-primary: #eef4ec;
-  /* #c6d8cc on mask-900 = 10.3:1, on the raised surface = 7.4:1 */
   --text-secondary: #c6d8cc;
-  /* #a6c1b2 on mask-900 = 8:1, on the raised surface = 5.7:1 */
   --text-muted: #a6c1b2;
   --text-inverse: var(--color-mask-900);
-  /* copper-300 on mask-900 = 8.7:1, on the raised surface = 6.2:1 */
   --text-brand: var(--color-copper-300);
-  /* #0a241c on copper-400 = 7.8:1 */
   --text-on-brand: #0a241c;
 
   --border-subtle: #265547;
@@ -301,13 +337,6 @@
   --vendor-nvidia: #b6ec5c;
 }
 
-/* =============================================================================
-   The board scope
-
-   Anything marked `.mask` is silkscreen on solder mask. Rather than a second set
-   of colour utilities, it redefines the semantic tokens for its own subtree, so
-   every component works on a board without knowing it is on one.
-   ============================================================================= */
 .mask {
   color-scheme: dark;
 
@@ -319,7 +348,6 @@
   --surface-raised: var(--color-mask-700);
   --surface-sunken: var(--color-mask-800);
 
-  /* On mask-600: silk-100 = 9.4:1, silk-300 = 6.9:1, copper-300 = 5.8:1 */
   --text-primary: var(--color-silk-100);
   --text-secondary: var(--color-silk-300);
   --text-muted: var(--color-silk-300);
@@ -350,8 +378,6 @@
   color: var(--text-primary);
 }
 
-/* Expose the semantic tokens as Tailwind colour utilities
-   (bg-surface, text-primary, border-subtle, ...) */
 @theme inline {
   --color-bg-base: var(--bg-base);
   --color-bg-subtle: var(--bg-subtle);
@@ -390,9 +416,6 @@
   --color-vendor-nvidia: var(--vendor-nvidia);
 }
 
-/* =============================================================================
-   Base
-   ============================================================================= */
 @layer base {
   * {
     border-color: var(--border-subtle);
@@ -400,12 +423,9 @@
 
   html {
     -webkit-text-size-adjust: 100%;
-    /* Reserving the scrollbar gutter stops the layout jumping sideways when a
-       short page is replaced by a tall one during navigation. */
     scrollbar-gutter: stable;
   }
 
-  /* Smooth scrolling only for visitors who have not asked for less motion */
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
@@ -439,8 +459,6 @@
     text-wrap: pretty;
   }
 
-  /* Code would otherwise inherit the dimmed paragraph colour, which drops
-     below 4.5:1 once it sits on the muted grey background. */
   code,
   kbd,
   samp {
@@ -448,17 +466,12 @@
     color: var(--text-primary);
   }
 
-  /* A consistent, always-visible focus indicator - WCAG 2.4.7 and 2.4.13.
-     The 2px outline plus 2px offset also satisfies the 3:1 contrast that
-     2.4.13 requires of the indicator itself against both adjacent colours. */
   :focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
     border-radius: var(--radius-xs);
   }
 
-  /* The outline is never removed globally - only where a pointer does not
-     need it, which keyboard users still get through :focus-visible. */
   :focus:not(:focus-visible) {
     outline: none;
   }
@@ -468,7 +481,6 @@
     color: var(--text-on-brand);
   }
 
-  /* Honour the visitor's setting: no motion means no motion */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -480,8 +492,6 @@
     }
   }
 
-  /* Increased-contrast mode: strengthen the dividers and the dimmest text so the
-     lowest-contrast pairs in the palette move well clear of the AA floor. */
   @media (prefers-contrast: more) {
     :root {
       --border-subtle: var(--color-paper-500);
@@ -502,8 +512,6 @@
     }
   }
 
-  /* Forced-colours (Windows high contrast): let the system palette through
-     and keep the focus ring visible by switching it to the system colour. */
   @media (forced-colors: active) {
     :focus-visible {
       outline-color: Highlight;
@@ -511,11 +519,7 @@
   }
 }
 
-/* =============================================================================
-   Reusable components
-   ============================================================================= */
 @layer components {
-  /* Skip link - revealed on focus only (WCAG 2.4.1) */
   .skip-link {
     position: fixed;
     top: 0;
@@ -533,8 +537,6 @@
     translate: -50% 0;
   }
 
-  /* Shared focus ring, so the pattern lives in one place instead of being
-     repeated in every interactive class */
   .focus-ring {
     &:focus-visible {
       outline: 2px solid var(--focus-ring);
@@ -542,7 +544,6 @@
     }
   }
 
-  /* Page container - fixed maximum width and consistent side gutters */
   .container-page {
     width: 100%;
     max-width: 90rem;
@@ -555,15 +556,12 @@
     }
   }
 
-  /* Narrower measure for long-form guide text - roughly 70 characters, which
-     is where sustained reading stays comfortable */
   .container-prose {
     width: 100%;
     max-width: 46rem;
     margin-inline: auto;
   }
 
-  /* Inside a flush cell an outline would be cut off by its neighbours. */
   .focus-ring-inset {
     &:focus-visible {
       outline: 2px solid var(--focus-ring);
@@ -571,14 +569,6 @@
     }
   }
 
-  /* =========================================================================
-     The manual's parts
-
-     Each device stands for something on a real board or drawing, so the marks
-     mean the same thing wherever they appear.
-     ========================================================================= */
-
-  /* Reference text: designators, part numbers and the small print of a drawing. */
   .spec-label {
     font-family: var(--font-mono);
     font-size: 0.75rem;
@@ -588,15 +578,12 @@
     color: var(--text-muted);
   }
 
-  /* A heading set for reading, for the many small ones in lists and cards. */
   .h-sans {
     font-family: var(--font-sans);
     font-weight: 700;
     letter-spacing: 0;
   }
 
-  /* A component footprint: a silkscreen outline with a pin 1 mark in the corner.
-     The mark is a background, not a clip, so a focus outline stays visible. */
   .footprint {
     border: 1px solid var(--border-default);
     background-color: var(--surface);
@@ -612,7 +599,6 @@
     }
   }
 
-  /* The same pin 1 mark on a control. */
   .btn-pin {
     position: relative;
   }
@@ -627,7 +613,6 @@
     opacity: 0.7;
   }
 
-  /* A via: where a heading connects down through the page. */
   .via {
     flex: none;
     width: 0.8125rem;
@@ -637,7 +622,6 @@
     background-color: var(--bg-base);
   }
 
-  /* A scale along the edge of a sheet, with a heavier tick every ten. */
   .ruler {
     height: 0.625rem;
     color: var(--border-strong);
@@ -651,13 +635,11 @@
       100% 10px;
   }
 
-  /* A framed photograph, shown in its natural colours. */
   .plate {
     background-color: var(--color-mask-600);
     outline: 1px solid var(--border-default);
     outline-offset: 3px;
   }
-  /* Table of a datasheet. The header row carries `.mask`. */
   .datasheet {
     font-variant-numeric: tabular-nums;
   }
@@ -672,7 +654,6 @@
     background: transparent;
   }
 
-  /* One chapter of the home page: its title in the margin, its content beside it. */
   .chapter {
     display: grid;
     gap: 1.5rem;
@@ -692,7 +673,6 @@
     }
   }
 
-  /* A row of a parts list: the whole row is the link, and copper marks it. */
   .bom-list {
     border-top: 1px solid var(--border-strong);
   }
@@ -716,7 +696,6 @@
     scale: 1 1;
   }
 
-  /* A procedure: numbered steps joined by a single trace. */
   .procedure {
     position: relative;
   }
@@ -769,7 +748,6 @@
     }
   }
 
-  /* The side index of a document. */
   .side-index a[aria-current='true'] {
     border-color: var(--accent-fg);
     color: var(--text-primary);
@@ -784,16 +762,6 @@
     }
   }
 
-  /* =========================================================================
-     The board on the home page
-
-     Below the large breakpoint the copy sits above a crop of the board. From it
-     up the drawing fills the block and the copy is laid into the empty left side
-     of the same grid cell, so larger text can push the block taller but can
-     never be cut off.
-     ========================================================================= */
-  /* One column that may shrink below its content, so the drawing bleeding
-     into the gutters cannot widen the page on a 320 px screen. */
   .hero-stage {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -829,7 +797,6 @@
       width: 41%;
       padding-block: 3rem 7.5rem;
     }
-    /* Held to the bottom, so the traces always reach the connector under them. */
     .hero-crop {
       align-self: end;
       overflow: visible;
@@ -892,7 +859,6 @@
     --net: var(--color-gold-200);
   }
 
-  /* The edge connector: every finger is a link, and every trace ends in one. */
   .fingers {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -945,9 +911,6 @@
     }
   }
 
-  /* The one orchestrated moment: on load the traces route themselves from the
-     edge connector to the parts. The finished drawing is the resting state, so
-     anyone with motion turned off simply sees it. */
   @keyframes route-trace {
     from {
       stroke-dashoffset: 1;
@@ -981,7 +944,6 @@
     }
   }
 
-  /* Counting bar used in comparison visualisations. */
   @keyframes grow-bar {
     from {
       scale: 0 1;
@@ -997,8 +959,6 @@
     }
   }
 
-  /* Long-form article typography. Written as explicit rules rather than a
-     plugin so the guide pages depend on nothing outside this file. */
   .prose-guide {
     color: var(--text-secondary);
     font-size: var(--text-base);
@@ -1059,11 +1019,7 @@
   }
 }
 
-/* =============================================================================
-   Utilities
-   ============================================================================= */
 @layer utilities {
-  /* Screen-reader-only content that becomes visible on focus */
   .sr-only-focusable:not(:focus):not(:focus-within) {
     position: absolute;
     width: 1px;
@@ -1076,7 +1032,6 @@
     border-width: 0;
   }
 
-  /* Clamp text to N lines */
   .line-clamp-2 {
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -1090,7 +1045,6 @@
     overflow: hidden;
   }
 
-  /* Hide the scrollbar while keeping the element scrollable */
   .no-scrollbar {
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -1100,17 +1054,6 @@
   }
 }
 
-/* =============================================================================
-   Accessibility preferences
-
-   Driven entirely by attributes on <html>, written by the panel and by the
-   blocking init script. Nothing here rewrites the DOM, so no setting can
-   change the page structure or what a screen reader sees.
-   ============================================================================= */
-
-/* Font scaling. Applied to the root font size so every rem-based measurement
-   in the design scales with it — spacing and line height included, which is
-   what keeps the layout coherent rather than merely bigger. */
 :root {
   --font-scale: 1;
 }
@@ -1118,20 +1061,14 @@ html {
   font-size: calc(100% * var(--font-scale));
 }
 
-/* Greyscale. Applied to the whole document so nothing is left in colour and
-   inconsistent with the rest. */
 :root[data-a11y-filter='grayscale'] body {
   filter: grayscale(1);
 }
 
-/* Negative. Rotating the hue after inverting keeps photographs recognisable —
-   a plain inversion turns skin and sky into their complements. */
 :root[data-a11y-filter='negative'] body {
   filter: invert(1) hue-rotate(180deg);
 }
 
-/* Forcing the light palette, for readers who find dark text on dark
-   uncomfortable regardless of the theme setting. */
 :root[data-a11y-filter='light'] {
   color-scheme: light;
   --bg-base: #edf1ea;
@@ -1154,8 +1091,6 @@ html {
   --focus-ring: #8a3d0e;
 }
 
-/* High contrast. Pushes every pair to the extremes rather than merely
-   darkening them, which is what readers asking for this setting need. */
 :root[data-a11y-filter='high-contrast'] {
   --bg-base: #000000;
   --bg-subtle: #000000;
@@ -1174,7 +1109,6 @@ html {
   --border-strong: #ffffff;
   --focus-ring: #ffff00;
 }
-/* A board goes black as well, or the green would survive the setting. */
 :root[data-a11y-filter='high-contrast'] .mask {
   --mask: #000000;
   --bg-base: #000000;
@@ -1199,21 +1133,14 @@ html {
   outline: 1px solid #ffffff;
 }
 :root[data-a11y-filter='high-contrast'] img {
-  /* Photographs are dimmed rather than hidden: they still convey what the page
-     is about, without competing with text that now needs maximum contrast. */
   opacity: 0.75;
 }
 
-/* Always-underlined links, for readers who cannot rely on colour to find
-   them — colour alone never identifies a link (WCAG 1.4.1). */
 :root[data-a11y-underline] a {
   text-decoration: underline !important;
   text-underline-offset: 2px;
 }
 
-/* A face with wider apertures and more distinct letterforms, which helps
-   readers with dyslexia and low vision. Verdana and Tahoma are chosen because
-   they are near-universally installed, so the setting works offline. */
 :root[data-a11y-readable] body,
 :root[data-a11y-readable] h1,
 :root[data-a11y-readable] h2,
@@ -1231,8 +1158,6 @@ html {
   line-height: 1.9;
 }
 
-/* The same stop as prefers-reduced-motion, for readers who want it on this site
-   only or cannot change the setting on their device. */
 :root[data-a11y-motion] {
   scroll-behavior: auto !important;
 }
@@ -1243,11 +1168,6 @@ html {
   transition: none !important;
 }
 
-/* =============================================================================
-   Loading animation
-   ============================================================================= */
-
-/* Scanning line, used on loaders to suggest a diagnostic in progress. */
 @keyframes scan {
   0% {
     transform: translateY(-100%);
@@ -1257,14 +1177,12 @@ html {
   }
 }
 
-/* Fan blade rotation for the loading indicator. */
 @keyframes spin-slow {
   to {
     rotate: 360deg;
   }
 }
 
-/* A pulse that travels along a trace, for the circuit loader. */
 @keyframes trace-pulse {
   0%,
   100% {
@@ -1287,8 +1205,6 @@ html {
   }
 }
 
-/* Horizontal scroll container used by the sliders. Snap points make a swipe
-   land on a card rather than between two. */
 .snap-row {
   scroll-snap-type: x mandatory;
   scroll-padding-inline: 1rem;
@@ -1297,15 +1213,6 @@ html {
   scroll-snap-align: start;
 }
 
-/* =============================================================================
-   Support placements and the installable app
-
-   The footer's support block, the header's support cell with its sheet, the
-   support section at the end of the mobile menu, the footer install button
-   and the update notice of public/pwa.js. They are written outside the
-   Tailwind layers, so the hidden state of the install button cannot be
-   undone by a utility class.
-   ============================================================================= */
 .support-links {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
@@ -1598,7 +1505,6 @@ html[data-pwa] .footer-install {
   color: var(--text-on-brand);
 }
 
-/* On a phone the notice is two rows: the words with the close button, then the action over the full width. */
 @media (max-width: 34rem) {
   .pwa-toast {
     display: grid;

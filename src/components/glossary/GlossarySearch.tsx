@@ -1,3 +1,9 @@
+/* GlossarySearch: Filterable glossary. The full list is rendered server-side and filtered here, so the terms are
+   in the HTML for search engines and for anyone without JavaScript — the filter is an enhancement rather than
+   the only way to reach the content. `useDeferredValue` keeps typing responsive: React renders the filtered
+   list at a lower priority, so the input never lags behind the keystrokes even as the list re-renders.
+   The count is announced so a screen reader learns how the filter changed the list without having to walk
+   through it. */
 'use client';
 
 import { useDeferredValue, useId, useMemo, useState } from 'react';
@@ -8,17 +14,6 @@ import type { Locale } from '@/i18n/config';
 import { glossary } from '@/lib/knowledge';
 import { t } from '@/lib/utils';
 
-/**
- * Filterable glossary.
- *
- * The full list is rendered server-side and filtered here, so the terms are in
- * the HTML for search engines and for anyone without JavaScript — the filter
- * is an enhancement rather than the only way to reach the content.
- *
- * `useDeferredValue` keeps typing responsive: React renders the filtered list
- * at a lower priority, so the input never lags behind the keystrokes even as
- * the list re-renders.
- */
 export function GlossarySearch({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
   const inputId = useId();
@@ -59,8 +54,6 @@ export function GlossarySearch({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      {/* The count is announced so a screen reader learns how the filter
-          changed the list without having to walk through it. */}
       <p aria-live="polite" className="mb-4 text-sm text-text-muted">
         {dict.glossary.resultCount(results.length)}
       </p>

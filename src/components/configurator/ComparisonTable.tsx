@@ -1,3 +1,13 @@
+/* MAX_COMPARE: How many parts can be compared at once before the table stops being readable.
+   ComparisonTable: Side-by-side comparison for one category. Capped at three columns: beyond that the table
+   needs horizontal scrolling on most screens, and comparing things you cannot see at the same time defeats
+   the point of a comparison. Rows are chosen per category rather than shared, because the figures that decide
+   a graphics card and a power supply have almost nothing in common, and a shared schema would be mostly empty
+   cells.
+   initial: Part ids to pre-select, so a page can open on a useful comparison.
+   comparisonRows: Builds the comparison rows for whichever category is being compared. Price and tier are
+   shared because they apply to everything; the rest is per-category, so each table shows the figures that
+   actually distinguish the parts in it. */
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -13,20 +23,8 @@ import type { Part, PartCategory } from '@/lib/parts';
 import { partQuery } from '@/lib/shops';
 import { cn, t } from '@/lib/utils';
 
-/** How many parts can be compared at once before the table stops being readable. */
 const MAX_COMPARE = 3;
 
-/**
- * Side-by-side comparison for one category.
- *
- * Capped at three columns: beyond that the table needs horizontal scrolling on
- * most screens, and comparing things you cannot see at the same time defeats
- * the point of a comparison.
- *
- * Rows are chosen per category rather than shared, because the figures that
- * decide a graphics card and a power supply have almost nothing in common, and
- * a shared schema would be mostly empty cells.
- */
 export function ComparisonTable({
   category,
   locale,
@@ -34,7 +32,6 @@ export function ComparisonTable({
 }: {
   category: PartCategory;
   locale: Locale;
-  /** Part ids to pre-select, so a page can open on a useful comparison. */
   initial?: string[];
 }) {
   const dict = getDictionary(locale);
@@ -59,7 +56,6 @@ export function ComparisonTable({
 
   return (
     <div>
-      {/* ---- Choose what to compare ---- */}
       <fieldset className="mb-5">
         <legend className="mb-2 text-sm font-semibold text-text-primary">
           {dict.comparison.pick(MAX_COMPARE)}
@@ -95,7 +91,6 @@ export function ComparisonTable({
         </div>
       </fieldset>
 
-      {/* ---- The table ---- */}
       {chosen.length === 0 ? (
         <p className="text-sm text-text-secondary">{dict.comparison.empty}</p>
       ) : (
@@ -158,13 +153,6 @@ export function ComparisonTable({
 
 type Row = { label: string; values: React.ReactNode[] };
 
-/**
- * Builds the comparison rows for whichever category is being compared.
- *
- * Price and tier are shared because they apply to everything; the rest is
- * per-category, so each table shows the figures that actually distinguish the
- * parts in it.
- */
 function comparisonRows(
   parts: Part[],
   locale: Locale,

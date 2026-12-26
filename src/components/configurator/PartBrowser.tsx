@@ -1,3 +1,16 @@
+/* PartBrowser: Filterable catalogue of every component. The whole list is filtered in the browser rather than
+   paginated, because the catalogue is small enough that a reader benefits more from seeing everything at once
+   than from clicking through pages. `useDeferredValue` keeps typing responsive: React renders the filtered
+   list at a lower priority, so the input never lags behind keystrokes.
+   Sorting by the lower bound of the band rather than a midpoint: it is the number a reader compares when
+   asking "what can I afford".
+   A part with no price has no place on a price scale, so it goes last in either direction instead of leading
+   as the cheapest thing listed.
+   Announced, because the count changes with no focus movement.
+   A visual bar for the categories that have a comparable score. Bars are paired with the number, because a
+   bar alone cannot be read out.
+   ScoreBar: A relative performance bar. The numeric value sits beside the bar rather than being implied by
+   its width, so the information survives for anyone who cannot see the graphic. */
 'use client';
 
 import { useDeferredValue, useId, useMemo, useState } from 'react';
@@ -14,16 +27,6 @@ import { cn, t } from '@/lib/utils';
 
 type Sort = 'name' | 'price-asc' | 'price-desc';
 
-/**
- * Filterable catalogue of every component.
- *
- * The whole list is filtered in the browser rather than paginated, because the
- * catalogue is small enough that a reader benefits more from seeing everything
- * at once than from clicking through pages.
- *
- * `useDeferredValue` keeps typing responsive: React renders the filtered list at
- * a lower priority, so the input never lags behind keystrokes.
- */
 export function PartBrowser({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
   const searchId = useId();
@@ -49,11 +52,7 @@ export function PartBrowser({ locale }: { locale: Locale }) {
       );
     });
 
-    /* Sorting by the lower bound of the band rather than a midpoint: it is the
-       number a reader compares when asking "what can I afford". */
     return [...filtered].sort((a, b) => {
-      /* A part with no price has no place on a price scale, so it goes last
-         in either direction instead of leading as the cheapest thing listed. */
       if (sort !== 'name' && Boolean(a.price.unavailable) !== Boolean(b.price.unavailable)) {
         return a.price.unavailable ? 1 : -1;
       }
@@ -65,7 +64,6 @@ export function PartBrowser({ locale }: { locale: Locale }) {
 
   return (
     <div>
-      {/* ---- Filters ---- */}
       <div className="mb-6 grid gap-4 footprint p-4 md:p-5">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2">
@@ -119,7 +117,6 @@ export function PartBrowser({ locale }: { locale: Locale }) {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
-          {/* Announced, because the count changes with no focus movement. */}
           <p aria-live="polite" className="text-sm text-text-muted">
             {dict.parts.resultCount(results.length)}
           </p>
@@ -154,7 +151,6 @@ export function PartBrowser({ locale }: { locale: Locale }) {
 
       <PriceChecked locale={locale} className="mb-4" />
 
-      {/* ---- Results ---- */}
       {results.length === 0 ? (
         <p className="text-sm text-text-secondary">{dict.parts.noResults}</p>
       ) : (
@@ -230,8 +226,6 @@ function PartCard({ part, locale }: { part: Part; locale: Locale }) {
 
       <PartPriceDetails part={part} locale={locale} className="mt-3" />
 
-      {/* A visual bar for the categories that have a comparable score. Bars
-          are paired with the number, because a bar alone cannot be read out. */}
       {part.category === 'gpu' ? (
         <ScoreBar label={dict.parts.performance} value={part.performanceScore} />
       ) : null}
@@ -255,12 +249,6 @@ function PartCard({ part, locale }: { part: Part; locale: Locale }) {
   );
 }
 
-/**
- * A relative performance bar.
- *
- * The numeric value sits beside the bar rather than being implied by its width,
- * so the information survives for anyone who cannot see the graphic.
- */
 function ScoreBar({ label, value }: { label: string; value: number }) {
   return (
     <div className="mt-3">

@@ -1,11 +1,7 @@
+/* articles2026: Articles published in 2026. Split by year so the file does not grow without bound, and so an
+   archive page can load only the year it is showing. */
 import type { Article } from './types.ts';
 
-/**
- * Articles published in 2026.
- *
- * Split by year so the file does not grow without bound, and so an archive
- * page can load only the year it is showing.
- */
 export const articles2026: Article[] = [
   {
     slug: 'ile-naprawde-potrzeba-vram',

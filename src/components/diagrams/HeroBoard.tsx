@@ -1,26 +1,18 @@
+/* Net: The board on the home page. The drawing and the edge connector under it are one device: each gold finger
+   is a link, and a trace runs from it to the part it is about. Hovering or focusing either end lights the
+   whole net, which the stylesheet does with `:has()`, so none of this needs a script. The fingers are the
+   real links. The drawing is hidden from assistive technology, and its pointer targets repeat those links
+   with `tabIndex={-1}`, so nothing is announced twice or reached twice by keyboard. Designators are
+   universal, which is why the drawing carries no translated text.
+   fineTraces: Fine traces with no destination of their own, for the density of a real board: the memory bus,
+   the graphics lanes and the rear I/O. */
 import Link from 'next/link';
 import type { Locale } from '@/i18n/config';
 import { localePath } from '@/i18n/config';
 import { board, dimmSlots, rect, zones, type Box } from './boardLayout';
 
-/**
- * The board on the home page.
- *
- * The drawing and the edge connector under it are one device: each gold finger
- * is a link, and a trace runs from it to the part it is about. Hovering or
- * focusing either end lights the whole net, which the stylesheet does with
- * `:has()`, so none of this needs a script.
- *
- * The fingers are the real links. The drawing is hidden from assistive
- * technology, and its pointer targets repeat those links with `tabIndex={-1}`,
- * so nothing is announced twice or reached twice by keyboard.
- *
- * Designators are universal, which is why the drawing carries no translated text.
- */
-
 export type Net = 'cooling' | 'cpu' | 'storage' | 'gpu' | 'memory' | 'case' | 'psu';
 
-/* The board drawing is placed in the right part of a 1320 x 600 sheet. */
 const SCALE = 1.38;
 const OFFSET_X = 596;
 const OFFSET_Y = 8;
@@ -35,8 +27,6 @@ const traces: Record<Net, string[]> = {
   psu: ['M1226 600V596L1296 526V236L1278 218H1240L1229 209'],
 };
 
-/* Fine traces with no destination of their own, for the density of a real board:
-   the memory bus, the graphics lanes and the rear I/O. */
 const fineTraces = [
   'M904 96H1040',
   'M904 104H1040',
@@ -90,7 +80,6 @@ function Label({ x, y, children, end }: { x: number; y: number; children: string
   );
 }
 
-/* A pointer target that repeats a finger's link. */
 function Hit({ href, net, children }: { href: string; net: Net; children: React.ReactNode }) {
   return (
     <Link href={href} tabIndex={-1} prefetch={false} className={`bd-hit net-${net}`}>
@@ -135,7 +124,6 @@ export function HeroBoard({ locale, hrefs }: { locale: Locale; hrefs: Record<Net
       ))}
 
       <g transform={`translate(${OFFSET_X} ${OFFSET_Y}) scale(${SCALE})`}>
-        {/* The silkscreen outline of the ATX board, with its two real dimensions. */}
         <rect {...rect(board)} rx="3" className="bd-dim" strokeDasharray="6 4" />
         <path d="M10 2H510M10 -1V5M510 -1V5" className="bd-dim" />
         <Label x={260} y={0}>
@@ -273,7 +261,6 @@ export function HeroBoard({ locale, hrefs }: { locale: Locale; hrefs: Record<Net
         </Hit>
       </g>
 
-      {/* Fiducials: the marks an assembly machine aligns a board by. */}
       {[
         [572, 34],
         [1296, 576],
