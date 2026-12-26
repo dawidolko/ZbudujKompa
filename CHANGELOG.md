@@ -3,7 +3,9 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.1.2] - 2026-12-26
+
+New pictures for shared links.
 
 - Shared links have a new picture: the page itself above a band with the logo, the name and the address.
 
