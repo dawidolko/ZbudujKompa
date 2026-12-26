@@ -46,7 +46,7 @@ export const site = {
 } as const;
 
 export const contact = {
-  email: 'dawid_olko@outlook.com',
+  email: 'contact@dawidolko.pl',
   portfolio: 'https://dawidolko.pl',
   workstation: 'https://workstation.dawidolko.pl',
   instagram: 'https://instagram.com/dawid_olko',
