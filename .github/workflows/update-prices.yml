@@ -4,10 +4,17 @@ on:
   schedule:
     # The 3rd and the 17th: at most 17 days between runs, so a part has to miss
     # two refreshes in a row before it reaches the 45-day limit. A run spends at
-    # most 60 searches, oldest checks first, and never more than the account has
+    # most 90 searches, oldest checks first, and never more than the account has
     # left minus a reserve, so the free plan's 250 a month is never reached.
+    # Started by hand on another branch, it saves the prices to that branch and
+    # does not deploy, so new matching can be tried before it is merged.
     - cron: '17 4 3,17 * *'
   workflow_dispatch:
+    inputs:
+      searches:
+        description: 'Most searches to spend (empty: the usual limit)'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -21,7 +28,7 @@ jobs:
   update:
     name: Refresh prices
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
     env:
       SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
     steps:
@@ -49,7 +56,19 @@ jobs:
         id: refresh
         if: steps.key.outputs.present == 'true'
         continue-on-error: true
+        env:
+          PRICE_MAX_SEARCHES: ${{ inputs.searches }}
+          PRICE_RESPONSES_DIR: price-responses
         run: node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/update-prices.mjs
+
+      - name: Keep the offers that were read
+        if: steps.key.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: price-responses
+          path: price-responses
+          if-no-files-found: ignore
+          retention-days: 30
 
       # Eurostat needs no key, so this runs on every schedule.
       - name: Refresh the electricity price
@@ -60,9 +79,8 @@ jobs:
       - name: Format the data modules
         run: npx prettier --write src/lib/parts/prices.ts src/lib/energy-price.ts
 
-      - name: Commit and deploy
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Commit
+        id: commit
         run: |
           if git diff --quiet -- src/lib/parts/prices.ts src/lib/energy-price.ts; then
             echo "No value changed."
@@ -72,9 +90,25 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/lib/parts/prices.ts src/lib/energy-price.ts
           git commit -m "chore: refresh part and electricity prices"
-          git pull --rebase origin main
-          git push origin HEAD:main
-          gh workflow run deploy.yml --ref main
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # GitHub sometimes answers the start with an error 500, so it is tried again.
+      - name: Start the deployment
+        if: steps.commit.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if gh workflow run deploy.yml --ref main; then
+              exit 0
+            fi
+            echo "::warning::Attempt $attempt to start the deployment failed."
+            if [ "$attempt" -lt 5 ]; then sleep $((attempt * 20)); fi
+          done
+          echo "::error::The new prices are saved, but the deployment could not be started."
+          exit 1
 
       - name: Fail when a refresh failed
         if: steps.refresh.outcome == 'failure' || steps.energy.outcome == 'failure'

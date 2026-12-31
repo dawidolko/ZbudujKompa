@@ -22,8 +22,11 @@ import {
   matchesPart,
   median,
   normaliseTitle,
+  mergeOffers,
   mergeRefresh,
   planQueue,
+  productCandidates,
+  productOffers,
   refusalReason,
   rejectOutliers,
   renderPricesModule,
@@ -552,6 +555,133 @@ report(
   'a processor search has no category word',
 );
 
+console.log('\nProduct pages');
+
+const listed = (title, price, more = {}) => ({
+  title,
+  source: 'RTV Euro AGD',
+  price: `${price},00 zł`,
+  extracted_price: price,
+  immersive_product_page_token: title,
+  ...more,
+});
+const storeRow = (name, title, price, stock = 'W magazynie, online') => ({
+  name,
+  title,
+  price: `${price},00 zł`,
+  extracted_price: price,
+  link: `https://${name.toLowerCase()}/p?id=1&utm_source=free&srsltid=abc`,
+  details_and_offers: [stock, 'Bezpłatna dostawa'],
+});
+const tomahawk = queryFor('z890-tomahawk');
+const board = 'MSI MAG Z890 TOMAHAWK WIFI Płyta główna';
+const searchPage = {
+  shopping_results: [
+    listed('MSI PRO Z890-A WIFI Płyta główna', 1620),
+    listed('MSI MAG Z890 TOMAHAWK WIFI II', 1931, { multiple_sources: true }),
+    listed(board, 2228),
+    listed(board, 1450, { multiple_sources: true }),
+  ],
+};
+const soldOut = 'Asortyment niedostępny online';
+const boardPage = (stock) => ({
+  product_results: {
+    stores: [
+      storeRow('Komputronik.pl', 'Msi Mag Z890 Tomahawk Wifi', 1459, stock),
+      storeRow('kakto.pl', 'MSI Płyta główna MAG Z890 TOMAHAWK WIFI s1851 4DDR5 ATX', 1380, stock),
+      storeRow('Alsen', 'MSI Płyta główna MAG Z890 TOMAHAWK WIFI s1851 4DDR5 ATX', 1367),
+      storeRow('IwoComputers', 'Powystawowy MSI MAG Z890 Tomahawk WiFi', 1077),
+      storeRow('Microless.com', 'MSI MAG Z890 Tomahawk WIFI', 1300),
+      storeRow('Ceneo.pl', 'Msi Mag Z890 Tomahawk Wifi', 1367),
+      storeRow('Inny', 'MSI MAG Z890 TOMAHAWK MAX WIFI', 1400),
+    ],
+  },
+});
+report(
+  productCandidates(searchPage, tomahawk, { min: 1269, max: 1401 })
+    .slice(0, 2)
+    .every(({ title }) => title === board) &&
+    productCandidates(searchPage, tomahawk, { min: 1269, max: 1401 })[0].order === 3,
+  'the page opened first is the part itself, near its last price',
+  'another product would have been opened first',
+);
+report(
+  productCandidates(
+    {
+      shopping_results: [listed('Crucial Pamięć DDR5 Pro 5600', 1400), listed('Crucial T705', 900)],
+    },
+    queryFor('crucial-32-5600'),
+  ).length === 1,
+  'a title cut short is still worth opening, another product of the brand is not',
+  'the choice of a shortened title is wrong',
+);
+report(
+  bandFromResponse(searchPage, tomahawk) === null &&
+    JSON.stringify(
+      Object.entries(bandFromResponse(searchPage, tomahawk, 3, [boardPage()])).slice(0, 2),
+    ) === '[["min",1367],["max",1380]]',
+  'the shops of a product page complete the band; used, foreign, compared and other offers do not',
+  `the band was ${JSON.stringify(bandFromResponse(searchPage, tomahawk, 3, [boardPage()]))}`,
+);
+report(
+  productOffers(boardPage()).length === 4 && productOffers(boardPage(soldOut)).length === 2,
+  'an offer that is not in stock is left out',
+  'the stock mark of a shop was misread',
+);
+report(
+  productOffers(boardPage())[0].url === 'https://komputronik.pl/p?id=1',
+  'a link to a shop carries no tracking',
+  `the link was ${productOffers(boardPage())[0].url}`,
+);
+report(
+  mergeOffers([
+    { source: 'x-kom.pl', price: 120 },
+    { source: 'X-kom.pl', price: 100 },
+    { source: 'Morele.net', price: 110 },
+  ]).length === 2,
+  'a shop listed twice counts once',
+  'one shop was counted as two',
+);
+report(
+  refuses('990-evo-plus-2tb', ['990 Evo Plus 1tb 2tb M. 2 2280 Pcie4 Nvme Internal Gaming SSD']) &&
+    accepts('990-evo-plus-2tb', ['Samsung 990 EVO Plus 2TB M.2 1200 TBW']) &&
+    refuses('o11-dynamic-evo', ['Lian Li O11 Dynamic EVO Top I/O Panel']) &&
+    accepts('liquid-freezer-iii-360', ['Chłodzenie ARCTIC Liquid Freezer III Black 360mm']) &&
+    accepts('focus-gx-850', ['Seasonic Focus GX-850']),
+  'listings of several sizes and accessories are refused, the other spellings are not',
+  'a title from the 2026-12-17 run is read wrong',
+);
+
+report(
+  !isNewPolishOffer({ title: 'Chłodzenie NZXT Kraken 360 RGB (U)', source: 'Sklep' }) &&
+    !isNewPolishOffer({ title: 'Acer Radeon RX 7600', source: 'rightdeal.sk' }) &&
+    !isNewPolishOffer({ title: 'Crucial T705 2TB', source: 'ovolt.eu' }) &&
+    isNewPolishOffer({ title: 'Crucial T705 2TB', source: 'Morele.net' }),
+  'a used unit marked (U), a shop abroad and a shop with old prices are left out',
+  'an offer that is no Polish shelf price got through',
+);
+const longAgo = {
+  drive: { min: 2403, max: 2403, tier: 'flagship', checkedAt: '2026-11-06', sources: [] },
+};
+const renewed = (shops, readOn) =>
+  mergeRefresh(
+    longAgo,
+    [{ id: 'drive', readOn, band: { min: 1499, max: 1936, sources: [], shops } }],
+    {
+      today: readOn,
+      tierFor: (_, tier) => tier,
+      isExpired: (r, on) => isPriceStale(r.checkedAt, Date.parse(on)),
+    },
+  );
+report(
+  renewed(8, '2026-12-31').next.drive.max === 1936 &&
+    !('shops' in renewed(8, '2026-12-31').next.drive) &&
+    renewed(4, '2026-12-31').held.length === 1 &&
+    renewed(8, '2026-11-20').held.length === 1,
+  'an expired price does not hold back a new one that five shops agree on',
+  'the old price was used wrongly as a measure',
+);
+
 console.log('\nPrice labels');
 
 report(
@@ -658,6 +788,13 @@ report(
     planQueue(planRecords, planQueries, { cap: 10, searchesLeft: 0 }).queue.length === 0,
   'a run never touches the reserve, so the monthly cap is never reached',
   'a run would have spent the reserve or gone past the cap',
+);
+
+report(
+  plannedIds(planQueue(planRecords, planQueries, { cap: 10, checkedBefore: '2026-11-21' })) ===
+    'older,old,gone',
+  'a price checked recently is left alone, an unpriced part is not',
+  'a recent price would have been searched for again',
 );
 
 console.log('\nPrice tiers');

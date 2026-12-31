@@ -43,6 +43,8 @@ A PC you can put together in 3D.
 
 ### Fixed
 
+- Prices are found for more parts. When the shop search names too few shops, the refresh also reads the product page, which lists every shop with its full title.
+- Listings that name several drive sizes, accessories for a case, price comparison sites and offers out of stock no longer count as a price of the part.
 - The front panel drawing showed both LEDs in the top row and both buttons below.
   On a real board the power LED and the power button share the top row, and the
   drive LED and reset share the bottom one.
