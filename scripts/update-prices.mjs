@@ -193,11 +193,13 @@ async function searchesLeft() {
 const categoryOf = new Map(allParts.map((part) => [part.id, part.category]));
 
 const left = REPLAY_DIR ? null : await searchesLeft();
-console.log(
-  left === null
-    ? `Could not read the searches left; spending at most ${MAX_SEARCHES}.`
-    : `The account has ${left} searches left this month; spending at most ${MAX_SEARCHES}.`,
-);
+if (REPLAY_DIR) console.log(`Reading the answers saved in ${REPLAY_DIR}; nothing is searched.`);
+else
+  console.log(
+    left === null
+      ? `Could not read the searches left; spending at most ${MAX_SEARCHES}.`
+      : `The account has ${left} searches left this month; spending at most ${MAX_SEARCHES}.`,
+  );
 
 const checkedBefore = new Date(Date.now() - MIN_DAYS_BETWEEN_CHECKS * 86_400_000)
   .toISOString()

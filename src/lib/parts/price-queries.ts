@@ -27,6 +27,8 @@ export type PriceQuery = {
 const mhz = (speed: number) => [`${speed}`, `${speed}MHz`, `${speed}MT/s`];
 const cl = (latency: number) => [`CL${latency}`, `C${latency}`];
 
+const mm = (size: number) => [`${size}`, `${size} mm`];
+
 const tb = (size: number): Term[] => [
   `${size} TB`,
   `${size * 1000} GB`,
@@ -69,7 +71,11 @@ export const priceQueries: Record<string, PriceQuery> = {
   'x870e-tomahawk': { q: 'MSI MAG X870E TOMAHAWK WIFI', must: ['X870E', 'TOMAHAWK'], not: ['MAX'] },
   'b650i-lightning': { q: 'ASRock B650I Lightning WiFi', must: ['B650I', 'Lightning'] },
   'b550-a-pro': { q: 'MSI B550-A PRO', must: ['B550 A', 'PRO'] },
-  'z890-tomahawk': { q: 'MSI MAG Z890 TOMAHAWK WIFI', must: ['Z890', 'TOMAHAWK'] },
+  'z890-tomahawk': {
+    q: 'MSI MAG Z890 TOMAHAWK WIFI',
+    must: ['Z890', 'TOMAHAWK'],
+    not: ['MAX', 'II'],
+  },
   'b860m-pro': { q: 'MSI PRO B860M-A WIFI', must: ['B860M A', 'WIFI'], not: ['DDR4'] },
   'prime-b760m-a': {
     q: 'ASUS PRIME B760M-A',
@@ -162,7 +168,7 @@ export const priceQueries: Record<string, PriceQuery> = {
   },
   'pure-power-12m-650': { q: 'be quiet! Pure Power 12 M 650W', must: ['Pure Power 12 M', '650W'] },
   'pure-power-12m-750': { q: 'be quiet! Pure Power 12 M 750W', must: ['Pure Power 12 M', '750W'] },
-  'focus-gx-850': { q: 'Seasonic Focus GX-850', must: ['Focus', 'GX', '850W'] },
+  'focus-gx-850': { q: 'Seasonic Focus GX-850', must: ['Focus', ['GX 850', 'GX 850W']] },
   'prime-tx-1000': { q: 'Seasonic PRIME TX-1000', must: ['PRIME', 'TX', '1000W'] },
   sf750: { q: 'Corsair SF750', must: ['Corsair', ['SF750', 'SF 750W', 'SF-750']] },
   rm850x: { q: 'Corsair RM850x', must: ['RM850x'], not: ['SHIFT'] },
@@ -208,17 +214,17 @@ export const priceQueries: Record<string, PriceQuery> = {
   'nh-l12s': { q: 'Noctua NH-L12S', must: ['NH L12S'] },
   'liquid-freezer-iii-240': {
     q: 'Arctic Liquid Freezer III 240',
-    must: ['Liquid Freezer III 240'],
+    must: ['Liquid Freezer III', mm(240)],
     not: ['Pro'],
   },
   'liquid-freezer-iii-pro-360': {
     q: 'Arctic Liquid Freezer III Pro 360',
-    must: ['Liquid Freezer III Pro 360'],
+    must: ['Liquid Freezer III Pro', mm(360)],
     not: ['ARGB', 'White'],
   },
   'liquid-freezer-iii-360': {
     q: 'Arctic Liquid Freezer III 360',
-    must: ['Liquid Freezer III 360'],
+    must: ['Liquid Freezer III', mm(360)],
     not: ['Pro'],
   },
   'phantom-spirit-120': {
@@ -227,10 +233,14 @@ export const priceQueries: Record<string, PriceQuery> = {
   },
   'nh-u12a': { q: 'Noctua NH-U12A', must: ['NH U12A'] },
   ak620: { q: 'DeepCool AK620 Digital', must: ['AK620 Digital'], not: ['Pro', 'SE'] },
-  'kraken-360': { q: 'NZXT Kraken 360 RGB', must: ['Kraken 360 RGB'], not: ['Elite', 'Plus'] },
+  'kraken-360': {
+    q: 'NZXT Kraken 360 RGB',
+    must: ['Kraken', mm(360), 'RGB'],
+    not: ['Elite', 'Plus'],
+  },
   'liquid-freezer-iii-420': {
     q: 'Arctic Liquid Freezer III 420',
-    must: ['Liquid Freezer III 420'],
+    must: ['Liquid Freezer III', mm(420)],
     not: ['Pro'],
   },
   'stock-wraith': { q: 'AMD Wraith Stealth', must: ['Wraith Stealth'] },

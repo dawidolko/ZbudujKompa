@@ -28,7 +28,7 @@ jobs:
   update:
     name: Refresh prices
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
     env:
       SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
     steps:

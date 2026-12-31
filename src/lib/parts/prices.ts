@@ -465,21 +465,21 @@ export const priceRecords: Record<string, PriceRecord> = {
   },
   'z890-tomahawk': {
     min: 1041,
-    max: 1519,
+    max: 1459,
     tier: 'high',
     checkedAt: '2026-12-31',
     sources: [
       {
-        label: 'Madman Gaming',
-        url: 'https://madmangaming.pl/podzespoly/pyta-gwna/intel-z890-ddr5-wifi-7-bluetooth/msi-mag-z890-tomahawk-wifi-fkbp5d9xso/?srsltid=AY6E961Qlk9_qMtwbZn319LbXT2Wa9-D831rGsfXyZ-D1kYrw_Og92XONpA',
-      },
-      {
-        label: 'balta.pl',
-        url: 'https://balta.pl/produkt/plyta-socket-lga1851-msi-mag-z890-tomahawk-wifi/?srsltid=AY6E96186ewyGnyoO8RAiKDe9cna5Cdw8KRtvVvHW1t2-tnTwp2dFF0Ov3s',
-      },
-      {
         label: 'Komputronik.pl',
         url: 'https://www.komputronik.pl/product/929496/plyta-glowna-msi-mag-z890-tomahawk-wifi.html',
+      },
+      {
+        label: 'Madman Gaming',
+        url: 'https://madmangaming.pl/podzespoly/pyta-gwna/intel-z890-ddr5-wifi-7-bluetooth/msi-mag-z890-tomahawk-wifi-fkbp5d9xso/',
+      },
+      {
+        label: 'kakto.pl',
+        url: 'https://www.kakto.pl/msi-plyta-glowna-mag-z890-tomahawk-wifi-s1851-4ddr5-atx',
       },
     ],
   },
@@ -494,12 +494,12 @@ export const priceRecords: Record<string, PriceRecord> = {
         url: 'https://www.google.pl/search?ibp=oshop&q=MSI PRO B860M-A WIFI&prds=catalogid:3502769038790243764,productid:9520761075951910060,headlineOfferDocid:4966107341924290320,imageDocid:1896961800934897528,rds:PC_4450592184274429151|PROD_PC_4450592184274429151,gpcid:4450592184274429151,mid:576462563958742152,pvt:hg&hl=pl&gl=pl&udm=28',
       },
       {
-        label: 'Ceneo.pl',
-        url: 'https://www.ceneo.pl/179529069?fto=560124222&utm_source=free_listing&utm_medium=organic&srsltid=AY6E963JddjNciWQgJoe7H6dEcNQnAZV8uZguCw7V18jQG1rHyfdx_BfoHk',
+        label: 'Electro.pl',
+        url: 'https://www.electro.pl/komputery-i-tablety/podzespoly-komputerowe/plyty-glowne/plyta-glowna-msi-pro-b860m-a-wifi',
       },
       {
-        label: 'Electro.pl',
-        url: 'https://www.electro.pl/komputery-i-tablety/podzespoly-komputerowe/plyty-glowne/plyta-glowna-msi-pro-b860m-a-wifi?srsltid=AY6E9612T6lRybpU7G-zEK6L6RHGyVWDPBDgrfjmuL58luA2Bmo27D0nYLE',
+        label: 'Avans',
+        url: 'https://www.avans.pl/komputery-i-tablety/podzespoly-komputerowe/plyty-glowne/plyta-glowna-msi-pro-b860m-a-wifi',
       },
     ],
   },

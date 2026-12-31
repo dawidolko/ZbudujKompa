@@ -24,6 +24,9 @@
  * computer, a bundle, a second- hand listing or another model. The part keeps its previous record, date
  * included, and the run log names it so a person can check it by hand.
  * FOREIGN_MARKETPLACES: Marketplaces that ship from abroad, so the price is not a Polish shelf price.
+ * PRICE_COMPARISONS: They repeat the price of a shop, so they are not one more opinion about it.
+ * SOLD_OUT: How a product page marks an offer that cannot be ordered online at the moment.
+ * SEVERAL_SIZES: A drive listing that names two sizes ("1tb 2tb 4tb") shows the price of the smallest.
  * normaliseTitle: One spelling for the many ways shops write the same title: lower case, no Polish diacritics
  * ("Płyta" and "plyta" are the same word), "Wi-Fi" as "wifi", dashes as hyphens, a decimal comma as a dot,
  * and slashes, other commas, brackets and the like as spaces, so "32GB/5600" reads as two tokens. Dots stay,
@@ -58,7 +61,8 @@
  * averaging them, so a band only ever holds a price that a shop actually displayed.
  * bandFromResponse: Turns a response into a band for one part, or null when too few offers survive. A null
  * keeps the previous record rather than publishing a guess. The band runs from the lowest credible offer to
- * the median, which is the same meaning the hand-checked figures have: lowest sensible and typical. Every
+ * the median, which is the same meaning the hand-checked figures have: lowest sensible and typical. The
+ * band prefers offers that can be ordered now and falls back on all of them when those are too few. Every
  * record needs at least one https source, so when no offer carries a usable link the band points at the
  * Google Shopping search it came from.
  * describeMiss: Why a response gave no band, as one log line: how many results came back, how many were new
@@ -131,6 +135,8 @@ const WHOLE_MACHINES = [
 
 const MEMORY_OR_DRIVE_SIZE = /\d\s*(?:gb|tb)(?![a-z0-9])/;
 
+const SEVERAL_SIZES = /(?<![\d.])(\d+) ?tb(?![a-z]).* (?!\1 ?tb)\d+ ?tb(?![a-z])/;
+
 export const CATEGORY_NOT = {
   cpu: [
     'RTX',
@@ -148,14 +154,28 @@ export const CATEGORY_NOT = {
   gpu: ['Ryzen', 'Core i3', 'Core i5', 'Core i7', 'Core i9', 'Core Ultra', 'SSD', 'Windows'],
   motherboard: ['RTX', 'GeForce', 'zestaw'],
   psu: ['obudowa', 'RTX', 'GeForce'],
-  case: ['zasilacz', 'RTX', 'GeForce', 'Ryzen'],
+  storage: [SEVERAL_SIZES],
+  case: ['zasilacz', 'RTX', 'GeForce', 'Ryzen', 'I/O Panel', 'I/O Kit', 'riser', 'uchwyt', 'filtr'],
   cooler: ['Ryzen', 'Core i5', 'Core i7', 'Core Ultra'],
 };
 
 const MAX_STEP_UP = 1.4;
 const MAX_STEP_DOWN = 0.7;
 
-const FOREIGN_MARKETPLACES = ['ebay', 'aliexpress', 'temu', 'alibaba', 'wish'];
+const FOREIGN_MARKETPLACES = [
+  'ebay',
+  'aliexpress',
+  'temu',
+  'alibaba',
+  'wish',
+  'microless',
+  'ubuy',
+  'desertcart',
+];
+
+const PRICE_COMPARISONS = ['ceneo', 'skapiec'];
+
+const SOLD_OUT = /niedostepn|brak w magazynie/;
 
 export function normaliseTitle(text) {
   return String(text ?? '')
@@ -228,13 +248,24 @@ function readResult(result) {
 
 const isUsable = (offer, query) => isNewPolishOffer(offer) && matchesPart(offer.title, query);
 
+function withoutTracking(address) {
+  if (!URL.canParse(address)) return address;
+  const url = new URL(address);
+  for (const key of [...url.searchParams.keys()]) {
+    if (/^(?:utm_|srsltid$|gclid$)/.test(key)) url.searchParams.delete(key);
+  }
+  return url.toString();
+}
+
 export function productOffers(response) {
   const stores = response?.product_results?.stores;
   return (Array.isArray(stores) ? stores : []).flatMap((store) => {
     const { offer } = readResult({ ...store, source: store?.name });
     if (!offer) return [];
     const notes = [...(store.tags ?? []), ...(store.details_and_offers ?? [])].join(' ');
-    return isNewPolishOffer({ ...offer, title: `${offer.title} ${notes}` }) ? [offer] : [];
+    if (!isNewPolishOffer({ ...offer, title: `${offer.title} ${notes}` })) return [];
+    const soldOut = SOLD_OUT.test(normaliseTitle(notes));
+    return [{ ...offer, url: withoutTracking(offer.url), soldOut }];
   });
 }
 
@@ -285,7 +316,7 @@ export function isNewPolishOffer(offer) {
   const title = offer.title.toLowerCase();
   const source = offer.source.toLowerCase();
   if (CONDITION_WORDS.some((word) => title.includes(word))) return false;
-  return !FOREIGN_MARKETPLACES.some((name) => source.includes(name));
+  return ![...FOREIGN_MARKETPLACES, ...PRICE_COMPARISONS].some((name) => source.includes(name));
 }
 
 export function median(values) {
@@ -303,7 +334,9 @@ export function rejectOutliers(offers) {
 
 export function bandFromResponse(response, query, minOffers = MIN_OFFERS, products = []) {
   const found = [...extractOffers(response), ...products.flatMap(productOffers)];
-  const offers = mergeOffers(rejectOutliers(found.filter((offer) => isUsable(offer, query))));
+  const credible = rejectOutliers(found.filter((offer) => isUsable(offer, query)));
+  const inStock = mergeOffers(credible.filter((offer) => !offer.soldOut));
+  const offers = inStock.length >= minOffers ? inStock : mergeOffers(credible);
   if (offers.length < minOffers) return null;
 
   const prices = offers.map((offer) => offer.price);
