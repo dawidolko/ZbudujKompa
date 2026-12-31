@@ -7,6 +7,10 @@
  * MAX_SEARCHES_PER_RUN: The free plan has 250 searches a month. A run spends at most this many, oldest checks
  * first, so two scheduled runs and a few manual ones stay inside the plan. Every priced part is still checked
  * well within the 45-day age limit.
+ * PRODUCT_PAGES_PER_PART: How many product pages one part may open when the search page alone gives too few
+ * offers. Each page costs one search.
+ * MIN_DAYS_BETWEEN_CHECKS: A price confirmed this recently is not searched for again, so a run soon after a
+ * manual one leaves the month's searches for the next.
  * CONDITION_WORDS: Second-hand or damaged stock, which would drag a retail band down.
  * MEMORY_OR_DRIVE_SIZE: A size in gigabytes or terabytes, such as "32GB", "2x16 GB" or "1TB". A processor's
  * cache is given in megabytes, so a processor title that states one lists the memory or the drive of a whole
@@ -40,6 +44,16 @@
  * the number is missing, the number is read from the label. Google marks second-hand listings with
  * `second_hand_condition`, which is a surer sign than any word in the title. The link falls back to `link`
  * when a result carries no `product_link`.
+ * productOffers: The shops a product page lists. A search result names one shop per product, the product page
+ * names all of them, each with its own title, price and a link to the shop. A used or refurbished offer is
+ * marked in the shop's tags or details.
+ * productCandidates: The search results worth opening, best first. A result that already matches the part
+ * comes first. Google often shortens a title until the size or the speed is gone ("Crucial Pamięć DDR5 Pro
+ * 5600"), so a result that names the part's first term and half of the rest is worth opening as well: its
+ * shops state full titles, and each of them still has to match. Among equals, a result near the last
+ * confirmed price goes first, because that is the part and not an accessory for it.
+ * mergeOffers: Offers of the search page and of the product pages, one per shop: the cheapest. The same shop
+ * twice is one opinion about the price, not two.
  * median: The middle value. With an even count this takes the lower of the two middle values rather than
  * averaging them, so a band only ever holds a price that a shop actually displayed.
  * bandFromResponse: Turns a response into a band for one part, or null when too few offers survive. A null
@@ -59,7 +73,7 @@
  * matches. A previous figure of zero (a part that comes free in the box) gives nothing to compare with on
  * that end.
  * bandsDiffer: True when a refresh changed a number, which is what is worth a commit.
- * mergeRefresh: Applies a run to the records. `outcomes` holds one { id, band } per part the run got an
+ * mergeRefresh: Applies a run to the records. `outcomes` holds one { id, band, readOn } per part the run got an
  * answer for, with a null band where too few offers survived: that part keeps its record, date included, so
  * it ages out rather than being refreshed on no evidence. A band that moves a confirmed price too far is held
  * the same way and listed in `held`. A part with no price comes back on a band, and the tier follows the new
@@ -67,7 +81,8 @@
  * planQueue: Picks the parts one run searches. Priced parts come first, the oldest check first, so the prices
  * closest to the age limit are refreshed before anything else; parts with no price follow. The run never
  * spends more than the account has left, less a reserve, so the plan's monthly cap is never reached.
- * `searchesLeft` is null when the account could not be read: the cap still holds.
+ * `searchesLeft` is null when the account could not be read: the cap still holds. A price checked on
+ * `checkedBefore` or later is left alone. `allowance` is what the run may spend in all, product pages included.
  * refusalReason: Why a run must not be written, or null when it may. Only a run that refreshed nothing is
  * thrown away. A part that missed keeps its previous record and date either way, and a part that got a band
  * passed the offer count and jump checks, so keeping the parts that did refresh cannot overwrite good data.
@@ -80,7 +95,11 @@ export const RESTORE_MIN_OFFERS = 5;
 
 const MIN_REFRESHED_SHARE = 0.5;
 
-export const MAX_SEARCHES_PER_RUN = 60;
+export const MAX_SEARCHES_PER_RUN = 90;
+
+export const PRODUCT_PAGES_PER_PART = 2;
+
+export const MIN_DAYS_BETWEEN_CHECKS = 10;
 
 export const SEARCH_RESERVE = 5;
 
@@ -207,6 +226,51 @@ function readResult(result) {
   };
 }
 
+const isUsable = (offer, query) => isNewPolishOffer(offer) && matchesPart(offer.title, query);
+
+export function productOffers(response) {
+  const stores = response?.product_results?.stores;
+  return (Array.isArray(stores) ? stores : []).flatMap((store) => {
+    const { offer } = readResult({ ...store, source: store?.name });
+    if (!offer) return [];
+    const notes = [...(store.tags ?? []), ...(store.details_and_offers ?? [])].join(' ');
+    return isNewPolishOffer({ ...offer, title: `${offer.title} ${notes}` }) ? [offer] : [];
+  });
+}
+
+export function productCandidates(response, query, previous) {
+  const near = (price) =>
+    previous?.min > 0 &&
+    price >= previous.min * MAX_STEP_DOWN &&
+    price <= previous.max * MAX_STEP_UP;
+  return resultsOf(response)
+    .flatMap((result, order) => {
+      const { offer } = readResult(result ?? {});
+      const token = result?.immersive_product_page_token;
+      if (!offer || !token || !isNewPolishOffer(offer)) return [];
+      if (!matchesPart(offer.title, { not: query.not })) return [];
+      const present = query.must.map((entry) => matchesPart(offer.title, { must: [entry] }));
+      const share = present.filter(Boolean).length / present.length;
+      if (!present[0] || share < 0.5) return [];
+      const rank = [share === 1, near(offer.price), Boolean(result.multiple_sources), share];
+      return [{ token, title: offer.title, order, rank: rank.map(Number) }];
+    })
+    .sort((a, b) => {
+      const at = a.rank.findIndex((value, index) => value !== b.rank[index]);
+      return at < 0 ? a.order - b.order : b.rank[at] - a.rank[at];
+    });
+}
+
+export function mergeOffers(offers) {
+  const cheapest = new Map();
+  for (const offer of offers) {
+    const shop = offer.source.toLowerCase().trim() || offer.url;
+    const known = cheapest.get(shop);
+    if (!known || offer.price < known.price) cheapest.set(shop, offer);
+  }
+  return [...cheapest.values()];
+}
+
 const resultsOf = (response) =>
   Array.isArray(response?.shopping_results) ? response.shopping_results : [];
 
@@ -237,11 +301,9 @@ export function rejectOutliers(offers) {
   );
 }
 
-export function bandFromResponse(response, query, minOffers = MIN_OFFERS) {
-  const matching = extractOffers(response)
-    .filter(isNewPolishOffer)
-    .filter((offer) => matchesPart(offer.title, query));
-  const offers = rejectOutliers(matching);
+export function bandFromResponse(response, query, minOffers = MIN_OFFERS, products = []) {
+  const found = [...extractOffers(response), ...products.flatMap(productOffers)];
+  const offers = mergeOffers(rejectOutliers(found.filter((offer) => isUsable(offer, query))));
   if (offers.length < minOffers) return null;
 
   const prices = offers.map((offer) => offer.price);
@@ -256,11 +318,12 @@ export function bandFromResponse(response, query, minOffers = MIN_OFFERS) {
   return { min: Math.round(Math.min(...prices)), max: Math.round(typical), sources };
 }
 
-export function describeMiss(response, query) {
+export function describeMiss(response, query, products = []) {
   const results = resultsOf(response);
   const read = results.map((result) => readResult(result ?? {}));
   const priced = read.flatMap(({ offer }) => (offer ? [offer] : []));
-  const offers = priced.filter(isNewPolishOffer);
+  const stores = products.flatMap(productOffers);
+  const offers = [...priced.filter(isNewPolishOffer), ...stores];
   const matching = offers.filter((offer) => matchesPart(offer.title, query));
   const kept = rejectOutliers(matching);
 
@@ -269,7 +332,7 @@ export function describeMiss(response, query) {
     ['other currency', count('currency')],
     ['no price', count('price')],
     ['second-hand', count('second-hand')],
-    ['used or foreign', priced.length - offers.length],
+    ['used or foreign', priced.length + stores.length - offers.length],
   ]
     .filter(([, n]) => n > 0)
     .map(([name, n]) => `${n} ${name}`);
@@ -291,7 +354,8 @@ export function describeMiss(response, query) {
     .join(', ');
   return (
     `${results.length} results, ${offers.length} new in zł, ${matching.length} matching` +
-    `, ${kept.length} after outliers` +
+    `, ${mergeOffers(kept).length} shops after outliers` +
+    (products.length > 0 ? `; ${products.length} product pages with ${stores.length} shops` : '') +
     (dropped.length > 0 ? `; dropped: ${dropped.join(', ')}` : '') +
     (matched ? `; matched: ${matched}` : '') +
     (examples ? `; unmatched: ${examples}` : '')
@@ -335,7 +399,7 @@ export function mergeRefresh(records, outcomes, { today, tierFor }) {
     held: [],
   };
 
-  for (const { id, band } of outcomes) {
+  for (const { id, band, readOn = today } of outcomes) {
     if (!band) continue;
     const previous = records[id];
     const jump = implausibleStep(previous, band);
@@ -350,7 +414,7 @@ export function mergeRefresh(records, outcomes, { today, tierFor }) {
       min: band.min,
       max: band.max,
       ...(tier ? { tier } : {}),
-      checkedAt: today,
+      checkedAt: readOn,
       sources: band.sources,
     };
 
@@ -369,10 +433,16 @@ export function mergeRefresh(records, outcomes, { today, tierFor }) {
 export function planQueue(
   records,
   queries,
-  { searchesLeft = null, cap = MAX_SEARCHES_PER_RUN, reserve = SEARCH_RESERVE } = {},
+  {
+    searchesLeft = null,
+    cap = MAX_SEARCHES_PER_RUN,
+    reserve = SEARCH_RESERVE,
+    checkedBefore = '9999-12-31',
+  } = {},
 ) {
   const candidates = Object.entries(records)
     .filter(([id, record]) => !record.manual && queries[id])
+    .filter(([, record]) => record.min === null || String(record.checkedAt ?? '') < checkedBefore)
     .sort(([, a], [, b]) => {
       const unpriced = Number(a.min === null) - Number(b.min === null);
       if (unpriced !== 0) return unpriced;
@@ -383,7 +453,7 @@ export function planQueue(
     searchesLeft === null ? cap : Math.min(cap, searchesLeft - reserve),
   );
   const queue = candidates.slice(0, allowance);
-  return { queue, deferred: candidates.length - queue.length };
+  return { queue, deferred: candidates.length - queue.length, allowance };
 }
 
 export function refusalReason({ refreshed }) {
