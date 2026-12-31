@@ -107,7 +107,7 @@ const browser = await chromium.launch();
   const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   check(
     'dark theme is painted at first paint (no flash)',
-    theme === 'dark' && background === 'rgb(14, 19, 48)',
+    theme === 'dark' && background === 'rgb(18, 18, 23)',
     `${theme} / ${background}`,
   );
   await ctx.close();

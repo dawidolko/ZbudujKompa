@@ -1,5 +1,5 @@
 /* LogoMark: ZbudujKompa logo. The mark is a stylised CPU: a rounded square die with contact pins on each edge
-   and a copper build-arrow rising through the middle — "build" plus "computer" in one shape, which is what
+   and a violet build-arrow rising through the middle — "build" plus "computer" in one shape, which is what
    the name says. Drawn as inline SVG rather than loaded as a file so it inherits the current text colour,
    needs no extra network request, and stays crisp at every size. `currentColor` is what lets the same markup
    work in both themes.

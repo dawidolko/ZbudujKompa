@@ -294,6 +294,22 @@ export function FrameIcon({ className }: IconProps) {
   );
 }
 
+export function CollapseIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+    </Svg>
+  );
+}
+
+export function ViewIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="M12 3v4M12 17v4M3 12h4M17 12h4M12 12h.01" />
+    </Svg>
+  );
+}
+
 export function CubeIcon({ className }: IconProps) {
   return (
     <Svg className={className}>

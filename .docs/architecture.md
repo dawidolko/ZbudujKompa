@@ -12,7 +12,7 @@ at the subdomain root. Every page lives under a language prefix: `/pl/…` and
   languages are one installed app. The locale layout links the manifest of its
   own language through `generateMetadata`; the root redirect page and the 404
   page link the Polish one. Icons: `icon-192.png`, `icon-512.png` (any) and
-  `icon-maskable-512.png` (maskable, the mark on the board blue with the safe
+  `icon-maskable-512.png` (maskable, the mark on the board graphite with the safe
   zone kept clear).
 - **Service worker** (`public/sw.js`, hand-written, no plugin). Content-hashed
   build files under `/_next/static/` are served cache-first, because a new

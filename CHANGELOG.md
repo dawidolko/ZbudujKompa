@@ -29,8 +29,14 @@ A PC you can put together in 3D.
 
 ### Changed
 
-- A livelier look: midnight blue instead of green, and one bright colour for each
-  part, the same in the scene, in the drawings and in the lists.
+- A new look: graphite, white and violet instead of green, and one bright colour
+  for each part, the same in the scene, in the drawings and in the lists. The
+  motherboard in the scene is black, like most boards in shops.
+- The 3D page is one player: the steps stand on top of the scene, the controls
+  under it, and nothing slides over them while the page scrolls.
+- "Full screen" is a labelled button and opens the scene with its words over the
+  whole screen. The icon that looked like it only resets the view, so it has
+  another sign now.
 - The full menu starts at 1280 px, so its entries no longer run into each other;
   below that width they are in the menu button.
 - The arrow of every drop-down list keeps its distance from the edge.

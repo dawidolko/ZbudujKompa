@@ -264,7 +264,30 @@ const heading = (page) => page.locator('#krok-tytul').innerText();
   await wide.getByRole('button', { name: 'Dobierz zestaw', exact: true }).click();
   await wide.waitForSelector('.build-canvas[data-status="ready"]', { timeout: 60000 });
   check('the chosen build stands in 3D in the configurator', true);
-  check('no script errors on either page', errors.length === 0, errors.join('; '));
+  await wide.goto(PAGE);
+  await status(wide, 'ready');
+  const inside = await wide.evaluate(() => {
+    const frame = document.querySelector('.b3d-stage').getBoundingClientRect();
+    const rows = ['.b3d-steps', '.b3d-view', '.b3d-transport'].map((row) =>
+      document.querySelector(row).getBoundingClientRect(),
+    );
+    return (
+      rows.every((row) => row.top >= frame.top - 1 && row.bottom <= frame.bottom + 1) &&
+      rows.every((row, at) => at === 0 || row.top >= rows[at - 1].bottom - 1)
+    );
+  });
+  check('steps, scene and controls stand under each other in one frame', inside);
+  await wide.getByRole('button', { name: 'Pełny ekran', exact: true }).click();
+  await wide.waitForFunction(() => {
+    const player = document.querySelector('.b3d').getBoundingClientRect();
+    const canvas = document.querySelector('.b3d-canvas canvas').getBoundingClientRect();
+    return player.height >= innerHeight && player.width >= innerWidth - 1 && canvas.width > 800;
+  });
+  check('full screen gives the player the whole window', true);
+  await wide.keyboard.press('Escape');
+  await wide.waitForFunction(() => !document.querySelector('.b3d[data-full]'));
+  check('Escape brings the page back', true);
+  check('no script errors on any of these pages', errors.length === 0, errors.join('; '));
   await browser.close();
 }
 

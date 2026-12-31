@@ -15,6 +15,9 @@
    bringUnderScene: On a narrow screen, moves the next list to just below the scene.
    playerInView: Marks the document while any part of the player is on the screen, so the page's styles can move
    the floating buttons out of the way of its controls.
+   full: The player over the whole screen, words included. The browser's own full screen is asked for as well; where
+   it does not exist (iPhone) the player still covers the page, and Escape or the button brings it back.
+   strip: On a phone the fifteen steps are wider than the screen, so the row moves by itself to the current one.
    Announcements: One polite region says what changed: the step, or the answer in practice mode. */
 'use client';
 
@@ -22,6 +25,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRightIcon,
   ChevronDownIcon,
+  CollapseIcon,
   FrameIcon,
   MinusIcon,
   PauseIcon,
@@ -29,6 +33,7 @@ import {
   PlusIcon,
   TurnLeftIcon,
   TurnRightIcon,
+  ViewIcon,
 } from '@/components/ui/Icon';
 import { build3dTexts, type Build3dTexts } from '@/i18n/build3d';
 import { localePath, type Locale } from '@/i18n/config';
@@ -51,6 +56,7 @@ import {
   type PracticeRecord,
 } from '@/lib/build3d/practice';
 import { buildSteps, type DiagramId, type StepId } from '@/lib/build3d/steps';
+import type { PartCategory } from '@/lib/parts';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { SceneCanvas, prefersStill, type SceneHandle, type SceneStatus } from './SceneCanvas';
@@ -68,6 +74,25 @@ const button =
 const primary = 'btn-pin bg-accent text-text-on-brand hover:bg-accent-hover';
 const secondary =
   'btn-pin border border-border-strong bg-surface text-text-primary hover:border-border-brand hover:text-text-brand';
+const quiet = 'px-3 text-text-secondary hover:bg-bg-muted hover:text-text-primary';
+
+const stepColour: Record<StepId, PartCategory> = {
+  cpu: 'cpu',
+  ram: 'ram',
+  m2: 'storage',
+  paste: 'cpu',
+  cooler: 'cooler',
+  case: 'case',
+  motherboard: 'motherboard',
+  'front-panel': 'case',
+  psu: 'psu',
+  ssd: 'storage',
+  atx24: 'psu',
+  eps: 'psu',
+  gpu: 'gpu',
+  'gpu-power': 'psu',
+  check: 'gpu',
+};
 
 export function BuildLab({
   locale,
@@ -146,6 +171,42 @@ export function BuildLab({
       delete dataset.playerInView;
     };
   }, []);
+
+  const strip = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const list = strip.current;
+    const pad = list?.children[index] as HTMLElement | undefined;
+    if (list && pad) list.scrollLeft = pad.offsetLeft - (list.clientWidth - pad.offsetWidth) / 2;
+  }, [index, mode]);
+
+  const [full, setFull] = useState(false);
+  const toggleFull = async () => {
+    if (full) {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      setFull(false);
+      return;
+    }
+    setFull(true);
+    await root.current?.requestFullscreen?.().catch(() => {});
+  };
+  useEffect(() => {
+    if (!full) return;
+    const { dataset } = document.documentElement;
+    dataset.playerFull = '';
+    const left = () => {
+      if (!document.fullscreenElement) setFull(false);
+    };
+    const key = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setFull(false);
+    };
+    document.addEventListener('fullscreenchange', left);
+    window.addEventListener('keydown', key);
+    return () => {
+      delete dataset.playerFull;
+      document.removeEventListener('fullscreenchange', left);
+      window.removeEventListener('keydown', key);
+    };
+  }, [full]);
 
   const opener = useRef(openStep);
   useEffect(() => {
@@ -370,7 +431,14 @@ export function BuildLab({
         : texts.stage.freeLabel;
 
   return (
-    <div ref={root} id="scena" className="b3d scroll-mt-20" data-status={status} data-mode={mode}>
+    <div
+      ref={root}
+      id="scena"
+      className="b3d scroll-mt-20"
+      data-status={status}
+      data-mode={mode}
+      data-full={full || undefined}
+    >
       <div className="b3d-top">
         <div role="group" aria-label={texts.modes} className="b3d-modes">
           {(['guide', 'practice', 'free'] as const).map((item) => (
@@ -398,33 +466,94 @@ export function BuildLab({
         />
       </div>
 
-      <div className="b3d-stage">
-        <SceneCanvas
-          ref={scene}
-          options={options}
-          state={view}
-          run={run}
-          animate={animate}
-          events={{ ...events, onLost: () => setStatus('none') }}
-          onStatus={(next) => {
-            setStatus(next);
-            if (next === 'none') setPlaying(false);
-          }}
-          label={label}
-          loading={texts.stage.loading}
-          fallback={
-            <>
-              <p className="b3d-note" role="status">
-                <strong>{texts.stage.fallbackTitle}.</strong> {texts.stage.fallback}
-              </p>
-              {diagram}
-            </>
-          }
-        />
-        {has3d ? <CameraBar texts={texts} scene={scene} disabled={status !== 'ready'} /> : null}
+      <div className="b3d-stage mask">
+        {mode === 'guide' ? (
+          <nav aria-label={texts.play.steps} className="b3d-steps">
+            <ol ref={strip}>
+              {steps.map((item, position) => (
+                <li
+                  key={item.id}
+                  data-part={stepColour[item.id]}
+                  data-done={position < index || undefined}
+                >
+                  <button
+                    type="button"
+                    aria-label={texts.play.jump(position + 1, item.title[locale])}
+                    title={item.title[locale]}
+                    aria-current={position === index ? 'step' : undefined}
+                    onClick={() => {
+                      setAuto(false);
+                      goTo(position);
+                    }}
+                    className="focus-ring-inset"
+                  >
+                    {position + 1}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        ) : null}
+        <div className="b3d-view">
+          <SceneCanvas
+            ref={scene}
+            options={options}
+            state={view}
+            run={run}
+            animate={animate}
+            events={{ ...events, onLost: () => setStatus('none') }}
+            onStatus={(next) => {
+              setStatus(next);
+              if (next === 'none') setPlaying(false);
+            }}
+            label={label}
+            loading={texts.stage.loading}
+            fallback={
+              <>
+                <p className="b3d-note" role="status">
+                  <strong>{texts.stage.fallbackTitle}.</strong> {texts.stage.fallback}
+                </p>
+                {diagram}
+              </>
+            }
+          />
+          {has3d ? (
+            <button
+              type="button"
+              className="b3d-full focus-ring"
+              aria-pressed={full}
+              onClick={toggleFull}
+            >
+              {full ? <CollapseIcon /> : <FrameIcon />}
+              {full ? texts.view.leaveFull : texts.view.full}
+            </button>
+          ) : null}
+          {has3d ? <CameraBar texts={texts} scene={scene} disabled={status !== 'ready'} /> : null}
+        </div>
         {mode === 'guide' ? (
           <div className="b3d-transport">
-            <div className="flex gap-2">
+            {has3d ? (
+              <input
+                ref={slider}
+                key={`${mode}-${run}`}
+                type="range"
+                min={0}
+                max={100}
+                defaultValue={0}
+                aria-label={texts.play.scrub}
+                title={texts.play.scrub}
+                className="b3d-range focus-ring"
+                disabled={status !== 'ready'}
+                onInput={(event) => {
+                  const t = Number(event.currentTarget.value) / 100;
+                  setAuto(false);
+                  setPlaying(false);
+                  setShown(t >= 1);
+                  scene.current?.scrub(t);
+                }}
+              />
+            ) : null}
+            <div className="b3d-moves">
               <button
                 type="button"
                 className={cn(button, secondary, 'flex-1 sm:flex-none')}
@@ -451,37 +580,44 @@ export function BuildLab({
               </button>
             </div>
             {has3d ? (
-              <>
-                <button
-                  type="button"
-                  className={cn(button, secondary, 'sm:min-w-44')}
-                  onClick={replay}
-                  disabled={status !== 'ready'}
-                >
-                  {playing ? <PauseIcon className="size-4" /> : <PlayIcon className="size-4" />}
-                  {playing ? texts.play.pause : shown ? texts.play.again : texts.play.play}
-                </button>
-                <input
-                  ref={slider}
-                  key={`${mode}-${run}`}
-                  type="range"
-                  min={0}
-                  max={100}
-                  defaultValue={0}
-                  aria-label={texts.play.scrub}
-                  title={texts.play.scrub}
-                  className="b3d-range focus-ring"
-                  disabled={status !== 'ready'}
-                  onInput={(event) => {
-                    const t = Number(event.currentTarget.value) / 100;
-                    setAuto(false);
-                    setPlaying(false);
-                    setShown(t >= 1);
-                    scene.current?.scrub(t);
-                  }}
-                />
-              </>
+              <button
+                type="button"
+                className={cn(button, secondary, 'sm:min-w-44')}
+                onClick={replay}
+                disabled={status !== 'ready'}
+              >
+                {playing ? <PauseIcon className="size-4" /> : <PlayIcon className="size-4" />}
+                {playing ? texts.play.pause : shown ? texts.play.again : texts.play.play}
+              </button>
             ) : null}
+            <div className="b3d-moves b3d-whole">
+              <button
+                type="button"
+                className={cn(button, quiet)}
+                onClick={() => {
+                  if (auto) {
+                    setAuto(false);
+                    return;
+                  }
+                  setAuto(true);
+                  goTo(index === steps.length - 1 ? 0 : index);
+                }}
+              >
+                {auto ? <PauseIcon className="size-4" /> : <PlayIcon className="size-4" />}
+                {auto ? texts.play.autoStop : texts.play.auto}
+              </button>
+              <button
+                type="button"
+                className={cn(button, quiet)}
+                disabled={index === 0}
+                onClick={() => {
+                  setAuto(false);
+                  goTo(0, false);
+                }}
+              >
+                {texts.play.restart}
+              </button>
+            </div>
           </div>
         ) : null}
         {mode === 'practice' ? (
@@ -576,57 +712,6 @@ export function BuildLab({
         ) : null}
       </div>
 
-      {mode === 'guide' ? (
-        <nav aria-label={texts.play.steps} className="b3d-steps">
-          <ol>
-            {steps.map((item, position) => (
-              <li key={item.id} data-done={position < index || undefined}>
-                <button
-                  type="button"
-                  aria-label={texts.play.jump(position + 1, item.title[locale])}
-                  title={item.title[locale]}
-                  aria-current={position === index ? 'step' : undefined}
-                  onClick={() => {
-                    setAuto(false);
-                    goTo(position);
-                  }}
-                  className="focus-ring"
-                >
-                  {position + 1}
-                </button>
-              </li>
-            ))}
-          </ol>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              className={cn(button, secondary)}
-              onClick={() => {
-                setAuto(false);
-                goTo(0, false);
-              }}
-            >
-              {texts.play.restart}
-            </button>
-            <button
-              type="button"
-              className={cn(button, secondary)}
-              onClick={() => {
-                if (auto) {
-                  setAuto(false);
-                  return;
-                }
-                setAuto(true);
-                goTo(index === steps.length - 1 ? 0 : index);
-              }}
-            >
-              {auto ? <PauseIcon className="size-4" /> : <PlayIcon className="size-4" />}
-              {auto ? texts.play.autoStop : texts.play.auto}
-            </button>
-          </div>
-        </nav>
-      ) : null}
-
       <p role="status" aria-live="polite" className="sr-only">
         {mode === 'guide' ? said : ''}
       </p>
@@ -667,7 +752,7 @@ function CameraBar({
     { id: 'down', icon: <ChevronDownIcon />, act: () => scene.current?.turn(0, -0.22) },
     { id: 'in', icon: <PlusIcon />, act: () => scene.current?.zoom(0.8) },
     { id: 'out', icon: <MinusIcon />, act: () => scene.current?.zoom(1.25) },
-    { id: 'reset', icon: <FrameIcon />, act: () => scene.current?.reset() },
+    { id: 'reset', icon: <ViewIcon />, act: () => scene.current?.reset() },
   ] as const;
 
   return (
