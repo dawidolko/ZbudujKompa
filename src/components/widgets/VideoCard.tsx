@@ -2,7 +2,7 @@
    tracking on every page view, and the thumbnail is served from this site so nothing reaches a third party
    until the reader chooses to go. The play mark is decorative — the accessible name comes from the title and
    the channel, which is what a screen reader user needs to decide.
-   Thumbnails come in every colour there is, so they are printed in the board's green like the photographs.
+   Thumbnails come in every colour there is, so they are printed in the board's blue like the photographs.
    className: The stretched pseudo-element makes the whole card clickable while the accessible name stays the
    title alone. */
 import { Badge } from '@/components/ui/Badge';

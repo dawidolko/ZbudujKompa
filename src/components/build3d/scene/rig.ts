@@ -6,6 +6,8 @@
    explode: How far the finished build is pulled apart, 0 to 1.
    markers: The copper frames around the places a part can go. The tint inside a frame goes once the part is on
    its way, so it never covers the part.
+   present: The build on its stand, without the bench. The board and the case can be left out, because a build
+   under way in the configurator may not have them yet.
    emerges: How much of a cable lies behind the tray. Its step starts there, with the plug already in sight. */
 import {
   BoxGeometry,
@@ -23,7 +25,15 @@ import type { BuildOptions } from '@/lib/build3d/options';
 import type { PartId, PlaceId } from '@/lib/build3d/practice';
 import type { StepId } from '@/lib/build3d/steps';
 import { buildBoard, cpuFanHeader, keyOffset, type Board } from './board';
-import { buildBench, buildChassis, caseSpace, grommetX, ioWindow, type Chassis } from './chassis';
+import {
+  buildBench,
+  buildChassis,
+  buildStand,
+  caseSpace,
+  grommetX,
+  ioWindow,
+  type Chassis,
+} from './chassis';
 import { Builder, Cable, type Fan } from './kit';
 import { BOARD_Z, SLOT_PITCH, layoutFor, type Layout, type Vec3 } from './layout';
 import { createMaterials, type Materials } from './materials';
@@ -85,6 +95,8 @@ export class Rig {
   private readonly m: Materials;
   private readonly boardGroup = new Group();
   private readonly bench: Group;
+  private readonly mat: Group;
+  private readonly stand: Group;
   private readonly chassis: Chassis;
   private readonly cpu: Group;
   private readonly sticks: Group[];
@@ -117,7 +129,10 @@ export class Rig {
 
     const bench = buildBench(layout, m);
     this.bench = bench.box;
-    this.root.add(bench.box, bench.mat);
+    this.mat = bench.mat;
+    this.stand = buildStand(layout, m);
+    this.stand.visible = false;
+    this.root.add(bench.box, bench.mat, this.stand);
 
     this.chassis = buildChassis(layout, m);
     this.root.add(this.chassis.group);
@@ -821,6 +836,15 @@ export class Rig {
       tube.geometry?.dispose();
       tube.geometry = new TubeGeometry(curve, 40, 0.55, 10);
     });
+  }
+
+  present(board: boolean, chassis: boolean) {
+    this.bench.visible = false;
+    this.mat.visible = false;
+    this.stand.visible = true;
+    this.board.group.visible = board;
+    this.chassis.group.visible = chassis;
+    if (!board) for (const piece of this.boardScrews) piece.visible = false;
   }
 
   spin(angle: number) {

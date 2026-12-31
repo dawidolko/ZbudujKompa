@@ -23,7 +23,7 @@ There is no backend, no database and no tracking. Everything is prerendered to f
 ## Features
 
 - **Configurator**: Pick parts from a catalogue of 100 components and get live compatibility checks: socket, memory generation, VRM capacity, physical clearances and supply headroom, each explaining its reasoning
-- **Build in 3D**: Fifteen assembly steps in a [3D scene](https://zbudujkompa.dawidolko.pl/pl/skladanie-3d/) where each part flies to its place, a practice mode that explains every wrong move, and a free view with an exploded PC. Works on a phone, by keyboard and as plain text without WebGL. See [Building in 3D](#building-in-3d)
+- **Build in 3D**: Fifteen assembly steps in a [3D scene](https://zbudujkompa.dawidolko.pl/pl/skladanie-3d/) where each part flies to its place, a practice mode that explains every wrong move, and a free view with an exploded PC. The build you choose in the configurator stands beside the list in the same 3D. Works on a phone, by keyboard and as plain text without WebGL. See [Building in 3D](#building-in-3d)
 - **Components**: Every part carries a checked Polish price range with its date and live links to Ceneo, Allegro and Amazon.pl, and a price is hidden once its check is over 45 days old, with the specifications that actually decide a build: cooler height, card length, module height
 - **Platforms**: Five AMD and Intel sockets with chipset tables and an honest verdict on which are still worth buying into
 - **Cooling**: Five cooling classes compared on heat handled, noise and price, with the trade-offs stated plainly
@@ -62,7 +62,7 @@ ZbudujKompa reads as a hardware service manual printed on a circuit board. That 
 | Module                  | Description                                                                                                       | Stack                                                 |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
 | **Configurator**        | Part pickers, browser and comparison view, backed by the compatibility engine in `src/lib/parts/compatibility.ts` | React 19 client components, TypeScript                |
-| **3D assembly**         | Steps, practice rules and a scene made in code, loaded on its own page only                                       | three.js, `src/lib/build3d`, `src/components/build3d` |
+| **3D assembly**         | Steps, practice rules and a scene made in code, loaded only where it is shown                                     | three.js, `src/lib/build3d`, `src/components/build3d` |
 | **Calculators**         | Fourteen pure formula modules in `src/lib/calculators.ts`, testable without a browser                             | TypeScript                                            |
 | **Chat assistant**      | Local knowledge base with an optional OpenAI-compatible provider on top                                           | `src/lib/chat`, `src/components/chat`                 |
 | **Guides & articles**   | Guide and blog content split by subject, rendered with anchored steps and diagrams                                | `src/lib/guides`, `src/lib/blog`                      |
@@ -84,7 +84,7 @@ ZbudujKompa reads as a hardware service manual printed on a circuit board. That 
 - **React 19**: Server and Client Components
 - **TypeScript 5.7**: `strict` mode; a type error fails the production build
 - **Tailwind CSS 4**: CSS-based configuration via `@tailwindcss/postcss`
-- **three.js** (MIT): the 3D assembly page, fetched by that page and no other
+- **three.js** (MIT): the 3D assembly page, the preview in the configurator, and the home page on a computer with a mouse, where it is fetched only after the page has loaded
 
 ### Tooling & Quality
 

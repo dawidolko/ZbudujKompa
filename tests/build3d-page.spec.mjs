@@ -3,7 +3,8 @@
    practice mode and the parts list stay usable, by keyboard as well.
    With 3D: The software renderer is enough to prove that the scene starts, follows the steps and draws
    nothing while nobody touches it.
-   three.js: It may be fetched by this page only, so the home page and a guide are watched too.
+   three.js: Besides this page only the home page on a computer with a mouse and the configurator may fetch it, so
+   the home page on a phone and a guide are watched too, and the wide home page must be there before it starts.
    Floating buttons: The accessibility, chat and support buttons must not lie on the player, yet must come back
    below it and on focus.
    Run against a built site: npm run build && npm run serve node tests/build3d-page.spec.mjs */
@@ -168,7 +169,7 @@ const heading = (page) => page.locator('#krok-tytul').innerText();
   await page.waitForLoadState('networkidle');
   await page.goto(`${BASE}/pl/poradniki/assembly-step-by-step/`);
   await page.waitForLoadState('networkidle');
-  check('other pages do not load three.js', scripts.length === 0, scripts.join(' '));
+  check('a phone and a guide do not load three.js', scripts.length === 0, scripts.join(' '));
 
   await page.goto(PAGE);
   await status(page, 'ready');
@@ -233,6 +234,37 @@ const heading = (page) => page.locator('#krok-tytul').innerText();
       .locator('.b3d-canvas canvas')
       .evaluate((canvas) => getComputedStyle(canvas).touchAction)) === 'pan-y',
   );
+
+  const desk = await browser.newContext({
+    serviceWorkers: 'block',
+    viewport: { width: 1280, height: 800 },
+  });
+  const wide = await desk.newPage();
+  const errors = [];
+  wide.on('pageerror', (error) => errors.push(error.message));
+  await wide.goto(`${BASE}/pl/`);
+  check(
+    'the home page shows its picture before the scene',
+    await wide
+      .locator('.hero-poster')
+      .evaluate((img) => img.complete && !img.closest('[data-live]')),
+  );
+  await wide.waitForSelector('.hero-scene[data-live] canvas', { timeout: 60000 });
+  check('on a computer the scene of the home page takes over', true);
+  check(
+    '3D assembly has its own place in the menu',
+    await wide.locator('header a.nav-3d[href$="/skladanie-3d/"]').first().isVisible(),
+  );
+
+  await wide.goto(`${BASE}/pl/konfigurator/`);
+  check(
+    'an empty build asks for a first part',
+    await wide.locator('.build-scene-note').isVisible(),
+  );
+  await wide.getByRole('button', { name: 'Dobierz zestaw', exact: true }).click();
+  await wide.waitForSelector('.build-canvas[data-status="ready"]', { timeout: 60000 });
+  check('the chosen build stands in 3D in the configurator', true);
+  check('no script errors on either page', errors.length === 0, errors.join('; '));
   await browser.close();
 }
 

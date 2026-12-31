@@ -4,7 +4,8 @@
    shape extrudes a flat outline along its normal, which is how every sheet with holes is made.
    Cable: A bundle of wires that can be drawn part by part. The rings of all wires share one index order, so a
    single draw range lets the whole bundle grow from the supply towards its socket.
-   fan: A framed fan whose axis is z. The blades are a separate object, so they can turn. */
+   fan: A framed fan whose axis is z. The blades are a separate object, so they can turn. With a
+   `ring` material both faces get a lit ring. */
 import {
   BoxGeometry,
   BufferAttribute,
@@ -22,6 +23,7 @@ import {
   PlaneGeometry,
   Quaternion,
   Shape,
+  TorusGeometry,
   TubeGeometry,
   Vector3,
   type Material,
@@ -265,7 +267,7 @@ export type Fan = Group & { rotor: Group };
 export function fan(
   size: number,
   depth: number,
-  materials: { frame: Material; blade: MeshStandardMaterial; hub: Material },
+  materials: { frame: Material; blade: MeshStandardMaterial; hub: Material; ring?: Material },
   { frame = true, blades = 9 }: { frame?: boolean; blades?: number } = {},
 ): Fan {
   const half = size / 2;
@@ -295,6 +297,11 @@ export function fan(
       );
     }
     body.cyl(materials.frame, [0, 0, -depth / 2 + 0.12], size * 0.17, 0.24, 'z', 28);
+    if (materials.ring) {
+      const ring = new TorusGeometry(radius * 0.985, size * 0.018, 8, 64);
+      body.add(materials.ring, ring, [0, 0, depth / 2]);
+      body.add(materials.ring, ring.clone(), [0, 0, -depth / 2]);
+    }
     group.add(body.build());
   }
 
