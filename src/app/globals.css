@@ -1,10 +1,10 @@
 /* ZbudujKompa - design system Direction: a hardware service manual, printed on a circuit board. The page is
-   drawing paper in the light theme and solder mask in the dark one. Copper is the accent in both, and a block
-   marked `.mask` is always a board: silkscreen ink on green, whichever theme is active. Type is DIN-derived
+   drawing paper in the light theme and solder mask in the dark one. Violet is the accent in both, and a block
+   marked `.mask` is always a board: silkscreen ink on graphite, whichever theme is active. Type is DIN-derived
    Sofia Sans for reading and Martian Mono for headings, figures and references. Every text and background
    pair below was measured with the WCAG relative luminance formula, and the ratio sits next to the token it
    applies to.
-   --color-paper-50: #f8faf5: Substrate: Each neutral carries the green of the solder mask, so paper and board
+   --color-paper-50: #f8faf5: Substrate: The neutrals are almost plain grey, like the solder mask of a black board, so paper and board
    read as one material in two finishes.
    --color-amd-500: #ed1c24: Vendor accents: Used only as small identifying marks (chips, chart keys), never
    as a background for body text, so they are held to the 3:1 non-text rule.
@@ -53,13 +53,12 @@
    .footprint: A component footprint: a silkscreen outline with a pin 1 mark in the corner. The mark is a
    background, not a clip, so a focus outline stays visible.
    .ruler: A scale along the edge of a sheet, with a heavier tick every ten.
-   .bom-list: A row of a parts list: the whole row is the link, and copper marks it.
-   .hero-stage: The board on the home page Below the large breakpoint the copy sits above a crop of the board.
-   From it up the drawing fills the block and the copy is laid into the empty left side of the same grid cell,
-   so larger text can push the block taller but can never be cut off.
+   .bom-list: A row of a parts list: the whole row is the link, and violet marks it.
+   .hero-stage: The opening of the home page. The copy stands above the computer on a phone and beside it from
+   the large breakpoint up, where traces run from the edge connector to its stand.
    .hero-stage: One column that may shrink below its content, so the drawing bleeding into the gutters cannot
    widen the page on a 320 px screen.
-   .hero-crop: Held to the bottom, so the traces always reach the connector under them.
+   [data-part]: Every kind of part has one colour on the whole site and in the 3D scene.
    .fingers: The edge connector: every finger is a link, and every trace ends in one.
    @keyframes route-trace: The one orchestrated moment: on load the traces route themselves from the edge
    connector to the parts. The finished drawing is the resting state, so anyone with motion turned off simply
@@ -81,7 +80,7 @@
    uncomfortable regardless of the theme setting.
    :root[data-a11y-filter='high-contrast']: High contrast. Pushes every pair to the extremes rather than
    merely darkening them, which is what readers asking for this setting need.
-   :root[data-a11y-filter='high-contrast'] .mask: A board goes black as well, or the green would survive the
+   :root[data-a11y-filter='high-contrast'] .mask: A board goes black as well, or the graphite would survive the
    setting.
    opacity: 0.75: Photographs are dimmed rather than hidden: they still convey what the page is about, without
    competing with text that now needs maximum contrast.
@@ -104,32 +103,32 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-paper-50: #f8faf5;
-  --color-paper-100: #edf1ea;
-  --color-paper-200: #e3e9df;
-  --color-paper-300: #d9e2d7;
-  --color-paper-400: #c3d0c3;
-  --color-paper-500: #93a798;
-  --color-paper-600: #5f7769;
-  --color-ink-500: #425a4e;
-  --color-ink-700: #2b4539;
-  --color-ink-900: #0d2a21;
+  --color-paper-50: #ffffff;
+  --color-paper-100: #f7f7f9;
+  --color-paper-200: #eeeef2;
+  --color-paper-300: #e2e2e9;
+  --color-paper-400: #d0d0da;
+  --color-paper-500: #9797a6;
+  --color-paper-600: #5f5f6e;
+  --color-ink-500: #4e4e5c;
+  --color-ink-700: #33333e;
+  --color-ink-900: #131318;
 
-  --color-mask-500: #16594a;
-  --color-mask-600: #0f4a39;
-  --color-mask-700: #0b3d2f;
-  --color-mask-800: #0a3a2c;
-  --color-mask-900: #0b2a22;
-  --color-mask-950: #08221b;
+  --color-mask-500: #34343f;
+  --color-mask-600: #18181e;
+  --color-mask-700: #212129;
+  --color-mask-800: #0f0f13;
+  --color-mask-900: #121217;
+  --color-mask-950: #0b0b0e;
 
-  --color-copper-300: #f2b788;
-  --color-copper-400: #e8a46c;
-  --color-copper-500: #d98d50;
-  --color-copper-800: #8a3d0e;
-  --color-gold-300: #f3cf72;
-  --color-gold-200: #ffe08a;
-  --color-silk-100: #f3f7ef;
-  --color-silk-300: #c4dacc;
+  --color-violet-300: #b9a0ff;
+  --color-violet-400: #7c3aed;
+  --color-violet-500: #6d28d9;
+  --color-violet-800: #6d28d9;
+  --color-gold-300: #ffd45c;
+  --color-gold-200: #ffe38f;
+  --color-silk-100: #f6f6fa;
+  --color-silk-300: #c9c9d6;
 
   --color-amd-500: #ed1c24;
   --color-amd-600: #b01218;
@@ -186,7 +185,7 @@
   --shadow-xs: none;
   --shadow-sm: none;
   --shadow-md: none;
-  --shadow-lg: 0 14px 28px -14px rgb(8 34 27 / 0.45);
+  --shadow-lg: 0 14px 28px -14px rgb(15 15 19 / 0.45);
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
@@ -203,7 +202,7 @@
   --bg-muted: var(--color-paper-300);
   --bg-inset: var(--color-paper-200);
   --bg-inverse: var(--color-mask-900);
-  --bg-overlay: rgb(8 34 27 / 0.55);
+  --bg-overlay: rgb(15 15 19 / 0.55);
 
   --surface: var(--color-paper-50);
   --surface-raised: var(--color-paper-50);
@@ -213,22 +212,22 @@
   --text-secondary: var(--color-ink-700);
   --text-muted: var(--color-ink-500);
   --text-inverse: var(--color-silk-100);
-  --text-brand: var(--color-copper-800);
+  --text-brand: var(--color-violet-800);
   --text-on-brand: var(--color-silk-100);
 
   --border-subtle: var(--color-paper-400);
   --border-default: var(--color-paper-500);
   --border-strong: var(--color-paper-600);
-  --border-brand: var(--color-copper-800);
+  --border-brand: var(--color-violet-800);
 
-  --accent: var(--color-mask-600);
-  --accent-hover: var(--color-mask-700);
-  --accent-active: var(--color-mask-900);
-  --accent-subtle: #dbe6d9;
-  --accent-ring: rgb(15 74 57 / 0.45);
-  --accent-fg: var(--color-copper-800);
+  --accent: var(--color-violet-800);
+  --accent-hover: #5b21b6;
+  --accent-active: #4c1d95;
+  --accent-subtle: #efe9fe;
+  --accent-ring: rgb(109 40 217 / 0.45);
+  --accent-fg: var(--color-violet-800);
 
-  --focus-ring: var(--color-copper-800);
+  --focus-ring: var(--color-violet-800);
 
   --success-text: var(--color-success-700);
   --warning-text: var(--color-warning-700);
@@ -239,9 +238,18 @@
   --vendor-intel: var(--color-intel-600);
   --vendor-nvidia: var(--color-nvidia-600);
 
+  --part-cpu: #c2410c;
+  --part-motherboard: #2546e8;
+  --part-ram: #8a6100;
+  --part-gpu: #15803d;
+  --part-storage: #7c3aed;
+  --part-psu: #c81e3a;
+  --part-case: #be1e74;
+  --part-cooler: #0b7490;
+
   --mask: var(--color-mask-600);
-  --mask-trace: #1c6e56;
-  --mask-copper: var(--color-copper-300);
+  --mask-trace: #3a3a47;
+  --mask-accent: var(--color-violet-300);
   --mask-gold: var(--color-gold-300);
 }
 
@@ -250,34 +258,34 @@
     color-scheme: dark;
 
     --bg-base: var(--color-mask-900);
-    --bg-subtle: #0e3329;
-    --bg-muted: #133e32;
+    --bg-subtle: #18181e;
+    --bg-muted: #26262f;
     --bg-inset: var(--color-mask-950);
     --bg-inverse: var(--color-silk-100);
-    --bg-overlay: rgb(4 18 14 / 0.72);
+    --bg-overlay: rgb(5 5 8 / 0.72);
 
-    --surface: #0f352b;
-    --surface-raised: #154437;
+    --surface: #1a1a21;
+    --surface-raised: #24242d;
     --surface-sunken: var(--color-mask-950);
 
-    --text-primary: #eef4ec;
-    --text-secondary: #c6d8cc;
-    --text-muted: #a6c1b2;
+    --text-primary: #f4f4f8;
+    --text-secondary: #cfcfda;
+    --text-muted: #adadbb;
     --text-inverse: var(--color-mask-900);
-    --text-brand: var(--color-copper-300);
-    --text-on-brand: #0a241c;
+    --text-brand: var(--color-violet-300);
+    --text-on-brand: #ffffff;
 
-    --border-subtle: #265547;
-    --border-default: #37705e;
-    --border-strong: #5c9682;
-    --border-brand: var(--color-copper-400);
+    --border-subtle: #2f2f3a;
+    --border-default: #565666;
+    --border-strong: #8d8da0;
+    --border-brand: var(--color-violet-300);
 
-    --accent: var(--color-copper-400);
-    --accent-hover: var(--color-copper-300);
-    --accent-active: var(--color-copper-500);
-    --accent-subtle: rgb(232 164 108 / 0.14);
-    --accent-ring: rgb(232 164 108 / 0.55);
-    --accent-fg: var(--color-copper-300);
+    --accent: var(--color-violet-400);
+    --accent-hover: #8a4bf5;
+    --accent-active: var(--color-violet-500);
+    --accent-subtle: rgb(139 92 246 / 0.18);
+    --accent-ring: rgb(139 92 246 / 0.6);
+    --accent-fg: var(--color-violet-300);
 
     --focus-ring: var(--color-gold-200);
 
@@ -289,6 +297,15 @@
     --vendor-amd: #ff9396;
     --vendor-intel: #7cc0fa;
     --vendor-nvidia: #b6ec5c;
+
+    --part-cpu: #ff9a5c;
+    --part-motherboard: #8fa8ff;
+    --part-ram: #ffd45c;
+    --part-gpu: #6fe08a;
+    --part-storage: #c0a2ff;
+    --part-psu: #ff8089;
+    --part-case: #ff93c9;
+    --part-cooler: #5cd6f5;
   }
 }
 
@@ -296,34 +313,34 @@
   color-scheme: dark;
 
   --bg-base: var(--color-mask-900);
-  --bg-subtle: #0e3329;
-  --bg-muted: #133e32;
+  --bg-subtle: #18181e;
+  --bg-muted: #26262f;
   --bg-inset: var(--color-mask-950);
   --bg-inverse: var(--color-silk-100);
-  --bg-overlay: rgb(4 18 14 / 0.72);
+  --bg-overlay: rgb(5 5 8 / 0.72);
 
-  --surface: #0f352b;
-  --surface-raised: #154437;
+  --surface: #1a1a21;
+  --surface-raised: #24242d;
   --surface-sunken: var(--color-mask-950);
 
-  --text-primary: #eef4ec;
-  --text-secondary: #c6d8cc;
-  --text-muted: #a6c1b2;
+  --text-primary: #f4f4f8;
+  --text-secondary: #cfcfda;
+  --text-muted: #adadbb;
   --text-inverse: var(--color-mask-900);
-  --text-brand: var(--color-copper-300);
-  --text-on-brand: #0a241c;
+  --text-brand: var(--color-violet-300);
+  --text-on-brand: #ffffff;
 
-  --border-subtle: #265547;
-  --border-default: #37705e;
-  --border-strong: #5c9682;
-  --border-brand: var(--color-copper-400);
+  --border-subtle: #2f2f3a;
+  --border-default: #565666;
+  --border-strong: #8d8da0;
+  --border-brand: var(--color-violet-300);
 
-  --accent: var(--color-copper-400);
-  --accent-hover: var(--color-copper-300);
-  --accent-active: var(--color-copper-500);
-  --accent-subtle: rgb(232 164 108 / 0.14);
-  --accent-ring: rgb(232 164 108 / 0.55);
-  --accent-fg: var(--color-copper-300);
+  --accent: var(--color-violet-400);
+  --accent-hover: #8a4bf5;
+  --accent-active: var(--color-violet-500);
+  --accent-subtle: rgb(139 92 246 / 0.18);
+  --accent-ring: rgb(139 92 246 / 0.6);
+  --accent-fg: var(--color-violet-300);
 
   --focus-ring: var(--color-gold-200);
 
@@ -335,6 +352,15 @@
   --vendor-amd: #ff9396;
   --vendor-intel: #7cc0fa;
   --vendor-nvidia: #b6ec5c;
+
+  --part-cpu: #ff9a5c;
+  --part-motherboard: #8fa8ff;
+  --part-ram: #ffd45c;
+  --part-gpu: #6fe08a;
+  --part-storage: #c0a2ff;
+  --part-psu: #ff8089;
+  --part-case: #ff93c9;
+  --part-cooler: #5cd6f5;
 }
 
 .mask {
@@ -351,19 +377,19 @@
   --text-primary: var(--color-silk-100);
   --text-secondary: var(--color-silk-300);
   --text-muted: var(--color-silk-300);
-  --text-brand: var(--color-copper-300);
-  --text-on-brand: #0a241c;
+  --text-brand: var(--color-violet-300);
+  --text-on-brand: #ffffff;
 
-  --border-subtle: #2a7560;
-  --border-default: #3f8f77;
+  --border-subtle: #33333e;
+  --border-default: #5c5c6c;
   --border-strong: var(--color-silk-300);
-  --border-brand: var(--color-copper-300);
+  --border-brand: var(--color-violet-300);
 
-  --accent: var(--color-copper-300);
-  --accent-hover: var(--color-gold-300);
-  --accent-active: var(--color-copper-400);
+  --accent: var(--color-violet-400);
+  --accent-hover: #8a4bf5;
+  --accent-active: var(--color-violet-500);
   --accent-subtle: var(--color-mask-700);
-  --accent-fg: var(--color-copper-300);
+  --accent-fg: var(--color-violet-300);
 
   --focus-ring: var(--color-gold-200);
 
@@ -373,6 +399,15 @@
   --info-text: #a6dcfb;
   --vendor-amd: #ffb3b5;
   --vendor-intel: #a8d6fc;
+
+  --part-cpu: #ff9a5c;
+  --part-motherboard: #8fa8ff;
+  --part-ram: #ffd45c;
+  --part-gpu: #6fe08a;
+  --part-storage: #c0a2ff;
+  --part-psu: #ff8089;
+  --part-case: #ff93c9;
+  --part-cooler: #5cd6f5;
 
   background-color: var(--mask);
   color: var(--text-primary);
@@ -419,6 +454,16 @@
 @layer base {
   * {
     border-color: var(--border-subtle);
+  }
+
+  /* The arrow keeps its distance from the edge; the padding wins over the utility, so long options stop before it. */
+  select {
+    appearance: none;
+    padding-inline-end: 2.5rem !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%237d7d8c' stroke-width='2'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.875rem center;
+    background-size: 1rem;
   }
 
   html {
@@ -777,86 +822,231 @@
     font-weight: 700;
     letter-spacing: -0.04em;
   }
-  .hero-crop {
-    overflow: hidden;
+  .hero-scene {
+    position: relative;
+    aspect-ratio: 8 / 7;
     margin-inline: -1rem;
   }
-  .hero-drawing {
+  .hero-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: opacity 300ms linear;
+  }
+  .hero-live,
+  .hero-canvas {
+    position: absolute;
+    inset: 0;
+  }
+  .hero-canvas canvas,
+  .build-canvas canvas {
     display: block;
-    width: 181%;
-    max-width: none;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y;
+    transition: opacity 300ms linear;
+  }
+  .hero-canvas canvas:active,
+  .build-canvas canvas:active {
+    cursor: grabbing;
+  }
+  :is(.hero-canvas, .build-canvas)[data-status='loading'] canvas {
+    opacity: 0;
+  }
+  .hero-hint {
+    position: absolute;
+    right: 0;
+    bottom: 1rem;
+    padding: 0.125rem 0.5rem;
+    background-color: var(--bg-base);
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+    pointer-events: none;
+  }
+  .hero-traces {
+    display: none;
+  }
+
+  .build-scene {
+    position: relative;
+    aspect-ratio: 8 / 7;
+  }
+  .build-canvas {
+    position: absolute;
+    inset: 0;
+  }
+  .build-canvas .b3d-loading,
+  .build-scene-note {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    color: var(--text-primary);
+    font-weight: 600;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .build-scene-note {
+    align-items: end;
+    padding: 1rem;
+  }
+  .build-scene-note span {
+    padding: 0.5rem 0.875rem;
+    background-color: var(--bg-base);
+  }
+
+  .band-3d {
+    border-bottom: 1px solid var(--border-subtle);
+    background-color: var(--surface);
+  }
+  .band-3d-grid {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: 2rem 2.5rem;
+  }
+  .band-3d-picture {
+    display: block;
+    background-color: var(--accent-subtle);
+  }
+  .band-3d-picture img {
+    display: block;
+    width: 100%;
     height: auto;
-    margin-left: -81%;
+  }
+  .band-3d-modes {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .band-3d-modes > div {
+    padding-left: 0.875rem;
+    border-left: 4px solid var(--part-cooler);
+  }
+  .band-3d-modes > div:nth-child(2) {
+    border-color: var(--part-case);
+  }
+  .band-3d-modes > div:nth-child(3) {
+    border-color: var(--part-gpu);
+  }
+  .band-3d-modes dt {
+    font-weight: 700;
+  }
+  .band-3d-modes dd {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
   }
   @media (width >= 64rem) {
-    .hero-copy,
-    .hero-crop {
-      grid-area: 1 / 1;
+    .band-3d-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+      align-items: center;
+      gap: 3.5rem;
+      padding-block: 3.5rem;
+    }
+  }
+
+  .nav-3d {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-inline: 1rem;
+    background-color: var(--accent);
+    color: var(--text-on-brand);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background-color 120ms linear;
+  }
+  a.nav-3d.mb-5 {
+    display: flex;
+  }
+  .nav-3d:hover {
+    background-color: var(--accent-hover);
+  }
+  .nav-3d[aria-current='page'] {
+    box-shadow: inset 0 -4px 0 var(--accent-fg);
+  }
+
+  @media (width >= 64rem) {
+    .hero-stage {
+      position: relative;
+      grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
+      align-items: center;
     }
     .hero-copy {
-      width: 41%;
-      padding-block: 3rem 7.5rem;
+      padding-block: 3rem 8rem;
     }
-    .hero-crop {
-      align-self: end;
-      overflow: visible;
+    .hero-scene {
+      z-index: 1;
+      max-height: min(40rem, calc(100dvh - 11.5rem));
       margin-inline: 0;
-    }
-    .hero-drawing {
+      margin-bottom: 2.5rem;
+      justify-self: center;
       width: 100%;
-      margin-left: 0;
+      max-width: calc(min(40rem, 100dvh - 11.5rem) * 8 / 7);
+    }
+    .hero-traces {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
     }
     .hero-title {
       font-size: clamp(2.5rem, 3.9vw, 3.5rem);
     }
   }
 
+  [data-part='cpu'] {
+    --part: var(--part-cpu);
+  }
+  [data-part='motherboard'] {
+    --part: var(--part-motherboard);
+  }
+  [data-part='ram'] {
+    --part: var(--part-ram);
+  }
+  [data-part='gpu'] {
+    --part: var(--part-gpu);
+  }
+  [data-part='storage'] {
+    --part: var(--part-storage);
+  }
+  [data-part='psu'] {
+    --part: var(--part-psu);
+  }
+  [data-part='case'] {
+    --part: var(--part-case);
+  }
+  [data-part='cooler'] {
+    --part: var(--part-cooler);
+  }
+  .part-chip {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3.5rem;
+    height: 2.5rem;
+    border: 2px solid var(--part);
+    color: var(--part);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .part-chip-on {
+    background-color: var(--part);
+    color: var(--surface);
+  }
+
   .bd-trace {
     fill: none;
-    stroke: var(--net, var(--mask-copper));
+    stroke: var(--part);
     stroke-width: 2.5;
     stroke-linejoin: round;
-    transition: stroke 120ms linear;
-  }
-  .bd-faint {
-    fill: none;
-    stroke: var(--mask-trace);
-    stroke-width: 1.5;
-  }
-  .bd-part {
-    fill: var(--color-mask-800);
-    stroke: var(--net, var(--color-silk-300));
-    stroke-width: 1;
-    transition:
-      stroke 120ms linear,
-      fill 120ms linear;
-  }
-  .bd-metal {
-    fill: var(--net, var(--mask-gold));
-  }
-  .bd-text {
-    fill: var(--color-silk-100);
-    font-family: var(--font-mono);
-    font-size: 9px;
-    font-weight: 500;
-  }
-  .bd-dim {
-    fill: none;
-    stroke: var(--color-silk-300);
-    stroke-width: 1;
-  }
-  .bd-hit {
-    cursor: pointer;
-  }
-  .bd-hit:hover,
-  .hero-board:has(.finger[data-net='cooling']:is(:hover, :focus-visible)) .net-cooling,
-  .hero-board:has(.finger[data-net='cpu']:is(:hover, :focus-visible)) .net-cpu,
-  .hero-board:has(.finger[data-net='storage']:is(:hover, :focus-visible)) .net-storage,
-  .hero-board:has(.finger[data-net='gpu']:is(:hover, :focus-visible)) .net-gpu,
-  .hero-board:has(.finger[data-net='memory']:is(:hover, :focus-visible)) .net-memory,
-  .hero-board:has(.finger[data-net='case']:is(:hover, :focus-visible)) .net-case,
-  .hero-board:has(.finger[data-net='psu']:is(:hover, :focus-visible)) .net-psu {
-    --net: var(--color-gold-200);
   }
 
   .fingers {
@@ -871,7 +1061,7 @@
     gap: 0.25rem;
     min-height: 100%;
     padding: 0.5rem 0.625rem 0.625rem;
-    border-top: 6px solid var(--mask-gold);
+    border-top: 6px solid var(--part);
     background-color: var(--color-mask-700);
     font-size: var(--text-sm);
     font-weight: 600;
@@ -881,24 +1071,14 @@
       color 120ms linear;
   }
   .finger .spec-label {
-    color: var(--mask-gold);
+    color: var(--part);
   }
-  .finger:hover,
-  .finger:focus-visible,
-  .hero-board:has(.net-cooling:hover) .finger[data-net='cooling'],
-  .hero-board:has(.net-cpu:hover) .finger[data-net='cpu'],
-  .hero-board:has(.net-storage:hover) .finger[data-net='storage'],
-  .hero-board:has(.net-gpu:hover) .finger[data-net='gpu'],
-  .hero-board:has(.net-memory:hover) .finger[data-net='memory'],
-  .hero-board:has(.net-case:hover) .finger[data-net='case'],
-  .hero-board:has(.net-psu:hover) .finger[data-net='psu'] {
-    background-color: var(--mask-gold);
-    color: #0a241c;
+  .finger:is(:hover, :focus-visible) {
+    background-color: var(--part);
+    color: #0f1530;
   }
-  .finger:hover .spec-label,
-  .finger:focus-visible .spec-label,
-  .hero-board:has(.bd-hit:hover) .finger:hover .spec-label {
-    color: #0a241c;
+  .finger:is(:hover, :focus-visible) .spec-label {
+    color: #0f1530;
   }
   @media (width >= 64rem) {
     .fingers {
@@ -913,34 +1093,15 @@
 
   @keyframes route-trace {
     from {
-      stroke-dashoffset: 1;
+      clip-path: inset(100% 0 0 0);
     }
     to {
-      stroke-dashoffset: 0;
+      clip-path: inset(0);
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .bd-route {
-      stroke-dasharray: 1;
+    .hero-traces {
       animation: route-trace 900ms cubic-bezier(0.65, 0, 0.35, 1) both;
-    }
-    .bd-route-1 {
-      animation-delay: 80ms;
-    }
-    .bd-route-2 {
-      animation-delay: 160ms;
-    }
-    .bd-route-3 {
-      animation-delay: 240ms;
-    }
-    .bd-route-4 {
-      animation-delay: 320ms;
-    }
-    .bd-route-5 {
-      animation-delay: 400ms;
-    }
-    .bd-route-6 {
-      animation-delay: 480ms;
     }
   }
 

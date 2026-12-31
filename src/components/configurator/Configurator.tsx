@@ -19,17 +19,19 @@
    the severity, so the level is never conveyed by colour alone (WCAG 1.4.1). */
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Price } from '@/components/parts/Price';
 import { PriceChecked } from '@/components/parts/PriceChecked';
 import { usePriceStale } from '@/components/parts/usePriceStale';
-import { AlertIcon, CheckIcon, InfoIcon, SparkIcon } from '@/components/ui/Icon';
+import { ButtonLink } from '@/components/ui/Button';
+import { AlertIcon, CheckIcon, CubeIcon, InfoIcon, SparkIcon } from '@/components/ui/Icon';
 import { getDictionary } from '@/i18n';
-import type { Locale } from '@/i18n/config';
+import { localePath, type Locale } from '@/i18n/config';
 import { categoryOrder, checkCompatibility, formatPriceRange, selectionPrice } from '@/lib/parts';
 import type { BuildSelection, PartCategory } from '@/lib/parts';
 import { cn } from '@/lib/utils';
-import { BuildBoard } from './BuildBoard';
+import { BuildScene } from './BuildScene';
 import { PartPicker } from './PartPicker';
 import { ShoppingList } from './ShoppingList';
 import { autoPick } from '@/lib/parts/autopick';
@@ -91,7 +93,7 @@ export function Configurator({ locale }: { locale: Locale }) {
   const passes = report.issues.filter((issue) => issue.level === 'ok');
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_28rem] lg:items-start">
       <div className="grid gap-3">
         <section className="border-l-4 border-border-brand bg-accent-subtle p-4 md:p-5">
           <h2 className="font-display text-base font-bold text-text-primary">
@@ -193,9 +195,28 @@ export function Configurator({ locale }: { locale: Locale }) {
 
       <aside className="lg:sticky lg:top-20">
         <div className="border border-border-strong bg-surface">
-          <div className="mask p-3">
-            <BuildBoard selection={selection} />
-          </div>
+          <section aria-labelledby={`${pickerId}-scene`} className="mask">
+            <h2
+              id={`${pickerId}-scene`}
+              className="flex items-center gap-2 px-4 pt-3 font-display text-sm font-semibold"
+            >
+              <CubeIcon className="size-5 text-accent-fg" />
+              {dict.configurator.scene.title}
+            </h2>
+            <BuildScene selection={selection} texts={dict.configurator.scene} />
+            <p className="px-4 pb-3 text-xs text-text-muted">
+              {chosenCount > 0 ? (
+                dict.configurator.scene.hint
+              ) : (
+                <Link
+                  href={localePath(locale, '/skladanie-3d')}
+                  className="font-semibold text-text-brand underline underline-offset-2 focus-ring"
+                >
+                  {dict.configurator.scene.visit}
+                </Link>
+              )}
+            </p>
+          </section>
           <div className="p-4">
             <h2 className="font-display text-sm font-semibold text-text-primary">
               {dict.configurator.summary}
@@ -265,6 +286,17 @@ export function Configurator({ locale }: { locale: Locale }) {
                 </>
               )}
             </div>
+
+            {chosenCount > 0 ? (
+              <ButtonLink
+                href={`${localePath(locale, '/skladanie-3d')}?zestaw=moj#scena`}
+                variant="secondary"
+                className="mt-5 w-full"
+              >
+                <CubeIcon className="size-5" />
+                {dict.configurator.open3d}
+              </ButtonLink>
+            ) : null}
 
             <div className="mt-5 space-y-1 border-t border-border-subtle pt-4">
               <PriceChecked locale={locale} />

@@ -12,5 +12,6 @@
 Pages:
 
 - [Architecture notes](architecture.md)
+- [Open work](TODO.md)
 
 <!-- standard:end -->

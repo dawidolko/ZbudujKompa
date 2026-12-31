@@ -7,7 +7,7 @@
    lastModified: A fixed date rather than `new Date()`. Stamping the build time would mark every page as
    modified on every deploy, which trains crawlers to ignore the field. This is bumped when the content
    actually changes.
-   dated: Articles and guides carry their own dates, so their entries tell a crawler exactly which pages
+   dated: Articles and guides carry their own dates, and so does a page newer than the site-wide one, so their entries tell a crawler exactly which pages
    changed instead of sharing the site-wide date. */
 import type { MetadataRoute } from 'next';
 import { defaultLocale, locales, localeTags } from '@/i18n/config';
@@ -24,6 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date('2026-08-01');
 
   const dated = new Map<string, Date>([
+    ['/skladanie-3d', new Date('2026-12-31')],
     ...articles.map((a) => [`/artykuly/${a.slug}`, new Date(a.updated ?? a.published)] as const),
     ...guides.map((g) => [`/poradniki/${g.slug}`, new Date(g.updated)] as const),
   ]);

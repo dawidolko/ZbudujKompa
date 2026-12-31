@@ -60,6 +60,27 @@ export const en = {
     heroLead:
       'Which socket, which cooler, which power supply — answered with the reasoning behind each choice, so you can decide for yourself rather than take our word for it.',
     heroPrimary: 'Start with the assembly guide',
+    hero3d: 'Build it in 3D',
+    heroPicture:
+      'A finished computer with its side open: motherboard, cooler, memory, graphics card, drive and power supply',
+    heroHint: 'Drag to turn',
+    build3d: {
+      title: 'Put the whole PC together in 3D',
+      lead: 'Turn the scene and see where every part goes. It runs in the browser, on a computer or a phone, with nothing to install.',
+      modes: [
+        {
+          name: 'Assembly',
+          text: 'Fifteen steps in which the parts move, with a note on how you know each one is in.',
+        },
+        {
+          name: 'Practice',
+          text: 'You pick the part and its place. A wrong move is explained at once.',
+        },
+        { name: 'Look around', text: 'The finished PC, to turn and to take apart.' },
+      ],
+      open: 'Open the 3D assembly',
+      configure: 'Choose your own parts',
+    },
     heroSecondary: 'Compare platforms',
     statsSockets: 'platforms covered',
     statsGuides: 'guides',
@@ -180,6 +201,7 @@ export const en = {
       troubleshooting: 'Troubleshooting',
       optimisation: 'Optimisation',
     },
+    showIn3d: 'See this step in 3D',
     downloadChecklist: 'Download the checklist',
     downloadChecklistHint: 'A printable summary of every step, generated in your browser.',
   },
@@ -336,6 +358,15 @@ export const en = {
     change: 'Change',
     clear: 'Clear',
     reset: 'Start over',
+    open3d: 'Build this PC in 3D',
+    scene: {
+      title: 'Your build in 3D',
+      label: '3D preview of the chosen parts',
+      empty: 'Choose the first part and it appears here in 3D.',
+      loading: 'Loading the 3D scene…',
+      hint: 'Drag to turn.',
+      visit: 'See the assembly step by step in 3D',
+    },
     allTiers: 'All',
     noneInTier: 'No components in this price range.',
     estimatedPrice: 'Estimated total',

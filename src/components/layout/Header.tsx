@@ -35,7 +35,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Logo } from '@/components/brand/Logo';
-import { ArrowRightIcon, ChevronDownIcon, CloseIcon, MenuIcon } from '@/components/ui/Icon';
+import {
+  ArrowRightIcon,
+  ChevronDownIcon,
+  CloseIcon,
+  CubeIcon,
+  MenuIcon,
+} from '@/components/ui/Icon';
 import { getDictionary } from '@/i18n';
 import { localePath, type Locale } from '@/i18n/config';
 import { navigation } from '@/lib/navigation';
@@ -124,12 +130,28 @@ export function Header({ locale }: { locale: Locale }) {
           <Logo />
         </Link>
 
-        <nav aria-label={dict.nav.mainNavigation} className="hidden min-w-0 flex-1 lg:block">
+        <nav aria-label={dict.nav.mainNavigation} className="hidden min-w-0 flex-1 xl:block">
           <ul className="flex h-full items-stretch">
             {navigation.map((section) => {
               const panelId = `${headerId}-${section.id}`;
               const expanded = openSection === section.id;
               const current = isCurrent(section.href);
+
+              if (!section.children) {
+                return (
+                  <li key={section.id} className="flex">
+                    <Link
+                      href={localePath(locale, section.href)}
+                      aria-current={current ? 'page' : undefined}
+                      onMouseEnter={() => setOpenSection(null)}
+                      className="nav-3d focus-ring-inset"
+                    >
+                      <CubeIcon className="size-5" />
+                      {t(section.label, locale)}
+                    </Link>
+                  </li>
+                );
+              }
 
               return (
                 <li
@@ -150,7 +172,7 @@ export function Header({ locale }: { locale: Locale }) {
                     <Link
                       href={localePath(locale, section.href)}
                       aria-current={current ? 'page' : undefined}
-                      className="inline-flex items-center pr-0.5 pl-3.5 text-sm font-semibold focus-ring-inset xl:pl-4"
+                      className="inline-flex items-center pr-0.5 pl-3.5 text-sm font-semibold focus-ring-inset min-[86rem]:pl-4"
                     >
                       {t(section.label, locale)}
                     </Link>
@@ -184,7 +206,7 @@ export function Header({ locale }: { locale: Locale }) {
                     )}
                   >
                     <ul className="container-page grid gap-x-8 py-4 lg:grid-cols-3">
-                      {section.children?.map((link) => (
+                      {section.children.map((link) => (
                         <li key={link.href} className="border-b border-border-subtle">
                           <Link
                             href={localePath(locale, link.href)}
@@ -214,7 +236,7 @@ export function Header({ locale }: { locale: Locale }) {
             href={localePath(locale, '/zloz-u-mnie')}
             aria-current={isCurrent('/zloz-u-mnie') ? 'page' : undefined}
             className={cn(
-              'hidden items-center border-r border-border-subtle px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-ring-inset xl:inline-flex',
+              'hidden items-center border-r border-border-subtle px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-ring-inset min-[86rem]:inline-flex',
               isCurrent('/zloz-u-mnie')
                 ? 'text-text-primary shadow-[inset_0_-3px_0_var(--accent-fg)]'
                 : 'text-text-brand hover:bg-bg-muted hover:text-text-primary',
@@ -232,7 +254,7 @@ export function Header({ locale }: { locale: Locale }) {
             aria-controls={`${headerId}-mobile`}
             aria-label={mobileOpen ? dict.nav.closeMenu : dict.nav.openMenu}
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="inline-flex w-12 items-center justify-center border-l border-border-subtle text-text-secondary transition-colors hover:bg-bg-muted hover:text-text-primary focus-ring-inset max-[359px]:w-11 lg:hidden"
+            className="inline-flex w-12 items-center justify-center border-l border-border-subtle text-text-secondary transition-colors hover:bg-bg-muted hover:text-text-primary focus-ring-inset max-[359px]:w-11 xl:hidden"
           >
             {mobileOpen ? <CloseIcon className="size-5" /> : <MenuIcon className="size-5" />}
           </button>
@@ -242,7 +264,7 @@ export function Header({ locale }: { locale: Locale }) {
       <div
         id={`${headerId}-mobile`}
         hidden={!mobileOpen}
-        className="max-h-[calc(100dvh-3.75rem)] overflow-y-auto border-t border-border-strong bg-bg-base lg:hidden"
+        className="max-h-[calc(100dvh-3.75rem)] overflow-y-auto border-t border-border-strong bg-bg-base xl:hidden"
       >
         <nav aria-label={dict.nav.mainNavigation} className="container-page py-4">
           <Link
@@ -254,24 +276,41 @@ export function Header({ locale }: { locale: Locale }) {
             <ArrowRightIcon className="size-4 shrink-0" aria-hidden="true" />
           </Link>
 
-          <ul className="flex flex-col gap-5">
-            {navigation.map((section) => (
-              <li key={section.id}>
-                <p className="spec-label mb-1.5">{t(section.label, locale)}</p>
-                <ul className="flex flex-col border-l-2 border-border-default">
-                  {section.children?.map((link) => (
-                    <li key={link.href}>
-                      <Link
-                        href={localePath(locale, link.href)}
-                        className="block py-2.5 pl-3 text-sm font-semibold text-text-secondary transition-colors hover:text-text-primary focus-ring"
-                      >
-                        {t(link.label, locale)}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </li>
+          {navigation
+            .filter((section) => !section.children)
+            .map((section) => (
+              <Link
+                key={section.id}
+                href={localePath(locale, section.href)}
+                aria-current={isCurrent(section.href) ? 'page' : undefined}
+                className="nav-3d mb-5 min-h-12 justify-center focus-ring"
+              >
+                <CubeIcon className="size-5" />
+                {t(section.label, locale)}
+              </Link>
             ))}
+
+          <ul className="flex flex-col gap-5">
+            {navigation.map(
+              (section) =>
+                section.children && (
+                  <li key={section.id}>
+                    <p className="spec-label mb-1.5">{t(section.label, locale)}</p>
+                    <ul className="flex flex-col border-l-2 border-border-default">
+                      {section.children.map((link) => (
+                        <li key={link.href}>
+                          <Link
+                            href={localePath(locale, link.href)}
+                            className="block py-2.5 pl-3 text-sm font-semibold text-text-secondary transition-colors hover:text-text-primary focus-ring"
+                          >
+                            {t(link.label, locale)}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ),
+            )}
           </ul>
 
           <MenuSupport text={dict.support} />

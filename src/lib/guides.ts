@@ -8,8 +8,8 @@
    technical prose. Rounded up, and never below one minute, so a short guide does not claim to take zero time
    to read. */
 import type { Guide, GuideCategory } from './types';
-import { osGuides } from './guides/windows';
-import { tuningGuides } from './guides/tuning';
+import { osGuides } from './guides/windows.ts';
+import { tuningGuides } from './guides/tuning.ts';
 
 const hardwareGuides: Guide[] = [
   {

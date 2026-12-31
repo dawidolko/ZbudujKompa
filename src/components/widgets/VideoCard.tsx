@@ -2,7 +2,7 @@
    tracking on every page view, and the thumbnail is served from this site so nothing reaches a third party
    until the reader chooses to go. The play mark is decorative — the accessible name comes from the title and
    the channel, which is what a screen reader user needs to decide.
-   Thumbnails come in every colour there is, so they are printed in the board's green like the photographs.
+   Thumbnails come in every colour there is, so they are printed in the board's graphite like the photographs.
    className: The stretched pseudo-element makes the whole card clickable while the accessible name stays the
    title alone. */
 import { Badge } from '@/components/ui/Badge';
@@ -46,7 +46,7 @@ export function VideoCard({
           aria-hidden="true"
           className="absolute inset-0 flex items-center justify-center bg-black/25 transition-colors group-hover:bg-black/10"
         >
-          <span className="flex size-11 items-center justify-center bg-[var(--mask-copper)] text-[#0a241c]">
+          <span className="flex size-11 items-center justify-center bg-accent text-text-on-brand">
             <svg viewBox="0 0 24 24" fill="currentColor" className="ml-0.5 size-5">
               <path d="M8 5.5v13l11-6.5z" />
             </svg>

@@ -25,9 +25,9 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '..', '..', 'public');
 
-const COPPER = '#e8a46c';
-const MASK = '#0f4a39';
-const WHITE = '#f3f7ef';
+const VIOLET = '#8b5cf6';
+const MASK = '#18181e';
+const WHITE = '#f6f6fa';
 
 function markSvg({ size = 512, background = 'transparent', padding = 0.16 } = {}) {
   const inner = size * (1 - padding * 2);
@@ -60,7 +60,7 @@ function markSvg({ size = 512, background = 'transparent', padding = 0.16 } = {}
   <rect x="${u(5)}" y="${u(5)}" width="${s(22)}" height="${s(22)}" rx="${s(3.5)}"
         fill="none" stroke="${WHITE}" stroke-width="${s(2)}"/>
   <path d="M ${u(16)} ${u(21.5)} V ${u(11.5)} M ${u(16)} ${u(11.5)} L ${u(11.5)} ${u(16)} M ${u(16)} ${u(11.5)} L ${u(20.5)} ${u(16)}"
-        fill="none" stroke="${COPPER}" stroke-width="${s(2.5)}"
+        fill="none" stroke="${VIOLET}" stroke-width="${s(2.5)}"
         stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 }
@@ -68,7 +68,7 @@ function markSvg({ size = 512, background = 'transparent', padding = 0.16 } = {}
 function faviconSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
   <style>
-    /* The mark is drawn in the board green by default and switches to the
+    /* The mark is drawn in the board graphite by default and switches to the
        light tone when the browser chrome is dark, so it stays visible in both. */
     .ink { fill: ${MASK}; }
     .stroke-ink { stroke: ${MASK}; }
@@ -92,7 +92,7 @@ function faviconSvg() {
     <rect x="27" y="20" width="4" height="2" rx="0.5"/>
   </g>
   <rect x="5" y="5" width="22" height="22" rx="3.5" fill="none" class="stroke-ink" stroke-width="2"/>
-  <path d="M16 21.5V11.5M16 11.5L11.5 16M16 11.5L20.5 16" fill="none" stroke="${COPPER}"
+  <path d="M16 21.5V11.5M16 11.5L11.5 16M16 11.5L20.5 16" fill="none" stroke="${VIOLET}"
         stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 }

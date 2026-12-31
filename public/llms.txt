@@ -5,6 +5,7 @@
 ## Tools
 
 - [PC configurator](https://zbudujkompa.dawidolko.pl/pl/konfigurator/): choose parts and check that they fit together
+- [Build a PC in 3D](https://zbudujkompa.dawidolko.pl/pl/skladanie-3d/): fifteen assembly steps in a 3D scene and as text, with a practice mode
 - [Compatibility checker](https://zbudujkompa.dawidolko.pl/pl/narzedzia/kompatybilnosc/): test a set of parts against each other
 - [Calculators](https://zbudujkompa.dawidolko.pl/pl/kalkulatory/): power, clearance, noise, energy and more
 

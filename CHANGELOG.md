@@ -5,10 +5,51 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+A PC you can put together in 3D.
+
+### Added
+
+- A 3D assembly page in Polish and English (`/skladanie-3d/`): fifteen steps in
+  which each part flies to its place, with the slot marked and a text that says
+  where it goes, how it is turned, how you know it is in and what usually goes
+  wrong. Back, next, restart, jump to a step, automatic play and a slider.
+- Practice mode: you pick the part and its place, and a wrong move is explained.
+  The best score stays in the browser.
+- Free view: turn, zoom, take the PC apart, and open the guide of any part.
+- The scene follows the board size, the kind of cooling and the card length of
+  the build made in the configurator.
+- Links to it from the home page, the menu, the configurator and the matching
+  steps of the guides. In the menu it is an entry of its own.
+- The home page opens with that computer. On a desktop with a mouse it comes
+  apart, goes back together and can be turned; everywhere else it is a picture,
+  and nothing extra is downloaded.
+- A section about building in 3D on the home page.
+- The configurator shows your build in 3D: each part you choose flies to its
+  place.
+
+### Changed
+
+- A new look: graphite, white and violet instead of green, and one bright colour
+  for each part, the same in the scene, in the drawings and in the lists. The
+  motherboard in the scene is black, like most boards in shops.
+- The 3D page is one player: the steps stand on top of the scene, the controls
+  under it, and nothing slides over them while the page scrolls.
+- "Full screen" is a labelled button and opens the scene with its words over the
+  whole screen. The icon that looked like it only resets the view, so it has
+  another sign now.
+- The full menu starts at 1280 px, so its entries no longer run into each other;
+  below that width they are in the menu button.
+- The arrow of every drop-down list keeps its distance from the edge.
+
 ### Fixed
 
 - Prices are found for more parts. When the shop search names too few shops, the refresh also reads the product page, which lists every shop with its full title.
 - Listings that name several drive sizes, accessories for a case, price comparison sites and offers out of stock no longer count as a price of the part.
+- The front panel drawing showed both LEDs in the top row and both buttons below.
+  On a real board the power LED and the power button share the top row, and the
+  drive LED and reset share the bottom one.
+- The airflow drawing put the power supply at the front of the case. It now stands
+  at the rear and blows out of the back.
 
 ## [2.1.3] - 2026-12-26
 

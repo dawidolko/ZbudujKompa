@@ -1,0 +1,666 @@
+/* build3d: Styles of the 3D assembly page. The page imports this file itself, so no other page carries it.
+   .b3d: One column on a phone, with the words under the scene. From 64rem up the words stand beside it.
+   .b3d-canvas: Its height is fixed by the viewport, never by the content, so nothing moves when the scene or a
+   longer text arrives. `touch-action: pan-y` leaves the page scroll to the browser: a finger moving up or down
+   scrolls the page even when it starts on the scene.
+   .b3d-stage in practice and in the free view: The lists are longer than a screen, so the scene stays in sight
+   above them. Only on windows tall enough to show both.
+   .b3d-label: A callout: a tag, and a pin that runs from it to the point it names.
+   [data-floating], .supb: The site's floating buttons (accessibility, chat, support). They would lie on the
+   controls, so they wait below the screen while the player is in view. Tab still reaches them, and focus brings
+   the button back; an open support card stays.
+   .b3d-steps: The steps stand on top of the scene, inside its frame, so nothing can slide over the controls while
+   the page scrolls. Each pad carries the colour of the part it puts in.
+   .b3d-canvas: The ground is dark in both themes: the case is white and the parts glow.
+   [data-full]: The player over the whole screen, with the words beside it. */
+@layer components {
+  :is([data-floating], .supb) {
+    transition: translate 160ms ease-out;
+  }
+  [data-player-in-view] [data-floating]:not(:focus-visible),
+  [data-player-in-view] .supb:not(:has(:focus-visible, [aria-expanded='true'])) {
+    translate: 0 12rem;
+  }
+
+  .b3d {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .b3d-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+  .b3d-modes {
+    display: flex;
+    width: 100%;
+    border: 1px solid var(--border-strong);
+  }
+  .b3d-modes button {
+    flex: 1;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.75rem;
+    border-right: 1px solid var(--border-default);
+    background-color: var(--surface);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 120ms linear,
+      color 120ms linear;
+  }
+  .b3d-modes button:last-child {
+    border-right: 0;
+  }
+  @media (hover: hover) {
+    .b3d-modes button:hover {
+      background-color: var(--bg-muted);
+      color: var(--text-primary);
+    }
+  }
+  .b3d-modes button[aria-pressed='true'] {
+    background-color: var(--accent);
+    color: var(--text-on-brand);
+  }
+
+  .b3d-settings {
+    width: 100%;
+  }
+  .b3d-settings summary {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    color: var(--text-primary);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+  .b3d-settings summary::-webkit-details-marker {
+    display: none;
+  }
+  @media (hover: hover) {
+    .b3d-settings summary:hover {
+      color: var(--text-brand);
+    }
+  }
+  .b3d-settings summary svg {
+    margin-left: auto;
+    transition: rotate 160ms ease-out;
+  }
+  .b3d-settings[open] summary svg {
+    rotate: 180deg;
+  }
+  .b3d-settings-body {
+    display: grid;
+    gap: 0.875rem;
+    margin-top: 0.5rem;
+    padding: 1rem;
+    border: 1px solid var(--border-default);
+    background-color: var(--surface);
+  }
+
+  .b3d-stage {
+    min-width: 0;
+    margin-inline: -1rem;
+  }
+  .b3d-view {
+    position: relative;
+  }
+  .b3d-canvas {
+    position: relative;
+    overflow: hidden;
+    height: clamp(17rem, 92vw, 27rem);
+    background: radial-gradient(ellipse 70% 80% at 50% 42%, #4a4a58, #24242c 75%);
+  }
+  .b3d-canvas canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y;
+    transition: opacity 300ms ease-out;
+  }
+  .b3d-canvas canvas:active {
+    cursor: grabbing;
+  }
+  .b3d-canvas[data-status='loading'] canvas {
+    opacity: 0;
+  }
+  .b3d-loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  .b3d-labels {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .b3d-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0.125rem 0.4375rem 0.1875rem;
+    background-color: var(--color-silk-100);
+    color: var(--color-ink-900);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    box-shadow: 0 0 0 1px rgb(15 15 19 / 0.4);
+  }
+  .b3d-label::before,
+  .b3d-label::after {
+    content: '';
+    position: absolute;
+    left: calc(50% + var(--shift, 0px));
+    background-color: var(--color-silk-100);
+  }
+  .b3d-label::before {
+    top: 100%;
+    width: 1px;
+    height: var(--pin, 14px);
+  }
+  .b3d-label::after {
+    top: calc(100% + var(--pin, 14px) - 3px);
+    width: 7px;
+    height: 7px;
+    margin-left: -3px;
+    border: 1px solid var(--color-mask-800);
+    border-radius: 50%;
+  }
+  .b3d-label[data-side='below']::before {
+    top: auto;
+    bottom: 100%;
+  }
+  .b3d-label[data-side='below']::after {
+    top: auto;
+    bottom: calc(100% + var(--pin, 14px) - 3px);
+  }
+
+  .b3d-fallback {
+    padding: 1rem;
+  }
+  .b3d-note {
+    max-width: 42rem;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+  .b3d-note strong {
+    color: var(--text-primary);
+  }
+
+  .b3d-camera {
+    border-top: 1px solid var(--border-default);
+  }
+  .b3d-camera button {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border-right: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+      background-color 120ms linear,
+      color 120ms linear;
+  }
+  .b3d-camera button:last-child {
+    border-right: 0;
+  }
+  @media (hover: hover) {
+    .b3d-camera button:hover {
+      background-color: var(--bg-muted);
+      color: var(--text-primary);
+    }
+  }
+  .b3d-camera button:active {
+    background-color: var(--accent-subtle);
+  }
+  .b3d-camera button:disabled {
+    opacity: 0.45;
+  }
+  .b3d-camera svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .b3d-hint {
+    padding: 0.4375rem 1rem;
+    border-top: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+  }
+  .b3d-hint-mouse {
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .b3d-hint-mouse {
+      display: inline;
+    }
+    .b3d-hint-touch {
+      display: none;
+    }
+  }
+
+  .b3d-transport {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0 1rem 0.875rem;
+  }
+  .b3d-moves {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .b3d-whole {
+    justify-content: space-between;
+  }
+  .b3d-range {
+    width: 100%;
+    height: 2.75rem;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+  .b3d-range::-webkit-slider-runnable-track {
+    height: 4px;
+    background-color: var(--border-default);
+  }
+  .b3d-range::-moz-range-track {
+    height: 4px;
+    background-color: var(--border-default);
+  }
+  .b3d-range::-webkit-slider-thumb {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: calc(2px - 0.75rem);
+    appearance: none;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--accent-fg);
+  }
+  .b3d-range::-moz-range-thumb {
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--accent-fg);
+  }
+  .b3d-range:disabled {
+    opacity: 0.45;
+  }
+
+  .b3d-panel {
+    min-width: 0;
+  }
+  .b3d-facts {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .b3d-facts dd {
+    margin-top: 0.125rem;
+    color: var(--text-secondary);
+  }
+  .b3d-mistake {
+    padding-left: 0.875rem;
+    border-left: 3px solid var(--warning-text);
+  }
+  .b3d-mistake dt {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--warning-text);
+  }
+
+  .b3d-answer {
+    min-height: 4.5rem;
+    padding: 0.625rem 1rem 0.75rem;
+    border-top: 1px solid var(--border-default);
+    border-left: 4px solid var(--border-strong);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+  .b3d-answer strong {
+    color: var(--text-primary);
+  }
+  .b3d-answer[data-tone='ok'] {
+    border-left-color: var(--success-text);
+  }
+  .b3d-answer[data-tone='ok'] strong {
+    color: var(--success-text);
+  }
+  .b3d-answer[data-tone='wrong'] {
+    border-left-color: var(--danger-text);
+  }
+  .b3d-answer[data-tone='wrong'] strong {
+    color: var(--danger-text);
+  }
+  .b3d-answer[data-tone='info'] {
+    border-left-color: var(--accent-fg);
+  }
+
+  .b3d-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .b3d-choices button {
+    min-height: 2.75rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    background-color: var(--surface);
+    color: var(--text-primary);
+    font-size: var(--text-sm);
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color 120ms linear,
+      background-color 120ms linear,
+      color 120ms linear;
+  }
+  @media (hover: hover) {
+    .b3d-choices button:hover {
+      border-color: var(--border-brand);
+      background-color: var(--accent-subtle);
+    }
+  }
+  .b3d-choices button[aria-pressed='true'] {
+    border-color: var(--accent);
+    background-color: var(--accent);
+    color: var(--text-on-brand);
+  }
+  .b3d-choices button:disabled {
+    border-color: var(--border-subtle);
+    border-style: dashed;
+    background-color: transparent;
+    color: var(--text-muted);
+    text-decoration: line-through;
+    cursor: default;
+  }
+
+  .b3d-full {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 0.875rem;
+    background-color: var(--color-silk-100);
+    color: var(--color-ink-900);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 120ms linear;
+  }
+  .b3d-full svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  @media (hover: hover) {
+    .b3d-full:hover {
+      background-color: #ffffff;
+    }
+  }
+
+  .b3d-steps ol {
+    position: relative;
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .b3d-steps li {
+    flex: 1 0 2.75rem;
+    border-right: 1px solid var(--border-subtle);
+  }
+  .b3d-steps li:last-child {
+    border-right: 0;
+  }
+  .b3d-steps button {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 2.75rem;
+    border-bottom: 4px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 120ms linear,
+      color 120ms linear;
+  }
+  .b3d-steps li[data-done] button {
+    border-bottom-color: var(--part);
+    color: var(--text-primary);
+  }
+  @media (hover: hover) {
+    .b3d-steps button:hover {
+      background-color: var(--bg-muted);
+      color: var(--text-primary);
+    }
+  }
+  .b3d-steps button[aria-current='step'] {
+    border-bottom-color: var(--part);
+    background-color: var(--part);
+    color: var(--color-ink-900);
+  }
+
+  .b3d-text {
+    display: grid;
+    gap: 0 3.5rem;
+  }
+
+  @media (width < 64rem) and (min-height: 40rem) {
+    .b3d:is([data-mode='practice'], [data-mode='free']) .b3d-stage {
+      position: sticky;
+      top: 3.5rem;
+      z-index: 5;
+    }
+    .b3d:is([data-mode='practice'], [data-mode='free']) .b3d-canvas {
+      height: clamp(12rem, 32svh, 20rem);
+    }
+    .b3d:is([data-mode='practice'], [data-mode='free']) .b3d-fallback {
+      display: none;
+    }
+    .b3d:is([data-mode='practice'], [data-mode='free']) .b3d-hint {
+      display: none;
+    }
+    .b3d-answer {
+      min-height: 6.25rem;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .b3d-modes {
+      width: auto;
+    }
+    .b3d-modes button {
+      min-width: 8rem;
+    }
+    .b3d-settings {
+      width: auto;
+      margin-left: auto;
+    }
+    .b3d-settings[open] {
+      width: 100%;
+    }
+    .b3d-settings-body {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .b3d-camera {
+      border-top: 0;
+    }
+    .b3d-camera > div {
+      position: absolute;
+      right: 0.75rem;
+      bottom: 0.75rem;
+      background-color: rgb(24 24 30 / 0.82);
+    }
+    .b3d-camera button {
+      flex: none;
+    }
+    .b3d-hint {
+      position: absolute;
+      bottom: 0.75rem;
+      left: 0.75rem;
+      padding: 0.25rem 0.625rem;
+      border-top: 0;
+      background-color: rgb(24 24 30 / 0.82);
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+    .b3d-transport {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .b3d-range {
+      flex: none;
+    }
+    .b3d-whole {
+      margin-left: auto;
+    }
+  }
+  @media (width >= 48rem) {
+    .b3d-stage {
+      margin-inline: 0;
+    }
+  }
+  @media (width >= 64rem) {
+    .b3d {
+      grid-template-columns: minmax(0, 1fr) minmax(20rem, 25rem);
+      gap: 1.25rem 2.25rem;
+    }
+    .b3d-top {
+      grid-column: 1 / -1;
+    }
+    .b3d-stage {
+      position: sticky;
+      top: 4.5rem;
+      align-self: start;
+    }
+    .b3d-canvas {
+      height: clamp(22rem, calc(100svh - 29.5rem), 46rem);
+    }
+    .b3d-text {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .b3d-text .step::before {
+      display: none;
+    }
+  }
+  @media (64rem <= width < 75rem) {
+    .b3d:not([data-full]) .b3d-hint {
+      display: none;
+    }
+  }
+  @media (width >= 86rem) {
+    .b3d-canvas {
+      height: clamp(22rem, calc(100svh - 27rem), 46rem);
+    }
+    .b3d-transport {
+      flex-wrap: nowrap;
+      padding-block: 0.875rem;
+    }
+    .b3d-range {
+      flex: 1;
+      order: 1;
+      width: auto;
+      min-width: 5rem;
+    }
+    .b3d-whole {
+      order: 2;
+      margin-left: 0;
+    }
+  }
+
+  [data-player-full] body {
+    overflow: hidden;
+  }
+  .b3d[data-full] {
+    position: fixed;
+    z-index: 90;
+    inset: 0;
+    align-content: start;
+    gap: 0;
+    overflow-y: auto;
+    background-color: var(--bg-base);
+  }
+  .b3d[data-full] .b3d-top {
+    padding: 0.5rem 1rem;
+  }
+  .b3d[data-full] .b3d-stage {
+    margin-inline: 0;
+  }
+  .b3d[data-full] .b3d-panel {
+    padding: 1.25rem 1rem 2rem;
+  }
+  @media (width >= 64rem) {
+    .b3d[data-full] {
+      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) 24rem;
+      overflow: hidden;
+    }
+    .b3d[data-full] .b3d-stage {
+      position: static;
+      display: flex;
+      flex-direction: column;
+      align-self: stretch;
+      min-height: 0;
+    }
+    .b3d[data-full] .b3d-view {
+      flex: 1;
+      min-height: 0;
+    }
+    .b3d[data-full] .b3d-canvas {
+      height: 100%;
+    }
+    .b3d[data-full] .b3d-panel {
+      overflow-y: auto;
+      padding: 1.5rem;
+    }
+  }
+
+  :root[data-a11y-filter='high-contrast'] .b3d-canvas {
+    background: #1a1a1a;
+  }
+}
+
+.b3d-head {
+  margin-bottom: 1.5rem;
+}
+.b3d-head > .container-page {
+  padding-block: 1rem 1.5rem;
+}
+@media (width >= 64rem) {
+  .b3d-head > .container-page {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 0.75rem 1.125rem;
+  }
+  .b3d-head > .container-page > div {
+    max-width: none;
+  }
+  .b3d-head p {
+    margin-top: 0.5rem;
+  }
+}

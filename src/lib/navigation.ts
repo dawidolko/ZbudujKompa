@@ -1,7 +1,7 @@
 /* NavLink: Site navigation. Derived from the data modules rather than hand-listed, so a new socket, cooler
    class, build or guide appears in the menu, the sitemap and the static params of its route without three
    separate edits that can drift apart.
-   children: Rendered as a mega-menu column when present.
+   children: Rendered as a mega-menu column when present. A section without them is a plain link.
    platformLinks: Every platform page, grouped by vendor.
    allContentRoutes: Flat list of every content route, used by the sitemap and the search index.
    footerNavigation: Footer link groups. Kept separate because the footer is not a mega-menu. */
@@ -71,6 +71,11 @@ const articleLinks: NavLink[] = [
 ];
 
 export const navigation: NavSection[] = [
+  {
+    id: 'build3d',
+    href: '/skladanie-3d',
+    label: { pl: 'Składanie 3D', en: 'Build in 3D' },
+  },
   {
     id: 'platforms',
     href: '/platformy',
@@ -152,6 +157,14 @@ export const navigation: NavSection[] = [
         description: {
           pl: 'Dobierz podzespoły i sprawdź, czy do siebie pasują',
           en: 'Pick your parts and check they work together',
+        },
+      },
+      {
+        href: '/skladanie-3d',
+        label: { pl: 'Składanie w 3D', en: 'Build in 3D' },
+        description: {
+          pl: 'Piętnaście kroków montażu z animacją i ćwiczeniem',
+          en: 'Fifteen assembly steps with animation and practice',
         },
       },
       {
@@ -237,6 +250,7 @@ export function allContentRoutes(): string[] {
     '/poradniki',
     ...guides.map((guide) => `/poradniki/${guide.slug}`),
     '/konfigurator',
+    '/skladanie-3d',
     '/podzespoly',
     ...categoryOrder.map((category) => `/podzespoly/${category}`),
     ...getBrands().map(({ brand }) => `/podzespoly/marka/${slugify(brand)}`),
