@@ -123,7 +123,7 @@ export class Stage {
     room.dispose();
     generator.dispose();
 
-    this.scene.add(new HemisphereLight('#f6fbf4', '#5b7266', 0.75));
+    this.scene.add(new HemisphereLight('#fafaff', '#6a6a7c', 0.75));
     this.key = new DirectionalLight('#fff4e4', 2.5);
     this.key.castShadow = true;
     this.key.shadow.mapSize.setScalar(coarse ? 1024 : 2048);
@@ -246,7 +246,8 @@ export class Stage {
   }
 
   private resize() {
-    const box = this.canvas.parentElement!;
+    const box = this.canvas.parentElement;
+    if (!box) return;
     const width = Math.max(1, box.clientWidth);
     const height = Math.max(1, box.clientHeight);
     this.renderer.setSize(width, height, false);

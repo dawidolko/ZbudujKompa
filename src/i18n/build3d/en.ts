@@ -32,6 +32,8 @@ export const build3dEn: typeof build3dPl = {
     in: 'Zoom in',
     out: 'Zoom out',
     reset: 'Reset the view',
+    full: 'Full screen',
+    leaveFull: 'Leave full screen',
   },
 
   play: {

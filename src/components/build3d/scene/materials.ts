@@ -1,4 +1,4 @@
-/* Materials: One shared set of surfaces for the whole scene, in the colours of the site: solder-mask blue for
+/* Materials: One shared set of surfaces for the whole scene, in the colours of the site: solder-mask black for
    boards, gold for contacts, copper for whatever is being shown. Textures are drawn on a canvas at start, so
    the scene downloads no pictures.
    glow: The lit strips and fan rings. Each kind of part has its own colour, the same one the pages use for it.
@@ -82,7 +82,7 @@ export function createMaterials(layout: Layout) {
     metalness: 0.35,
     map: (() => {
       const texture = canvasTexture(256, 256, (context) => {
-        context.fillStyle = '#22263c';
+        context.fillStyle = '#24242c';
         context.fillRect(0, 0, 256, 256);
         for (let y = 0; y < 8; y++) {
           for (let x = 0; x < 8; x++) {
@@ -107,8 +107,8 @@ export function createMaterials(layout: Layout) {
         drawBoard(c, w, h, layout, font),
       ),
     }),
-    pcbEdge: solid('#0d1336', 0.1, 0.6),
-    pcbDark: solid('#171b33', 0.15, 0.55),
+    pcbEdge: solid('#101015', 0.1, 0.6),
+    pcbDark: solid('#1a1a21', 0.15, 0.55),
     cpuGreen: solid('#2f7d4f', 0.15, 0.5),
     contacts,
     black: solid('#1b1d26', 0.05, 0.62),
@@ -123,13 +123,13 @@ export function createMaterials(layout: Layout) {
     brass: solid('#d9a441', 0.9, 0.32),
     gold: solid('#f0c35c', 0.95, 0.28),
     copper: solid('#d98d50', 0.92, 0.3),
-    sheet: solid('#e3e7f2', 0.35, 0.55),
-    sheetInner: solid('#c6cde0', 0.3, 0.6),
-    sheetDark: solid('#626a85', 0.35, 0.55),
-    mesh: solid('#474d63', 0.4, 0.6),
+    sheet: solid('#ececf1', 0.35, 0.55),
+    sheetInner: solid('#cfcfda', 0.3, 0.6),
+    sheetDark: solid('#686874', 0.35, 0.55),
+    mesh: solid('#4a4a56', 0.4, 0.6),
     fanFrame: solid('#262a38', 0.05, 0.6),
-    fanBlade: solid('#5f6884', 0.05, 0.5),
-    fanHub: solid('#3a4058', 0.1, 0.5),
+    fanBlade: solid('#6a6a7a', 0.05, 0.5),
+    fanHub: solid('#42424e', 0.1, 0.5),
     glowCpu: glow('#ff8a3d'),
     glowRam: glow('#ffc928'),
     glowGpu: glow('#35e06f'),
@@ -180,7 +180,7 @@ export function createMaterials(layout: Layout) {
         { text: '750 W', size: 92, x: 44, y: 90 },
         { text: 'ATX 3.1', size: 40, x: 46, y: 170, color: '#ff8089' },
       ],
-      '#1b1d2e',
+      '#1b1b22',
       640,
       256,
     ),
@@ -210,8 +210,8 @@ export function createMaterials(layout: Layout) {
       metalness: 0,
       map: canvasTexture(1024, 768, drawMat),
     }),
-    stand: solid('#3453e6', 0.1, 0.55),
-    standTop: solid('#2338a8', 0.1, 0.7),
+    stand: solid('#7440f0', 0.1, 0.55),
+    standTop: solid('#4d22b8', 0.1, 0.7),
     mark: new MeshBasicMaterial({
       color: new Color('#ff9a3d'),
       transparent: true,
@@ -233,9 +233,9 @@ export function createMaterials(layout: Layout) {
 }
 
 function drawMat(context: CanvasRenderingContext2D, width: number, height: number) {
-  context.fillStyle = '#2a3fb0';
+  context.fillStyle = '#2b2b35';
   context.fillRect(0, 0, width, height);
-  context.strokeStyle = 'rgba(210,220,255,0.2)';
+  context.strokeStyle = 'rgba(235,235,250,0.13)';
   context.lineWidth = 1.5;
   const step = width / 32;
   for (let x = step; x < width; x += step) {
@@ -250,7 +250,7 @@ function drawMat(context: CanvasRenderingContext2D, width: number, height: numbe
     context.lineTo(width, y);
     context.stroke();
   }
-  context.strokeStyle = 'rgba(255,162,116,0.9)';
+  context.strokeStyle = 'rgba(160,125,255,0.95)';
   context.lineWidth = 4;
   context.strokeRect(step, step, width - 2 * step, height - 2 * step);
 }
@@ -265,7 +265,7 @@ function drawBoard(
   const { board } = layout;
   const s = width / board.w;
   const at = (x: number) => x * s;
-  context.fillStyle = '#18225c';
+  context.fillStyle = '#1f1f28';
   context.fillRect(0, 0, width, height);
 
   context.lineCap = 'round';
@@ -280,7 +280,7 @@ function drawBoard(
     context.stroke();
   };
 
-  const dim = '#3a4fc0';
+  const dim = '#5a5a70';
   const [cx, cy] = board.cpu;
   const firstDimm = board.dimmX[0]!;
   for (let i = 0; i < 26; i++) {
@@ -375,7 +375,7 @@ function drawBoard(
     context.beginPath();
     context.arc(at(x), at(y), 0.42 * s, 0, Math.PI * 2);
     context.fill();
-    context.fillStyle = '#0a0e26';
+    context.fillStyle = '#0b0b0e';
     context.beginPath();
     context.arc(at(x), at(y), 0.2 * s, 0, Math.PI * 2);
     context.fill();

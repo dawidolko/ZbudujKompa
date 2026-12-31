@@ -1,10 +1,10 @@
 /* ZbudujKompa - design system Direction: a hardware service manual, printed on a circuit board. The page is
-   drawing paper in the light theme and solder mask in the dark one. Copper is the accent in both, and a block
-   marked `.mask` is always a board: silkscreen ink on midnight blue, whichever theme is active. Type is DIN-derived
+   drawing paper in the light theme and solder mask in the dark one. Violet is the accent in both, and a block
+   marked `.mask` is always a board: silkscreen ink on graphite, whichever theme is active. Type is DIN-derived
    Sofia Sans for reading and Martian Mono for headings, figures and references. Every text and background
    pair below was measured with the WCAG relative luminance formula, and the ratio sits next to the token it
    applies to.
-   --color-paper-50: #f8faf5: Substrate: Each neutral carries the blue of the solder mask, so paper and board
+   --color-paper-50: #f8faf5: Substrate: The neutrals are almost plain grey, like the solder mask of a black board, so paper and board
    read as one material in two finishes.
    --color-amd-500: #ed1c24: Vendor accents: Used only as small identifying marks (chips, chart keys), never
    as a background for body text, so they are held to the 3:1 non-text rule.
@@ -53,7 +53,7 @@
    .footprint: A component footprint: a silkscreen outline with a pin 1 mark in the corner. The mark is a
    background, not a clip, so a focus outline stays visible.
    .ruler: A scale along the edge of a sheet, with a heavier tick every ten.
-   .bom-list: A row of a parts list: the whole row is the link, and copper marks it.
+   .bom-list: A row of a parts list: the whole row is the link, and violet marks it.
    .hero-stage: The opening of the home page. The copy stands above the computer on a phone and beside it from
    the large breakpoint up, where traces run from the edge connector to its stand.
    .hero-stage: One column that may shrink below its content, so the drawing bleeding into the gutters cannot
@@ -80,7 +80,7 @@
    uncomfortable regardless of the theme setting.
    :root[data-a11y-filter='high-contrast']: High contrast. Pushes every pair to the extremes rather than
    merely darkening them, which is what readers asking for this setting need.
-   :root[data-a11y-filter='high-contrast'] .mask: A board goes black as well, or the blue would survive the
+   :root[data-a11y-filter='high-contrast'] .mask: A board goes black as well, or the graphite would survive the
    setting.
    opacity: 0.75: Photographs are dimmed rather than hidden: they still convey what the page is about, without
    competing with text that now needs maximum contrast.
@@ -104,31 +104,31 @@
 
 @theme {
   --color-paper-50: #ffffff;
-  --color-paper-100: #f3f5fc;
-  --color-paper-200: #e8ecf8;
-  --color-paper-300: #dbe1f1;
-  --color-paper-400: #c5cde3;
-  --color-paper-500: #8f9aba;
-  --color-paper-600: #5a6689;
-  --color-ink-500: #46506f;
-  --color-ink-700: #2c3557;
-  --color-ink-900: #0f1530;
+  --color-paper-100: #f7f7f9;
+  --color-paper-200: #eeeef2;
+  --color-paper-300: #e2e2e9;
+  --color-paper-400: #d0d0da;
+  --color-paper-500: #9797a6;
+  --color-paper-600: #5f5f6e;
+  --color-ink-500: #4e4e5c;
+  --color-ink-700: #33333e;
+  --color-ink-900: #131318;
 
-  --color-mask-500: #28357a;
-  --color-mask-600: #161e47;
-  --color-mask-700: #111839;
-  --color-mask-800: #0c112d;
-  --color-mask-900: #0e1330;
-  --color-mask-950: #090d22;
+  --color-mask-500: #34343f;
+  --color-mask-600: #18181e;
+  --color-mask-700: #212129;
+  --color-mask-800: #0f0f13;
+  --color-mask-900: #121217;
+  --color-mask-950: #0b0b0e;
 
-  --color-copper-300: #ffa274;
-  --color-copper-400: #ff8a52;
-  --color-copper-500: #f2743a;
-  --color-copper-800: #b4390b;
+  --color-violet-300: #b9a0ff;
+  --color-violet-400: #7c3aed;
+  --color-violet-500: #6d28d9;
+  --color-violet-800: #6d28d9;
   --color-gold-300: #ffd45c;
   --color-gold-200: #ffe38f;
-  --color-silk-100: #f4f6ff;
-  --color-silk-300: #c5cdea;
+  --color-silk-100: #f6f6fa;
+  --color-silk-300: #c9c9d6;
 
   --color-amd-500: #ed1c24;
   --color-amd-600: #b01218;
@@ -185,7 +185,7 @@
   --shadow-xs: none;
   --shadow-sm: none;
   --shadow-md: none;
-  --shadow-lg: 0 14px 28px -14px rgb(12 17 45 / 0.45);
+  --shadow-lg: 0 14px 28px -14px rgb(15 15 19 / 0.45);
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
@@ -202,7 +202,7 @@
   --bg-muted: var(--color-paper-300);
   --bg-inset: var(--color-paper-200);
   --bg-inverse: var(--color-mask-900);
-  --bg-overlay: rgb(12 17 45 / 0.55);
+  --bg-overlay: rgb(15 15 19 / 0.55);
 
   --surface: var(--color-paper-50);
   --surface-raised: var(--color-paper-50);
@@ -212,22 +212,22 @@
   --text-secondary: var(--color-ink-700);
   --text-muted: var(--color-ink-500);
   --text-inverse: var(--color-silk-100);
-  --text-brand: var(--color-copper-800);
+  --text-brand: var(--color-violet-800);
   --text-on-brand: var(--color-silk-100);
 
   --border-subtle: var(--color-paper-400);
   --border-default: var(--color-paper-500);
   --border-strong: var(--color-paper-600);
-  --border-brand: var(--color-copper-800);
+  --border-brand: var(--color-violet-800);
 
-  --accent: #2546e8;
-  --accent-hover: #1b36bf;
-  --accent-active: #162b96;
-  --accent-subtle: #e2e8ff;
-  --accent-ring: rgb(37 70 232 / 0.45);
-  --accent-fg: var(--color-copper-800);
+  --accent: var(--color-violet-800);
+  --accent-hover: #5b21b6;
+  --accent-active: #4c1d95;
+  --accent-subtle: #efe9fe;
+  --accent-ring: rgb(109 40 217 / 0.45);
+  --accent-fg: var(--color-violet-800);
 
-  --focus-ring: var(--color-copper-800);
+  --focus-ring: var(--color-violet-800);
 
   --success-text: var(--color-success-700);
   --warning-text: var(--color-warning-700);
@@ -248,8 +248,8 @@
   --part-cooler: #0b7490;
 
   --mask: var(--color-mask-600);
-  --mask-trace: #2f3d8a;
-  --mask-copper: var(--color-copper-300);
+  --mask-trace: #3a3a47;
+  --mask-accent: var(--color-violet-300);
   --mask-gold: var(--color-gold-300);
 }
 
@@ -258,34 +258,34 @@
     color-scheme: dark;
 
     --bg-base: var(--color-mask-900);
-    --bg-subtle: #141b40;
-    --bg-muted: #1b2450;
+    --bg-subtle: #18181e;
+    --bg-muted: #26262f;
     --bg-inset: var(--color-mask-950);
     --bg-inverse: var(--color-silk-100);
-    --bg-overlay: rgb(5 8 24 / 0.72);
+    --bg-overlay: rgb(5 5 8 / 0.72);
 
-    --surface: #151c42;
-    --surface-raised: #1d2654;
+    --surface: #1a1a21;
+    --surface-raised: #24242d;
     --surface-sunken: var(--color-mask-950);
 
-    --text-primary: #f2f4ff;
-    --text-secondary: #c9d1ec;
-    --text-muted: #a7b1d4;
+    --text-primary: #f4f4f8;
+    --text-secondary: #cfcfda;
+    --text-muted: #adadbb;
     --text-inverse: var(--color-mask-900);
-    --text-brand: var(--color-copper-300);
-    --text-on-brand: #0f1530;
+    --text-brand: var(--color-violet-300);
+    --text-on-brand: #ffffff;
 
-    --border-subtle: #2c376c;
-    --border-default: #46549a;
-    --border-strong: #7886cb;
-    --border-brand: var(--color-copper-400);
+    --border-subtle: #2f2f3a;
+    --border-default: #565666;
+    --border-strong: #8d8da0;
+    --border-brand: var(--color-violet-300);
 
-    --accent: var(--color-copper-400);
-    --accent-hover: var(--color-copper-300);
-    --accent-active: var(--color-copper-500);
-    --accent-subtle: rgb(255 138 82 / 0.14);
-    --accent-ring: rgb(255 138 82 / 0.55);
-    --accent-fg: var(--color-copper-300);
+    --accent: var(--color-violet-400);
+    --accent-hover: #8a4bf5;
+    --accent-active: var(--color-violet-500);
+    --accent-subtle: rgb(139 92 246 / 0.18);
+    --accent-ring: rgb(139 92 246 / 0.6);
+    --accent-fg: var(--color-violet-300);
 
     --focus-ring: var(--color-gold-200);
 
@@ -313,34 +313,34 @@
   color-scheme: dark;
 
   --bg-base: var(--color-mask-900);
-  --bg-subtle: #141b40;
-  --bg-muted: #1b2450;
+  --bg-subtle: #18181e;
+  --bg-muted: #26262f;
   --bg-inset: var(--color-mask-950);
   --bg-inverse: var(--color-silk-100);
-  --bg-overlay: rgb(5 8 24 / 0.72);
+  --bg-overlay: rgb(5 5 8 / 0.72);
 
-  --surface: #151c42;
-  --surface-raised: #1d2654;
+  --surface: #1a1a21;
+  --surface-raised: #24242d;
   --surface-sunken: var(--color-mask-950);
 
-  --text-primary: #f2f4ff;
-  --text-secondary: #c9d1ec;
-  --text-muted: #a7b1d4;
+  --text-primary: #f4f4f8;
+  --text-secondary: #cfcfda;
+  --text-muted: #adadbb;
   --text-inverse: var(--color-mask-900);
-  --text-brand: var(--color-copper-300);
-  --text-on-brand: #0f1530;
+  --text-brand: var(--color-violet-300);
+  --text-on-brand: #ffffff;
 
-  --border-subtle: #2c376c;
-  --border-default: #46549a;
-  --border-strong: #7886cb;
-  --border-brand: var(--color-copper-400);
+  --border-subtle: #2f2f3a;
+  --border-default: #565666;
+  --border-strong: #8d8da0;
+  --border-brand: var(--color-violet-300);
 
-  --accent: var(--color-copper-400);
-  --accent-hover: var(--color-copper-300);
-  --accent-active: var(--color-copper-500);
-  --accent-subtle: rgb(255 138 82 / 0.14);
-  --accent-ring: rgb(255 138 82 / 0.55);
-  --accent-fg: var(--color-copper-300);
+  --accent: var(--color-violet-400);
+  --accent-hover: #8a4bf5;
+  --accent-active: var(--color-violet-500);
+  --accent-subtle: rgb(139 92 246 / 0.18);
+  --accent-ring: rgb(139 92 246 / 0.6);
+  --accent-fg: var(--color-violet-300);
 
   --focus-ring: var(--color-gold-200);
 
@@ -377,19 +377,19 @@
   --text-primary: var(--color-silk-100);
   --text-secondary: var(--color-silk-300);
   --text-muted: var(--color-silk-300);
-  --text-brand: var(--color-copper-300);
-  --text-on-brand: #0f1530;
+  --text-brand: var(--color-violet-300);
+  --text-on-brand: #ffffff;
 
-  --border-subtle: #2d3a80;
-  --border-default: #4d5dae;
+  --border-subtle: #33333e;
+  --border-default: #5c5c6c;
   --border-strong: var(--color-silk-300);
-  --border-brand: var(--color-copper-300);
+  --border-brand: var(--color-violet-300);
 
-  --accent: var(--color-copper-300);
-  --accent-hover: var(--color-gold-300);
-  --accent-active: var(--color-copper-400);
+  --accent: var(--color-violet-400);
+  --accent-hover: #8a4bf5;
+  --accent-active: var(--color-violet-500);
   --accent-subtle: var(--color-mask-700);
-  --accent-fg: var(--color-copper-300);
+  --accent-fg: var(--color-violet-300);
 
   --focus-ring: var(--color-gold-200);
 
@@ -460,7 +460,7 @@
   select {
     appearance: none;
     padding-inline-end: 2.5rem !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236f7aa8' stroke-width='2'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%237d7d8c' stroke-width='2'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.875rem center;
     background-size: 1rem;

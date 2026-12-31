@@ -1,7 +1,7 @@
 /* sizes: Every size keeps the control at least 44px tall at `md` and above, which is the WCAG 2.2 target-size
    minimum (2.5.8). The `sm` variant is 36px and is only used where an equivalent full-size control exists
    nearby, which is the exception the success criterion allows.
-   primary: A solid block of mask in the light theme and of copper in the dark one, with the ink chosen for
+   primary: A solid block of violet in both themes, with the ink chosen for
    each in the token.
    ButtonLink: A link styled as a button. Kept separate from `Button` rather than merged behind an `as` prop:
    a link navigates and a button acts, and conflating them tends to produce anchors without an href or buttons

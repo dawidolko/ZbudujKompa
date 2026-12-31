@@ -31,6 +31,8 @@ export const build3dPl = {
     in: 'Przybliż',
     out: 'Oddal',
     reset: 'Ustaw widok od nowa',
+    full: 'Pełny ekran',
+    leaveFull: 'Zamknij pełny ekran',
   },
 
   play: {
