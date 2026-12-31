@@ -171,6 +171,7 @@ export function ChatWidget({ locale }: { locale: Locale }) {
       <button
         ref={launcherRef}
         type="button"
+        data-floating
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-controls={panelId}

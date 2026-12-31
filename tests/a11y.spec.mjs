@@ -28,6 +28,8 @@ const PAGES = [
   '/pl/kontakt/',
   '/pl/dostepnosc/',
   '/pl/konfigurator/',
+  '/pl/skladanie-3d/',
+  '/en/skladanie-3d/',
   '/pl/zloz-u-mnie/',
   '/pl/kalkulatory/',
   '/pl/artykuly/',

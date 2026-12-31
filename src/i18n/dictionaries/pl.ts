@@ -53,6 +53,7 @@ export const pl: Dictionary = {
     heroLead:
       'Która podstawka, jakie chłodzenie, jaki zasilacz — z uzasadnieniem każdego wyboru, żebyś mógł zdecydować sam, a nie wierzyć nam na słowo.',
     heroPrimary: 'Zacznij od instrukcji montażu',
+    hero3d: 'Złóż go w 3D',
     heroSecondary: 'Porównaj platformy',
     statsSockets: 'opisanych platform',
     statsGuides: 'poradników',
@@ -173,6 +174,7 @@ export const pl: Dictionary = {
       troubleshooting: 'Diagnostyka',
       optimisation: 'Optymalizacja',
     },
+    showIn3d: 'Zobacz ten krok w 3D',
     downloadChecklist: 'Pobierz listę kontrolną',
     downloadChecklistHint:
       'Lista wszystkich kroków do wydrukowania, generowana w twojej przeglądarce.',
@@ -339,6 +341,7 @@ export const pl: Dictionary = {
     change: 'Zmień',
     clear: 'Wyczyść',
     reset: 'Zacznij od nowa',
+    open3d: 'Złóż ten zestaw w 3D',
     allTiers: 'Wszystkie',
     noneInTier: 'Brak podzespołów w tym przedziale cenowym.',
     estimatedPrice: 'Szacowana suma',

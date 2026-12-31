@@ -23,9 +23,10 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Price } from '@/components/parts/Price';
 import { PriceChecked } from '@/components/parts/PriceChecked';
 import { usePriceStale } from '@/components/parts/usePriceStale';
-import { AlertIcon, CheckIcon, InfoIcon, SparkIcon } from '@/components/ui/Icon';
+import { ButtonLink } from '@/components/ui/Button';
+import { AlertIcon, CheckIcon, CubeIcon, InfoIcon, SparkIcon } from '@/components/ui/Icon';
 import { getDictionary } from '@/i18n';
-import type { Locale } from '@/i18n/config';
+import { localePath, type Locale } from '@/i18n/config';
 import { categoryOrder, checkCompatibility, formatPriceRange, selectionPrice } from '@/lib/parts';
 import type { BuildSelection, PartCategory } from '@/lib/parts';
 import { cn } from '@/lib/utils';
@@ -265,6 +266,17 @@ export function Configurator({ locale }: { locale: Locale }) {
                 </>
               )}
             </div>
+
+            {chosenCount > 0 ? (
+              <ButtonLink
+                href={`${localePath(locale, '/skladanie-3d')}?zestaw=moj#scena`}
+                variant="secondary"
+                className="mt-5 w-full"
+              >
+                <CubeIcon className="size-5" />
+                {dict.configurator.open3d}
+              </ButtonLink>
+            ) : null}
 
             <div className="mt-5 space-y-1 border-t border-border-subtle pt-4">
               <PriceChecked locale={locale} />
