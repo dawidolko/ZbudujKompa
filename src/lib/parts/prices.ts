@@ -1,11 +1,17 @@
-/* priceRecords: Price data for the catalogue, and the only place a price is written down. Generated:
-   scripts/update-prices.mjs rewrites this file, so an edit by hand has to keep this shape. `min` is the
-   lowest sensible new retail price and `max` the typical price at a mainstream shop, both in PLN. `min` and
-   `max` are null when no credible Polish price was found, and `reason` then says why. `tier` is where the
-   part sits in its category, and follows the price. Records marked `manual` are not touched by the automated
-   refresh. */
 import type { PriceRecord } from './price-types.ts';
 
+/**
+ * Price data for the catalogue, and the only place a price is written down.
+ *
+ * Generated: scripts/update-prices.mjs rewrites this file, so an edit by hand
+ * has to keep this shape.
+ *
+ * `min` is the lowest sensible new retail price and `max` the typical price at
+ * a mainstream shop, both in PLN. `min` and `max` are null when no credible
+ * Polish price was found, and `reason` then says why. `tier` is where the part
+ * sits in its category, and follows the price. Records marked `manual` are not
+ * touched by the automated refresh.
+ */
 export const priceRecords: Record<string, PriceRecord> = {
   'ryzen-5-7600': {
     min: 649,
@@ -304,18 +310,22 @@ export const priceRecords: Record<string, PriceRecord> = {
     ],
   },
   'core-ultra-9-285k': {
-    min: 2160,
-    max: 2499,
+    min: 2428,
+    max: 2563,
     tier: 'flagship',
-    checkedAt: '2026-11-06',
+    checkedAt: '2026-12-31',
     sources: [
       {
-        label: 'Ceneo',
-        url: 'https://www.ceneo.pl/;szukaj-core+ultra+9+285k',
+        label: 'Morele.net',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Procesor Intel Core Ultra 9 285K&prds=catalogid:6610349368982144156,productid:4470164554300691415,headlineOfferDocid:9839824085266947285,imageDocid:12670190809203954065,rds:PC_13636946301737987652|PROD_PC_13636946301737987652,gpcid:9222204783017982225,pvt:hg&hl=pl&gl=pl&udm=28',
       },
       {
-        label: 'x-kom',
-        url: 'https://www.x-kom.pl/szukaj?q=core%20ultra%209%20285k',
+        label: 'SuperTech.pl',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Procesor Intel Core Ultra 9 285K&prds=catalogid:8451974971478464017,productid:3838055067523310199,headlineOfferDocid:16978910830380549979,imageDocid:10840666818314249341,gpcid:10226137693347805898,mid:576462919751738088,pvt:hg&hl=pl&gl=pl&udm=28',
+      },
+      {
+        label: 'RTV Euro AGD',
+        url: 'https://www.google.pl/search?ibp=oshop&q=Procesor Intel Core Ultra 9 285K&prds=catalogid:2061390706667457852,productid:8683090835558538228,headlineOfferDocid:6983881749829887203,imageDocid:5921652341397381076,rds:PC_2845940803259351817|PROD_PC_2845940803259351817,gpcid:2845940803259351817,mid:576462915984186902,pvt:hg&hl=pl&gl=pl&udm=28',
       },
     ],
   },
@@ -454,37 +464,44 @@ export const priceRecords: Record<string, PriceRecord> = {
     ],
   },
   'z890-tomahawk': {
-    min: 1269,
-    max: 1401,
+    min: 1041,
+    max: 1519,
     tier: 'high',
-    checkedAt: '2026-11-06',
+    checkedAt: '2026-12-31',
     sources: [
       {
-        label: 'Proline',
-        url: 'https://proline.pl/?qp=msi+mag+z890+tomahawk+wifi',
+        label: 'Madman Gaming',
+        url: 'https://madmangaming.pl/podzespoly/pyta-gwna/intel-z890-ddr5-wifi-7-bluetooth/msi-mag-z890-tomahawk-wifi-fkbp5d9xso/?srsltid=AY6E961Qlk9_qMtwbZn319LbXT2Wa9-D831rGsfXyZ-D1kYrw_Og92XONpA',
       },
       {
-        label: 'Ceneo',
-        url: 'https://www.ceneo.pl/;szukaj-msi+mag+z890+tomahawk+wifi',
+        label: 'balta.pl',
+        url: 'https://balta.pl/produkt/plyta-socket-lga1851-msi-mag-z890-tomahawk-wifi/?srsltid=AY6E96186ewyGnyoO8RAiKDe9cna5Cdw8KRtvVvHW1t2-tnTwp2dFF0Ov3s',
       },
       {
-        label: 'Morele',
-        url: 'https://www.morele.net/wyszukiwarka/?q=msi+mag+z890+tomahawk+wifi',
+        label: 'Komputronik.pl',
+        url: 'https://www.komputronik.pl/product/929496/plyta-glowna-msi-mag-z890-tomahawk-wifi.html',
       },
     ],
   },
   'b860m-pro': {
-    min: 786,
-    max: 786,
+    min: 769,
+    max: 830,
     tier: 'value',
-    checkedAt: '2026-11-06',
+    checkedAt: '2026-12-31',
     sources: [
       {
-        label: 'Ceneo',
-        url: 'https://www.ceneo.pl/;szukaj-msi+pro+b860m-a+wifi',
+        label: 'Media Expert',
+        url: 'https://www.google.pl/search?ibp=oshop&q=MSI PRO B860M-A WIFI&prds=catalogid:3502769038790243764,productid:9520761075951910060,headlineOfferDocid:4966107341924290320,imageDocid:1896961800934897528,rds:PC_4450592184274429151|PROD_PC_4450592184274429151,gpcid:4450592184274429151,mid:576462563958742152,pvt:hg&hl=pl&gl=pl&udm=28',
+      },
+      {
+        label: 'Ceneo.pl',
+        url: 'https://www.ceneo.pl/179529069?fto=560124222&utm_source=free_listing&utm_medium=organic&srsltid=AY6E963JddjNciWQgJoe7H6dEcNQnAZV8uZguCw7V18jQG1rHyfdx_BfoHk',
+      },
+      {
+        label: 'Electro.pl',
+        url: 'https://www.electro.pl/komputery-i-tablety/podzespoly-komputerowe/plyty-glowne/plyta-glowna-msi-pro-b860m-a-wifi?srsltid=AY6E9612T6lRybpU7G-zEK6L6RHGyVWDPBDgrfjmuL58luA2Bmo27D0nYLE',
       },
     ],
-    note: 'Four shops on Ceneo. x-kom showed 769 zł out of stock.',
   },
   'prime-b760m-a': {
     min: 379,
