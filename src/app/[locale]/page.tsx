@@ -27,7 +27,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { LinkCard } from '@/components/ui/Card';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { ArrowRightIcon, ChevronDownIcon } from '@/components/ui/Icon';
+import { ArrowRightIcon, ChevronDownIcon, CubeIcon } from '@/components/ui/Icon';
 import { Photo, PhotoFigure } from '@/components/ui/Photo';
 import { QuickPicker } from '@/components/tools/QuickPicker';
 import { Carousel } from '@/components/widgets/Carousel';
@@ -111,13 +111,22 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <h1 className="hero-title">{dict.home.heroTitle}</h1>
               <p className="mt-4 max-w-xl text-text-secondary lg:text-lg">{dict.home.heroLead}</p>
 
-              <div className="mt-6">
+              <div className="mt-6 flex flex-wrap gap-3">
                 <ButtonLink
                   href={localePath(typedLocale, '/poradniki/assembly-step-by-step')}
                   size="lg"
                   className="max-w-full whitespace-normal"
                 >
                   {dict.home.heroPrimary}
+                </ButtonLink>
+                <ButtonLink
+                  href={localePath(typedLocale, '/skladanie-3d')}
+                  variant="secondary"
+                  size="lg"
+                  className="bg-bg-base"
+                >
+                  <CubeIcon className="size-5" />
+                  {dict.home.hero3d}
                 </ButtonLink>
               </div>
 

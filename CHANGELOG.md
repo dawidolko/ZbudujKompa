@@ -3,6 +3,32 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+A PC you can put together in 3D.
+
+### Added
+
+- A 3D assembly page in Polish and English (`/skladanie-3d/`): fifteen steps in
+  which each part flies to its place, with the slot marked and a text that says
+  where it goes, how it is turned, how you know it is in and what usually goes
+  wrong. Back, next, restart, jump to a step, automatic play and a slider.
+- Practice mode: you pick the part and its place, and a wrong move is explained.
+  The best score stays in the browser.
+- Free view: turn, zoom, take the PC apart, and open the guide of any part.
+- The scene follows the board size, the kind of cooling and the card length of
+  the build made in the configurator.
+- Links to it from the home page, the menu, the configurator and the matching
+  steps of the guides.
+
+### Fixed
+
+- The front panel drawing showed both LEDs in the top row and both buttons below.
+  On a real board the power LED and the power button share the top row, and the
+  drive LED and reset share the bottom one.
+- The airflow drawing put the power supply at the front of the case. It now stands
+  at the rear and blows out of the back.
+
 ## [2.1.3] - 2026-12-26
 
 One contact address.

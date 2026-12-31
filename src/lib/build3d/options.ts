@@ -1,0 +1,32 @@
+/* BuildOptions: What the 3D scene can be set to: the board size, the kind of cooling and the size of the
+   graphics card. Everything else in the scene is the same for every build, because the page teaches where a
+   part goes and not what a given model looks like.
+   memorySlots: Mini-ITX boards have two memory slots, so the rule about slots 2 and 4 does not apply to them.
+   parseQuery: The query of a link into the page: `krok` opens a step, `zestaw=moj` loads the saved build. */
+export type FormFactor = 'ATX' | 'Micro-ATX' | 'Mini-ITX';
+export type CoolerKind = 'air' | 'aio';
+
+export type BuildOptions = {
+  formFactor: FormFactor;
+  cooler: CoolerKind;
+  gpuLength: number;
+  gpuSlots: number;
+};
+
+export const formFactors: readonly FormFactor[] = ['ATX', 'Micro-ATX', 'Mini-ITX'];
+
+export const defaultOptions: BuildOptions = {
+  formFactor: 'ATX',
+  cooler: 'air',
+  gpuLength: 30,
+  gpuSlots: 2.5,
+};
+
+export function memorySlots(options: BuildOptions): 2 | 4 {
+  return options.formFactor === 'Mini-ITX' ? 2 : 4;
+}
+
+export function parseQuery(search: string): { step: string | null; savedBuild: boolean } {
+  const params = new URLSearchParams(search);
+  return { step: params.get('krok'), savedBuild: params.get('zestaw') === 'moj' };
+}

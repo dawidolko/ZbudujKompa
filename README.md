@@ -23,6 +23,7 @@ There is no backend, no database and no tracking. Everything is prerendered to f
 ## Features
 
 - **Configurator**: Pick parts from a catalogue of 100 components and get live compatibility checks: socket, memory generation, VRM capacity, physical clearances and supply headroom, each explaining its reasoning
+- **Build in 3D**: Fifteen assembly steps in a [3D scene](https://zbudujkompa.dawidolko.pl/pl/skladanie-3d/) where each part flies to its place, a practice mode that explains every wrong move, and a free view with an exploded PC. Works on a phone, by keyboard and as plain text without WebGL. See [Building in 3D](#building-in-3d)
 - **Components**: Every part carries a checked Polish price range with its date and live links to Ceneo, Allegro and Amazon.pl, and a price is hidden once its check is over 45 days old, with the specifications that actually decide a build: cooler height, card length, module height
 - **Platforms**: Five AMD and Intel sockets with chipset tables and an honest verdict on which are still worth buying into
 - **Cooling**: Five cooling classes compared on heat handled, noise and price, with the trade-offs stated plainly
@@ -58,15 +59,16 @@ ZbudujKompa reads as a hardware service manual printed on a circuit board. That 
 
 ## Modules
 
-| Module                  | Description                                                                                                       | Stack                                          |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| **Configurator**        | Part pickers, browser and comparison view, backed by the compatibility engine in `src/lib/parts/compatibility.ts` | React 19 client components, TypeScript         |
-| **Calculators**         | Fourteen pure formula modules in `src/lib/calculators.ts`, testable without a browser                             | TypeScript                                     |
-| **Chat assistant**      | Local knowledge base with an optional OpenAI-compatible provider on top                                           | `src/lib/chat`, `src/components/chat`          |
-| **Guides & articles**   | Guide and blog content split by subject, rendered with anchored steps and diagrams                                | `src/lib/guides`, `src/lib/blog`               |
-| **Diagrams**            | Hand-authored technical SVG drawings                                                                              | `src/components/diagrams`                      |
-| **i18n**                | Locale config plus PL/EN dictionaries driving every route                                                         | `src/i18n`                                     |
-| **Accessibility panel** | In-page preference panel with its own test suite                                                                  | `src/components/layout/AccessibilityPanel.tsx` |
+| Module                  | Description                                                                                                       | Stack                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| **Configurator**        | Part pickers, browser and comparison view, backed by the compatibility engine in `src/lib/parts/compatibility.ts` | React 19 client components, TypeScript                |
+| **3D assembly**         | Steps, practice rules and a scene made in code, loaded on its own page only                                       | three.js, `src/lib/build3d`, `src/components/build3d` |
+| **Calculators**         | Fourteen pure formula modules in `src/lib/calculators.ts`, testable without a browser                             | TypeScript                                            |
+| **Chat assistant**      | Local knowledge base with an optional OpenAI-compatible provider on top                                           | `src/lib/chat`, `src/components/chat`                 |
+| **Guides & articles**   | Guide and blog content split by subject, rendered with anchored steps and diagrams                                | `src/lib/guides`, `src/lib/blog`                      |
+| **Diagrams**            | Hand-authored technical SVG drawings                                                                              | `src/components/diagrams`                             |
+| **i18n**                | Locale config plus PL/EN dictionaries driving every route                                                         | `src/i18n`                                            |
+| **Accessibility panel** | In-page preference panel with its own test suite                                                                  | `src/components/layout/AccessibilityPanel.tsx`        |
 
 ## Demo
 
@@ -82,6 +84,7 @@ ZbudujKompa reads as a hardware service manual printed on a circuit board. That 
 - **React 19**: Server and Client Components
 - **TypeScript 5.7**: `strict` mode; a type error fails the production build
 - **Tailwind CSS 4**: CSS-based configuration via `@tailwindcss/postcss`
+- **three.js** (MIT): the 3D assembly page, fetched by that page and no other
 
 ### Tooling & Quality
 
@@ -210,6 +213,18 @@ Every message explains itself. `Incompatible` on its own sends someone back to a
 
 The engine lives in [`src/lib/parts/compatibility.ts`](src/lib/parts/compatibility.ts) and is covered by [the compatibility test suite](tests/compatibility.spec.mjs).
 
+## Building in 3D
+
+The [3D assembly page](https://zbudujkompa.dawidolko.pl/pl/skladanie-3d/) shows where every part goes, how it is turned, how you know it is in and what people get wrong.
+
+- **Assembly**: fifteen ordered steps with back, next, jump and automatic play, and a slider that moves a part slowly along its path.
+- **Practice**: pick a part, then its place. A wrong move gets a reason, such as two memory modules sharing one channel or the CPU cable that looks like a graphics card cable. The best score stays in the browser.
+- **Free view**: turn, zoom, take the PC apart and open the guide for any part.
+
+Every shape is code: there are no downloaded models and no requests to other servers. The scene draws only when something changes. The steps are ordinary HTML, so the page works with a keyboard, a screen reader, reduced motion and without WebGL, where the site's own diagrams stand in for the scene.
+
+A link can open a step (`?krok=gpu`), and the configurator hands its build over (`?zestaw=moj`): the board size, the kind of cooling and the length of the graphics card. The rules live in [`src/lib/build3d`](src/lib/build3d) and are tested without a browser. How the scene is put together is in [`.docs/architecture.md`](.docs/architecture.md).
+
 ## The Chat Assistant
 
 The assistant in the bottom-right corner matches questions against a knowledge base compiled into the site. **It works offline, costs nothing per message, and needs no API key.**
@@ -246,7 +261,7 @@ Automated testing catches roughly a third of accessibility problems. Passing the
 
 ```bash
 npm run verify   # secrets, typecheck, lint, formatting, build
-npm run test     # chat, compatibility, calculators, prices, theme, a11y panel, price age, interaction, accessibility
+npm run test     # chat, compatibility, calculators, prices, 3D assembly, theme, a11y panel, price age, interaction, accessibility
 ```
 
 The browser suites need a built site running — `npm run build && npm run serve` first, or point them elsewhere with `TEST_BASE_URL`.
@@ -258,12 +273,14 @@ The browser suites need a built site running — `npm run build && npm run serve
 | `tests/calculators.spec.mjs`         | Every calculator formula, without a browser                                             |
 | `tests/prices.spec.mjs`              | Price data integrity, the age limit, tiers, and the refresh, with its refusal rules     |
 | `tests/price-age.spec.mjs`           | With a shifted clock, that no expired figure is shown, even before hydration            |
+| `tests/build3d.spec.mjs`             | Order of the assembly steps, practice rules, score, texts in both languages             |
+| `tests/build3d-page.spec.mjs`        | The 3D page with and without WebGL, by keyboard, at 320 px, and idle                    |
 | `tests/theme.spec.mjs`               | Theme persistence across language switches, and no flash on load                        |
 | `tests/accessibility-panel.spec.mjs` | The in-page accessibility preferences panel                                             |
 | `tests/interaction.spec.mjs`         | Menu, assistant, calculators, glossary filter                                           |
 | `tests/a11y.spec.mjs`                | axe against every section, in both themes                                               |
 
-Individual suites are also available as `npm run test:chat`, `test:compat`, `test:calc`, `test:prices`, `test:theme`, `test:a11ypanel`, `test:priceage`, `test:interaction` and `test:a11y`.
+Individual suites are also available as `npm run test:chat`, `test:compat`, `test:calc`, `test:prices`, `test:build3d`, `test:build3dpage`, `test:theme`, `test:a11ypanel`, `test:priceage`, `test:interaction` and `test:a11y`.
 
 ## Project Structure
 
@@ -284,6 +301,7 @@ ZbudujKompa/
 │   │   └── sitemap.ts
 │   ├── components/
 │   │   ├── blog/          # Article rendering
+│   │   ├── build3d/       # 3D assembly page and its scene
 │   │   ├── chat/          # Build assistant
 │   │   ├── configurator/  # Part pickers, browser and comparison
 │   │   ├── diagrams/      # Technical SVG drawings and the shared board layout
@@ -297,6 +315,7 @@ ZbudujKompa/
 │   └── lib/
 │       ├── parts/         # Component catalogue, price data and compatibility engine
 │       ├── blog/          # Articles and news
+│       ├── build3d/       # Assembly steps and practice rules
 │       ├── chat/          # Knowledge base and provider
 │       ├── guides/        # Guide content, split by subject
 │       ├── calculators.ts # Every formula, testable without a browser

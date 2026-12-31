@@ -60,3 +60,36 @@ with the addresses in `src/lib/site.ts` and every string in both dictionaries:
   ESLint so the copy stays identical). It sits above the accessibility button
   on the left. Up to 1540 px the footer ends with 8rem of padding, so the
   floating support, accessibility and chat buttons never cover its last row.
+
+## 3D assembly page
+
+`/skladanie-3d/` teaches the assembly of a PC. The words and the rules do not
+depend on the scene:
+
+- **Rules** (`src/lib/build3d/`). `steps.ts` holds the ordered steps with their
+  texts, the step of the guide they follow and the manufacturer's page behind a
+  fact the guides do not hold. `practice.ts` judges a move: the right place, and
+  what has to be in first. `options.ts` is what the scene can be set to, and
+  `from-build.ts` reads it out of a saved configurator build. Only that last file
+  needs the parts catalogue, so it is fetched on demand.
+- **Scene** (`src/components/build3d/scene/`). `layout.ts` holds the measures in
+  centimetres, `board.ts`, `parts.ts` and `chassis.ts` make the shapes, `rig.ts`
+  poses all of them for a given progress of every step, `views.ts` says where the
+  camera stands, and `stage.ts` owns the canvas. A pose is a pure function of the
+  progress, which is why the slider, the automatic play, practice and the exploded
+  view share one piece of code.
+- **Cost.** `SceneCanvas.tsx` is the only file that imports the stage, and it does
+  so dynamically after the page has loaded. The stage renders only after a change,
+  stops when the tab is hidden or the canvas has left the screen, and limits the
+  pixel ratio to 2, or 1.75 on a touch screen.
+- **Touch.** The canvas has `touch-action: pan-y`: one finger sideways turns the
+  scene, up and down scrolls the page, two fingers zoom. The wheel zooms only with
+  Ctrl.
+- **Without WebGL** `SceneCanvas` reports `none` and the page shows the site's
+  diagrams, which the server has already rendered. With reduced motion, from the
+  system or from the accessibility panel, a part jumps to its place.
+- **Floating buttons.** While the player is in view, the accessibility, chat and
+  support buttons wait below the screen, so they never cover its controls. They
+  come back under the player and when reached with Tab.
+- **Texts** are in `src/i18n/build3d/`, apart from the main dictionaries, because
+  those are part of every page.

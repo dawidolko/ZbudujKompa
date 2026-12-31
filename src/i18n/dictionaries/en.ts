@@ -60,6 +60,7 @@ export const en = {
     heroLead:
       'Which socket, which cooler, which power supply — answered with the reasoning behind each choice, so you can decide for yourself rather than take our word for it.',
     heroPrimary: 'Start with the assembly guide',
+    hero3d: 'Build it in 3D',
     heroSecondary: 'Compare platforms',
     statsSockets: 'platforms covered',
     statsGuides: 'guides',
@@ -180,6 +181,7 @@ export const en = {
       troubleshooting: 'Troubleshooting',
       optimisation: 'Optimisation',
     },
+    showIn3d: 'See this step in 3D',
     downloadChecklist: 'Download the checklist',
     downloadChecklistHint: 'A printable summary of every step, generated in your browser.',
   },
@@ -336,6 +338,7 @@ export const en = {
     change: 'Change',
     clear: 'Clear',
     reset: 'Start over',
+    open3d: 'Build this PC in 3D',
     allTiers: 'All',
     noneInTier: 'No components in this price range.',
     estimatedPrice: 'Estimated total',

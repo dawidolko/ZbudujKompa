@@ -237,3 +237,67 @@ export function SparkIcon({ className }: IconProps) {
     </Svg>
   );
 }
+
+export function PlayIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="M7 4.5v15l12-7.5z" />
+    </Svg>
+  );
+}
+
+export function PauseIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="M8 5v14M16 5v14" />
+    </Svg>
+  );
+}
+
+export function PlusIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="M12 5v14M5 12h14" />
+    </Svg>
+  );
+}
+
+export function MinusIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="M5 12h14" />
+    </Svg>
+  );
+}
+
+export function TurnLeftIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="M4 12a8 8 0 1 1 3 6.2M4 12l-2-3M4 12l3.4-2" />
+    </Svg>
+  );
+}
+
+export function TurnRightIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="M20 12a8 8 0 1 0-3 6.2M20 12l2-3M20 12l-3.4-2" />
+    </Svg>
+  );
+}
+
+export function FrameIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+    </Svg>
+  );
+}
+
+export function CubeIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" />
+    </Svg>
+  );
+}

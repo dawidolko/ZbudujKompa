@@ -1,6 +1,7 @@
 /* AirflowDiagram: Case airflow, drawn as a side elevation. Airflow is a spatial idea, and prose describing
    "front intake, rear exhaust" conveys far less than one picture of where the air actually goes. Arrow
    direction carries the meaning; the labels repeat it in words so the diagram is not the only channel.
+   The power supply stands at the rear, where its socket is, over a filtered vent in the floor.
    arrow: Intake arrows point inward, exhaust arrows outward. Both use the accent colour with a text label
    rather than relying on colour alone. */
 import {
@@ -75,7 +76,7 @@ export function AirflowDiagram({ locale }: { locale: Locale }) {
 
   return (
     <Diagram title={text.title} caption={text.caption}>
-      <svg viewBox="0 0 480 320" className="h-auto w-full" role="img" aria-label={text.caption}>
+      <svg viewBox="0 0 480 344" className="h-auto w-full" role="img" aria-label={text.caption}>
         <rect
           x="90"
           y="40"
@@ -88,7 +89,7 @@ export function AirflowDiagram({ locale }: { locale: Locale }) {
         />
 
         <rect
-          x="98"
+          x="262"
           y="230"
           width="120"
           height="42"
@@ -96,7 +97,7 @@ export function AirflowDiagram({ locale }: { locale: Locale }) {
           fill={fillMuted}
           stroke={strokeSubtle}
         />
-        <text x="158" y="256" fill={textPrimary} fontSize="11" textAnchor="middle" fontWeight="600">
+        <text x="322" y="256" fill={textPrimary} fontSize="11" textAnchor="middle" fontWeight="600">
           {l.psu}
         </text>
 
@@ -113,7 +114,7 @@ export function AirflowDiagram({ locale }: { locale: Locale }) {
           {l.gpu}
         </text>
 
-        <rect x="236" y="86" width="60" height="72" rx="3" fill={fillMuted} stroke={strokeSubtle} />
+        <rect x="220" y="86" width="92" height="72" rx="3" fill={fillMuted} stroke={strokeSubtle} />
         <text x="266" y="126" fill={textPrimary} fontSize="10" textAnchor="middle">
           {l.cpu}
         </text>
@@ -126,11 +127,11 @@ export function AirflowDiagram({ locale }: { locale: Locale }) {
 
         {arrow(40, 88, 86, 88, 'in1')}
         {arrow(40, 140, 86, 140, 'in2')}
-        {arrow(158, 300, 158, 276, 'in3')}
+        {arrow(322, 312, 322, 284, 'in3')}
 
         {arrow(394, 88, 440, 88, 'out1')}
         {arrow(250, 36, 250, 12, 'out2')}
-        {arrow(222, 251, 264, 251, 'out3')}
+        {arrow(394, 251, 440, 251, 'out3')}
 
         <text x="42" y="76" fill={accent} fontSize="11" fontWeight="600">
           {text.intake}
@@ -138,7 +139,7 @@ export function AirflowDiagram({ locale }: { locale: Locale }) {
         <text x="396" y="76" fill={accent} fontSize="11" fontWeight="600">
           {text.exhaust}
         </text>
-        <text x="252" y="28" fill={accent} fontSize="11" fontWeight="600">
+        <text x="262" y="24" fill={accent} fontSize="11" fontWeight="600">
           {text.exhaust}
         </text>
 
@@ -149,19 +150,19 @@ export function AirflowDiagram({ locale }: { locale: Locale }) {
           {l.rear}
         </text>
         <line
-          x1="98"
+          x1="262"
           y1="278"
-          x2="218"
+          x2="382"
           y2="278"
           stroke={strokeSubtle}
           strokeWidth="3"
           strokeDasharray="4 3"
         />
-        <text x="158" y="292" fill={textMuted} fontSize="10" textAnchor="middle">
+        <text x="312" y="298" fill={textMuted} fontSize="10" textAnchor="end">
           {l.filter}
         </text>
 
-        <text x="240" y="20" fill={textMuted} fontSize="11" textAnchor="middle">
+        <text x="240" y="334" fill={textMuted} fontSize="11" textAnchor="middle">
           {l.positive}
         </text>
       </svg>

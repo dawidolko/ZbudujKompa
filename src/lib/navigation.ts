@@ -155,6 +155,14 @@ export const navigation: NavSection[] = [
         },
       },
       {
+        href: '/skladanie-3d',
+        label: { pl: 'Składanie w 3D', en: 'Build in 3D' },
+        description: {
+          pl: 'Piętnaście kroków montażu z animacją i ćwiczeniem',
+          en: 'Fifteen assembly steps with animation and practice',
+        },
+      },
+      {
         href: '/kalkulatory',
         label: { pl: 'Kalkulatory', en: 'Calculators' },
         description: {
@@ -237,6 +245,7 @@ export function allContentRoutes(): string[] {
     '/poradniki',
     ...guides.map((guide) => `/poradniki/${guide.slug}`),
     '/konfigurator',
+    '/skladanie-3d',
     '/podzespoly',
     ...categoryOrder.map((category) => `/podzespoly/${category}`),
     ...getBrands().map(({ brand }) => `/podzespoly/marka/${slugify(brand)}`),

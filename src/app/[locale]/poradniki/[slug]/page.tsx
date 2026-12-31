@@ -1,5 +1,6 @@
 /* Side index: Stays beside the procedure and marks the step being read, as the thumb index of a service manual
    does.
+   SceneLink: From a step to the same step of the 3D page, where there is one.
    HowTo describes an ordered procedure, which is exactly what a guide is, and lets search engines surface the
    individual steps. */
 import type { Metadata } from 'next';
@@ -11,12 +12,13 @@ import { LinkCard } from '@/components/ui/Card';
 import { Breadcrumbs } from '@/components/layout/Breadcrumbs';
 import { PageHeader, SectionHeading } from '@/components/layout/PageHeader';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { ClockIcon, WrenchIcon } from '@/components/ui/Icon';
+import { ClockIcon, CubeIcon, WrenchIcon } from '@/components/ui/Icon';
 import { GuideChecklist } from '@/components/guides/GuideChecklist';
 import { SideIndex } from '@/components/guides/SideIndex';
 import { StepDiagram } from '@/components/diagrams';
 import { getDictionary } from '@/i18n';
 import { isLocale, localePath, locales, localeTags, type Locale } from '@/i18n/config';
+import { stepForGuide } from '@/lib/build3d/steps';
 import { getGuide, guides, readingTime } from '@/lib/guides';
 import { absoluteLocaleUrl, pageMetadata } from '@/lib/site';
 import { formatDate, t } from '@/lib/utils';
@@ -162,6 +164,13 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
                     <StepDiagram guideSlug={guide.slug} stepId={step.id} locale={typedLocale} />
                   </div>
 
+                  <SceneLink
+                    href={localePath(typedLocale, '/skladanie-3d')}
+                    step={stepForGuide(guide.slug, step.id)}
+                    label={dict.guides.showIn3d}
+                    title={t(step.title, typedLocale)}
+                  />
+
                   {step.warning ? (
                     <div className="mt-4 max-w-[42rem]">
                       <Callout tone="warning" label={dict.guides.warning}>
@@ -223,5 +232,30 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
         }}
       />
     </>
+  );
+}
+
+function SceneLink({
+  href,
+  step,
+  label,
+  title,
+}: {
+  href: string;
+  step: string | null;
+  label: string;
+  title: string;
+}) {
+  if (!step) return null;
+  return (
+    <Link
+      href={`${href}?krok=${step}#scena`}
+      prefetch={false}
+      className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-text-brand underline underline-offset-2 focus-ring"
+    >
+      <CubeIcon className="size-4" />
+      {label}
+      <span className="sr-only">: {title}</span>
+    </Link>
   );
 }
