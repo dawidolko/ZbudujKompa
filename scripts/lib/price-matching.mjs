@@ -24,6 +24,9 @@
  * computer, a bundle, a second- hand listing or another model. The part keeps its previous record, date
  * included, and the run log names it so a person can check it by hand.
  * FOREIGN_MARKETPLACES: Marketplaces that ship from abroad, so the price is not a Polish shelf price.
+ * FOREIGN_DOMAIN: The same for a shop that is listed under a foreign address.
+ * STALE_SHOPS: On 2026-12-31 this shop listed 64 GB DDR5 kits for 1064 zł as in stock, while every other shop
+ * asked about 7000 zł, and it was as far off on other memory and drives. Its feed is not kept up to date.
  * PRICE_COMPARISONS: They repeat the price of a shop, so they are not one more opinion about it.
  * SOLD_OUT: How a product page marks an offer that is not in stock. Such prices turned out to be stale.
  * SEVERAL_SIZES: A drive listing that names two sizes ("1tb 2tb 4tb") shows the price of the smallest.
@@ -79,7 +82,8 @@
  * mergeRefresh: Applies a run to the records. `outcomes` holds one { id, band, readOn } per part the run got an
  * answer for, with a null band where too few offers survived: that part keeps its record, date included, so
  * it ages out rather than being refreshed on no evidence. A band that moves a confirmed price too far is held
- * the same way and listed in `held`. A part with no price comes back on a band, and the tier follows the new
+ * the same way and listed in `held`, unless the old price is past the age limit: it is then no measure for the
+ * new one, and the part comes back on as many shops as a part with no price. A part with no price comes back on a band, and the tier follows the new
  * typical price through `tierFor`.
  * planQueue: Picks the parts one run searches. Priced parts come first, the oldest check first, so the prices
  * closest to the age limit are refreshed before anything else; parts with no price follow. The run never
@@ -121,6 +125,7 @@ const CONDITION_WORDS = [
   'open box',
   'uszkodz',
   'ze zwrotu',
+  '(u)',
 ];
 
 const WHOLE_MACHINES = [
@@ -170,7 +175,13 @@ const FOREIGN_MARKETPLACES = [
   'microless',
   'ubuy',
   'desertcart',
+  'made-in-china',
+  'nbb.com',
 ];
+
+const FOREIGN_DOMAIN = /\.(?:at|cz|de|ee|es|fr|hu|it|lt|lv|nl|ro|sk|uk)(?![a-z])/;
+
+const STALE_SHOPS = ['ovolt'];
 
 const PRICE_COMPARISONS = ['ceneo', 'skapiec'];
 
@@ -315,7 +326,10 @@ export function isNewPolishOffer(offer) {
   const title = offer.title.toLowerCase();
   const source = offer.source.toLowerCase();
   if (CONDITION_WORDS.some((word) => title.includes(word))) return false;
-  return ![...FOREIGN_MARKETPLACES, ...PRICE_COMPARISONS].some((name) => source.includes(name));
+  if (FOREIGN_DOMAIN.test(source)) return false;
+  return ![...FOREIGN_MARKETPLACES, ...PRICE_COMPARISONS, ...STALE_SHOPS].some((name) =>
+    source.includes(name),
+  );
 }
 
 export function median(values) {
@@ -345,7 +359,12 @@ export function bandFromResponse(response, query, minOffers = MIN_OFFERS, produc
     .map((offer) => ({ label: offer.source || 'Google Shopping', url: offer.url }));
   if (sources.length === 0) sources.push(shoppingSearch(query.q));
 
-  return { min: Math.round(Math.min(...prices)), max: Math.round(typical), sources };
+  return {
+    min: Math.round(Math.min(...prices)),
+    max: Math.round(typical),
+    sources,
+    shops: offers.length,
+  };
 }
 
 export function describeMiss(response, query, products = []) {
@@ -418,7 +437,7 @@ export function bandsDiffer(previous, next) {
   return previous.min !== next.min || previous.max !== next.max;
 }
 
-export function mergeRefresh(records, outcomes, { today, tierFor }) {
+export function mergeRefresh(records, outcomes, { today, tierFor, isExpired = () => false }) {
   const next = structuredClone(records);
   const summary = {
     refreshed: 0,
@@ -433,7 +452,8 @@ export function mergeRefresh(records, outcomes, { today, tierFor }) {
     if (!band) continue;
     const previous = records[id];
     const jump = implausibleStep(previous, band);
-    if (jump) {
+    const outdated = isExpired(previous, readOn) && band.shops >= RESTORE_MIN_OFFERS;
+    if (jump && !outdated) {
       summary.held.push(`${id}: ${jump}`);
       continue;
     }

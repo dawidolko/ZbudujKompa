@@ -652,6 +652,36 @@ report(
   'a title from the 2026-12-17 run is read wrong',
 );
 
+report(
+  !isNewPolishOffer({ title: 'Chłodzenie NZXT Kraken 360 RGB (U)', source: 'Sklep' }) &&
+    !isNewPolishOffer({ title: 'Acer Radeon RX 7600', source: 'rightdeal.sk' }) &&
+    !isNewPolishOffer({ title: 'Crucial T705 2TB', source: 'ovolt.eu' }) &&
+    isNewPolishOffer({ title: 'Crucial T705 2TB', source: 'Morele.net' }),
+  'a used unit marked (U), a shop abroad and a shop with old prices are left out',
+  'an offer that is no Polish shelf price got through',
+);
+const longAgo = {
+  drive: { min: 2403, max: 2403, tier: 'flagship', checkedAt: '2026-11-06', sources: [] },
+};
+const renewed = (shops, readOn) =>
+  mergeRefresh(
+    longAgo,
+    [{ id: 'drive', readOn, band: { min: 1499, max: 1936, sources: [], shops } }],
+    {
+      today: readOn,
+      tierFor: (_, tier) => tier,
+      isExpired: (r, on) => isPriceStale(r.checkedAt, Date.parse(on)),
+    },
+  );
+report(
+  renewed(8, '2026-12-31').next.drive.max === 1936 &&
+    !('shops' in renewed(8, '2026-12-31').next.drive) &&
+    renewed(4, '2026-12-31').held.length === 1 &&
+    renewed(8, '2026-11-20').held.length === 1,
+  'an expired price does not hold back a new one that five shops agree on',
+  'the old price was used wrongly as a measure',
+);
+
 console.log('\nPrice labels');
 
 report(

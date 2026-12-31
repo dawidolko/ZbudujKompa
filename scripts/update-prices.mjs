@@ -69,6 +69,7 @@ import {
 import { priceQueries } from '../src/lib/parts/price-queries.ts';
 import { tierAfter } from '../src/lib/parts/price-tiers.ts';
 import { priceRecords } from '../src/lib/parts/prices.ts';
+import { isPriceStale } from '../src/lib/parts/pricing.ts';
 import { allParts } from '../src/lib/parts/selection.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -264,6 +265,7 @@ console.log(`${spent} searches spent on ${outcomes.length} parts.`);
 const run = mergeRefresh(priceRecords, outcomes, {
   today,
   tierFor: (id, tier, price) => tierAfter(categoryOf.get(id), tier, price),
+  isExpired: (record, readOn) => isPriceStale(record.checkedAt, Date.parse(readOn)),
 });
 
 console.log(

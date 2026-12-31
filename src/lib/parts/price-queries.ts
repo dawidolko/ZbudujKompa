@@ -236,7 +236,7 @@ export const priceQueries: Record<string, PriceQuery> = {
   'kraken-360': {
     q: 'NZXT Kraken 360 RGB',
     must: ['Kraken', mm(360), 'RGB'],
-    not: ['Elite', 'Plus'],
+    not: ['Elite', 'Plus', 'Core'],
   },
   'liquid-freezer-iii-420': {
     q: 'Arctic Liquid Freezer III 420',
