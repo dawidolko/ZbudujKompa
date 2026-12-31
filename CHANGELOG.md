@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+
+- Prices are found for more parts. When the shop search names too few shops, the refresh also reads the product page, which lists every shop with its full title.
+- Listings that name several drive sizes, accessories for a case, price comparison sites and offers out of stock no longer count as a price of the part.
+
 ## [2.1.3] - 2026-12-26
 
 One contact address.
