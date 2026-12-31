@@ -25,7 +25,7 @@
  * included, and the run log names it so a person can check it by hand.
  * FOREIGN_MARKETPLACES: Marketplaces that ship from abroad, so the price is not a Polish shelf price.
  * PRICE_COMPARISONS: They repeat the price of a shop, so they are not one more opinion about it.
- * SOLD_OUT: How a product page marks an offer that cannot be ordered online at the moment.
+ * SOLD_OUT: How a product page marks an offer that is not in stock. Such prices turned out to be stale.
  * SEVERAL_SIZES: A drive listing that names two sizes ("1tb 2tb 4tb") shows the price of the smallest.
  * normaliseTitle: One spelling for the many ways shops write the same title: lower case, no Polish diacritics
  * ("Płyta" and "plyta" are the same word), "Wi-Fi" as "wifi", dashes as hyphens, a decimal comma as a dot,
@@ -61,8 +61,7 @@
  * averaging them, so a band only ever holds a price that a shop actually displayed.
  * bandFromResponse: Turns a response into a band for one part, or null when too few offers survive. A null
  * keeps the previous record rather than publishing a guess. The band runs from the lowest credible offer to
- * the median, which is the same meaning the hand-checked figures have: lowest sensible and typical. The
- * band prefers offers that can be ordered now and falls back on all of them when those are too few. Every
+ * the median, which is the same meaning the hand-checked figures have: lowest sensible and typical. Every
  * record needs at least one https source, so when no offer carries a usable link the band points at the
  * Google Shopping search it came from.
  * describeMiss: Why a response gave no band, as one log line: how many results came back, how many were new
@@ -264,8 +263,8 @@ export function productOffers(response) {
     if (!offer) return [];
     const notes = [...(store.tags ?? []), ...(store.details_and_offers ?? [])].join(' ');
     if (!isNewPolishOffer({ ...offer, title: `${offer.title} ${notes}` })) return [];
-    const soldOut = SOLD_OUT.test(normaliseTitle(notes));
-    return [{ ...offer, url: withoutTracking(offer.url), soldOut }];
+    if (SOLD_OUT.test(normaliseTitle(notes))) return [];
+    return [{ ...offer, url: withoutTracking(offer.url) }];
   });
 }
 
@@ -334,9 +333,7 @@ export function rejectOutliers(offers) {
 
 export function bandFromResponse(response, query, minOffers = MIN_OFFERS, products = []) {
   const found = [...extractOffers(response), ...products.flatMap(productOffers)];
-  const credible = rejectOutliers(found.filter((offer) => isUsable(offer, query)));
-  const inStock = mergeOffers(credible.filter((offer) => !offer.soldOut));
-  const offers = inStock.length >= minOffers ? inStock : mergeOffers(credible);
+  const offers = mergeOffers(rejectOutliers(found.filter((offer) => isUsable(offer, query))));
   if (offers.length < minOffers) return null;
 
   const prices = offers.map((offer) => offer.price);
