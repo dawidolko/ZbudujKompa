@@ -25,9 +25,9 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '..', '..', 'public');
 
-const COPPER = '#e8a46c';
-const MASK = '#0f4a39';
-const WHITE = '#f3f7ef';
+const COPPER = '#ff8a52';
+const MASK = '#161e47';
+const WHITE = '#f4f6ff';
 
 function markSvg({ size = 512, background = 'transparent', padding = 0.16 } = {}) {
   const inner = size * (1 - padding * 2);
@@ -68,7 +68,7 @@ function markSvg({ size = 512, background = 'transparent', padding = 0.16 } = {}
 function faviconSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
   <style>
-    /* The mark is drawn in the board green by default and switches to the
+    /* The mark is drawn in the board blue by default and switches to the
        light tone when the browser chrome is dark, so it stays visible in both. */
     .ink { fill: ${MASK}; }
     .stroke-ink { stroke: ${MASK}; }

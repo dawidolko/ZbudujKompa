@@ -1,9 +1,10 @@
 /* generateMetadata: The home page sets its own title rather than inheriting the layout's default, which the root
    template would otherwise suffix with the brand a second time.
-   netHrefs: Where each net on the board leads, in the order the fingers sit on its edge.
+   contacts: Where each contact of the edge connector leads, in the order they sit on it.
    coolingScale: A shared axis, so the classes can be compared at a glance.
-   The board: The page opens on a drawing of the thing being built. Its edge connector is the way into the
-   site: every finger is a link, and a trace runs from it to the part it is about.
+   The opening: The page opens on the thing being built. The edge connector under it is the way into the site:
+   every contact is a link in the colour of its part, and that colour is the same on every page.
+   Build in 3D: Straight after the opening, because it shows the whole job at a glance.
    Where to start: First, because an undecided reader is the one most likely to bounce, and three questions is
    a lower barrier than a configurator.
    Cooling: A range plot rather than a set of cards: what separates the classes is how much heat each handles,
@@ -21,7 +22,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { HeroBoard, type Net } from '@/components/diagrams/HeroBoard';
+import { HeroScene } from '@/components/build3d/HeroScene';
+import { HeroTraces } from '@/components/diagrams/HeroTraces';
 import { Chapter } from '@/components/layout/Chapter';
 import { ButtonLink } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -35,7 +37,8 @@ import { VideoCard } from '@/components/widgets/VideoCard';
 import { videosForLocale } from '@/lib/videos';
 import { StatBand } from '@/components/widgets/StatBand';
 import { articleReadingTime, articles } from '@/lib/blog';
-import { allParts } from '@/lib/parts';
+import { categoryRefs } from '@/components/diagrams/boardLayout';
+import { allParts, type PartCategory } from '@/lib/parts';
 import { formatDate } from '@/lib/utils';
 import { getDictionary } from '@/i18n';
 import { isLocale, localePath, locales, type Locale } from '@/i18n/config';
@@ -44,7 +47,7 @@ import { coolingProfiles } from '@/lib/cooling';
 import { builds } from '@/lib/builds';
 import { guides } from '@/lib/guides';
 import { faq } from '@/lib/knowledge';
-import { t } from '@/lib/utils';
+import { asset, t } from '@/lib/utils';
 import { pageMetadata } from '@/lib/site';
 
 export function generateStaticParams() {
@@ -71,16 +74,6 @@ export async function generateMetadata({
   });
 }
 
-const netHrefs: Record<Net, string> = {
-  cooling: '/chlodzenie',
-  cpu: '/platformy',
-  storage: '/podzespoly/storage',
-  gpu: '/podzespoly/gpu',
-  memory: '/podzespoly/ram',
-  case: '/podzespoly/case',
-  psu: '/narzedzia/zasilacz',
-};
-
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -90,14 +83,18 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   const featuredGuides = guides.slice(0, 4);
 
-  const fingers: { net: Net; ref: string; label: string }[] = [
-    { net: 'cooling', ref: 'VRM1', label: dict.cooling.title },
-    { net: 'cpu', ref: 'U1', label: dict.home.heroSecondary },
-    { net: 'storage', ref: 'M2_1', label: dict.configurator.category.storage },
-    { net: 'gpu', ref: 'PCIE1', label: dict.configurator.category.gpu },
-    { net: 'memory', ref: 'DIMM', label: dict.configurator.category.ram },
-    { net: 'case', ref: 'JFP1', label: dict.configurator.category.case },
-    { net: 'psu', ref: 'J1', label: dict.configurator.category.psu },
+  const contacts: { part: PartCategory; href: string; label: string }[] = [
+    { part: 'cooler', href: '/chlodzenie', label: dict.cooling.title },
+    { part: 'cpu', href: '/platformy', label: dict.home.heroSecondary },
+    {
+      part: 'storage',
+      href: '/podzespoly/storage',
+      label: dict.configurator.category.storage,
+    },
+    { part: 'gpu', href: '/podzespoly/gpu', label: dict.configurator.category.gpu },
+    { part: 'ram', href: '/podzespoly/ram', label: dict.configurator.category.ram },
+    { part: 'case', href: '/podzespoly/case', label: dict.configurator.category.case },
+    { part: 'psu', href: '/narzedzia/zasilacz', label: dict.configurator.category.psu },
   ];
 
   const coolingScale = Math.max(...coolingProfiles.map((profile) => profile.wattage.max));
@@ -145,26 +142,77 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </dl>
             </div>
 
-            <div className="hero-crop">
-              <HeroBoard locale={typedLocale} hrefs={netHrefs} />
-            </div>
+            <HeroTraces />
+            <HeroScene label={dict.home.heroPicture} hint={dict.home.heroHint} />
           </div>
 
           <ul className="fingers">
-            {fingers.map((finger) => (
-              <li key={finger.net}>
+            {contacts.map((contact) => (
+              <li key={contact.part}>
                 <Link
-                  href={localePath(typedLocale, netHrefs[finger.net])}
+                  href={localePath(typedLocale, contact.href)}
                   prefetch={false}
-                  data-net={finger.net}
+                  data-part={contact.part}
                   className="finger focus-ring-inset"
                 >
-                  <span className="spec-label">{finger.ref}</span>
-                  {finger.label}
+                  <span className="spec-label" aria-hidden="true">
+                    {categoryRefs[contact.part]}
+                  </span>
+                  {contact.label}
                 </Link>
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="w-3d" className="band-3d">
+        <div className="container-page band-3d-grid">
+          <Link
+            href={localePath(typedLocale, '/skladanie-3d')}
+            tabIndex={-1}
+            aria-hidden="true"
+            className="band-3d-picture"
+          >
+            <picture>
+              <source type="image/avif" srcSet={asset('/scene/apart-1280.avif')} />
+              <img
+                src={asset('/scene/apart-1280.webp')}
+                alt=""
+                width={1280}
+                height={960}
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+          </Link>
+          <div>
+            <h2 id="w-3d" className="font-display text-2xl font-semibold md:text-3xl">
+              {dict.home.build3d.title}
+            </h2>
+            <p className="mt-3 max-w-xl text-text-secondary md:text-lg">{dict.home.build3d.lead}</p>
+            <dl className="band-3d-modes">
+              {dict.home.build3d.modes.map((mode) => (
+                <div key={mode.name}>
+                  <dt>{mode.name}</dt>
+                  <dd>{mode.text}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <ButtonLink href={localePath(typedLocale, '/skladanie-3d')} size="lg">
+                <CubeIcon className="size-5" />
+                {dict.home.build3d.open}
+              </ButtonLink>
+              <ButtonLink
+                href={localePath(typedLocale, '/konfigurator')}
+                variant="secondary"
+                size="lg"
+              >
+                {dict.home.build3d.configure}
+              </ButtonLink>
+            </div>
+          </div>
         </div>
       </section>
 

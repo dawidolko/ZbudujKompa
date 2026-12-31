@@ -58,15 +58,15 @@ export function PartPicker({
   const tiers = useMemo(() => Array.from(new Set(parts.map((part) => part.tier))), [parts]);
 
   return (
-    <div className={cn('border-l-4', conflicting ? 'border-l-danger' : 'border-l-transparent')}>
+    <div
+      data-part={category}
+      className={cn(
+        'border-l-4',
+        conflicting ? 'border-l-danger' : chosen ? 'border-l-(--part)' : 'border-l-transparent',
+      )}
+    >
       <div className="flex flex-wrap items-center gap-3 p-3 md:px-4">
-        <span
-          aria-hidden="true"
-          className={cn(
-            'spec-label w-12 shrink-0 self-start pt-0.5',
-            chosen ? 'text-accent-fg' : undefined,
-          )}
-        >
+        <span aria-hidden="true" className={cn('part-chip', chosen && 'part-chip-on')}>
           {categoryRefs[category]}
         </span>
         <div className="min-w-0 flex-1">

@@ -19,7 +19,21 @@ A PC you can put together in 3D.
 - The scene follows the board size, the kind of cooling and the card length of
   the build made in the configurator.
 - Links to it from the home page, the menu, the configurator and the matching
-  steps of the guides.
+  steps of the guides. In the menu it is an entry of its own.
+- The home page opens with that computer. On a desktop with a mouse it comes
+  apart, goes back together and can be turned; everywhere else it is a picture,
+  and nothing extra is downloaded.
+- A section about building in 3D on the home page.
+- The configurator shows your build in 3D: each part you choose flies to its
+  place.
+
+### Changed
+
+- A livelier look: midnight blue instead of green, and one bright colour for each
+  part, the same in the scene, in the drawings and in the lists.
+- The full menu starts at 1280 px, so its entries no longer run into each other;
+  below that width they are in the menu button.
+- The arrow of every drop-down list keeps its distance from the edge.
 
 ### Fixed
 

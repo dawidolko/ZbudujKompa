@@ -21,24 +21,24 @@
   }
 
   .b3d {
-    --sheet: #f4f7f0;
-    --sheet-line: rgb(15 74 57 / 0.07);
-    --sheet-edge: #dfe7dc;
+    --sheet: #ffffff;
+    --sheet-line: rgb(37 70 232 / 0.08);
+    --sheet-edge: #dde4f8;
 
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
   }
   :root[data-theme='dark'] .b3d {
-    --sheet: #1c5345;
-    --sheet-line: rgb(243 247 239 / 0.045);
-    --sheet-edge: #0c3127;
+    --sheet: #28357a;
+    --sheet-line: rgb(244 246 255 / 0.045);
+    --sheet-edge: #111839;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme='light']) .b3d {
-      --sheet: #1c5345;
-      --sheet-line: rgb(243 247 239 / 0.045);
-      --sheet-edge: #0c3127;
+      --sheet: #28357a;
+      --sheet-line: rgb(244 246 255 / 0.045);
+      --sheet-edge: #111839;
     }
   }
 
@@ -183,7 +183,7 @@
     line-height: 1.4;
     letter-spacing: -0.01em;
     white-space: nowrap;
-    box-shadow: 0 0 0 1px rgb(243 247 239 / 0.35);
+    box-shadow: 0 0 0 1px rgb(244 246 255 / 0.35);
   }
   .b3d-label::before,
   .b3d-label::after {

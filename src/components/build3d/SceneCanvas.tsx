@@ -32,8 +32,9 @@ export function SceneCanvas({
   label,
   loading,
   fallback,
+  className = 'b3d-canvas',
 }: {
-  ref: Ref<SceneHandle>;
+  ref: Ref<SceneHandle> | null;
   options: BuildOptions;
   state: StageState;
   run: number;
@@ -43,6 +44,7 @@ export function SceneCanvas({
   label: string;
   loading: string;
   fallback: React.ReactNode;
+  className?: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
@@ -118,10 +120,10 @@ export function SceneCanvas({
   if (status === 'none') return <div className="b3d-fallback">{fallback}</div>;
 
   return (
-    <div className="b3d-canvas" data-status={status}>
+    <div className={className} data-status={status}>
       <canvas ref={canvas} role="img" aria-label={label} />
       <div ref={overlay} className="b3d-labels" aria-hidden="true" />
-      {status === 'loading' ? (
+      {status === 'loading' && loading ? (
         <p className="b3d-loading" role="status">
           {loading}
         </p>

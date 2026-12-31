@@ -70,11 +70,11 @@ export function buildRam(m: Materials, layout: Layout): Group {
   for (const side of [-1, 1]) {
     b.box(m.graphiteDark, [side * 0.21, 0, 2], [0.24, length - 0.15, 2.5], { r: 0.09 });
     b.box(m.graphite, [side * 0.34, 0, 2.05], [0.03, length - 1.4, 1.1], { r: 0.012, segments: 1 });
-    b.box(m.copper, [side * 0.345, 0, 2.95], [0.03, length - 2.2, 0.1]);
+    b.box(m.glowRam, [side * 0.345, 0, 2.95], [0.03, length - 2.2, 0.1]);
   }
   b.box(m.graphite, [0, 0, 3.3], [0.62, length - 0.15, 0.24], { r: 0.1 });
   for (let i = 0; i < 7; i++) {
-    b.box(m.graphiteDark, [0, -length / 2 + 1.5 + i * ((length - 3) / 6), 3.44], [0.5, 1.1, 0.1], {
+    b.box(m.glowRam, [0, -length / 2 + 1.5 + i * ((length - 3) / 6), 3.44], [0.5, 1.1, 0.1], {
       r: 0.04,
       segments: 1,
     });
@@ -134,7 +134,7 @@ export function buildAirCooler(m: Materials): AirCooler {
     b.shape(m.fins, outline, 0.05, [0, 0, 4.6 + i * 0.262]);
   }
   b.box(m.graphiteDark, [-0.15, 0, 15.2], [4.6, 12, 0.22], { r: 0.1 });
-  b.box(m.copper, [-0.15, 0, 15.33], [0.16, 6, 0.05]);
+  b.box(m.glowCooler, [-0.15, 0, 15.33], [0.16, 6, 0.05]);
   for (let i = 0; i < 4; i++) {
     const x = -1.35 + i * 0.9;
     const reach = 4.7 - (i % 2) * 1.1;
@@ -157,7 +157,12 @@ export function buildAirCooler(m: Materials): AirCooler {
   }
   group.add(b.build('cooler'));
 
-  const blades = fan(12, 2.5, { frame: m.fanFrame, blade: m.fanBlade, hub: m.fanHub });
+  const blades = fan(12, 2.5, {
+    frame: m.fanFrame,
+    blade: m.fanBlade,
+    hub: m.fanHub,
+    ring: m.glowCooler,
+  });
   blades.rotation.y = Math.PI / 2;
   blades.position.set(3.5, 0, 9.7);
   group.add(blades);
@@ -210,7 +215,7 @@ export function buildPump(m: Materials): { group: Group; screws: Group[] } {
   b.box(m.copper, [0, 0, 0.2], [4.6, 4.6, 0.4], { r: 0.05 });
   b.box(m.graphiteDark, [0, 0, 1.6], [6.4, 6.4, 2.5], { r: 0.5, segments: 4 });
   b.cyl(m.graphite, [0, 0, 2.92], 2.75, 0.24, 'z', 48);
-  b.cyl(m.copper, [0, 0, 3.0], 2.4, 0.14, 'z', 48);
+  b.cyl(m.glowCooler, [0, 0, 3.0], 2.4, 0.14, 'z', 48);
   b.cyl(m.black, [0, 0, 3.03], 2.22, 0.14, 'z', 48);
   for (const y of [-3.1, 3.1])
     b.shape(m.steel, rectShape(-3.9, -0.5, 3.9, 0.5, 0.45), 0.16, [0, y, 0.32]);
@@ -248,7 +253,12 @@ export function buildRadiator(m: Materials): { group: Group; fans: Fan[] } {
   }
   group.add(b.build('radiator'));
   const fans = [7.8, 19.8].map((x) => {
-    const piece = fan(12, 2.5, { frame: m.fanFrame, blade: m.fanBlade, hub: m.fanHub });
+    const piece = fan(12, 2.5, {
+      frame: m.fanFrame,
+      blade: m.fanBlade,
+      hub: m.fanHub,
+      ring: m.glowCooler,
+    });
     piece.rotation.x = Math.PI / 2;
     piece.position.set(x, -3.96, 6);
     group.add(piece);
@@ -279,7 +289,7 @@ export function buildGpu(m: Materials, length: number, slots: number): Gpu {
   for (let i = 0; i < 9; i++) {
     b.box(m.black, [length - 2 - i * 0.62, 0.3, 6.6], [0.24, 0.05, 6.4], { rot: [0, 0.28, 0] });
   }
-  b.slab(m.copper, [2.2, 0.29, 2.1], [9.6, 0.33, 2.24]);
+  b.slab(m.glowGpu, [2.2, 0.29, 2.1], [9.6, 0.33, 2.24]);
   b.slab(m.graphiteDark, [2.2, 0.28, 2.9], [6.6, 0.33, 3.02]);
 
   const under = -thickness;
@@ -296,7 +306,7 @@ export function buildGpu(m: Materials, length: number, slots: number): Gpu {
   b.slab(m.graphiteDark, [1, under + 0.3, top - 0.25], [length, -0.35, top], { r: 0.1 });
   b.slab(m.graphiteDark, [1, under + 0.3, 0.75], [length, under + 1.4, 1], { r: 0.1 });
   b.slab(m.graphiteDark, [length - 0.3, under + 0.3, 0.9], [length, -0.35, top - 0.1], { r: 0.1 });
-  b.slab(m.copper, [1.8, under + 0.75, top - 0.02], [length - 1.2, under + 0.87, top + 0.03]);
+  b.slab(m.glowGpu, [1.8, under + 0.75, top - 0.02], [length - 1.2, under + 0.87, top + 0.03]);
   b.decal(m.gpuLabel, [5.6, (under - 0.1) / 2 + 0.35, top + 0.012], [7, 1.42]);
 
   const socketX = length * 0.62;

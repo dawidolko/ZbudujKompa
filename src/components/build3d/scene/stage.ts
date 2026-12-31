@@ -7,7 +7,9 @@
    play, pause, scrub: The movement of the active step, from 0 to 1.
    callouts: Labels are plain elements over the canvas, moved after each frame. They are decoration for the
    text beside the scene and hidden from assistive technology by their container.
-   spinning: In the last step the fans turn for as long as the step plays. */
+   spinning: In the last step the fans turn for as long as the step plays.
+   stand: A build on show, on the home page and in the configurator. With `intro` it comes apart and goes back
+   together once, in under five seconds, and then rests. Its fans turn while a mouse is over it. */
 import {
   DirectionalLight,
   Group,
@@ -41,6 +43,7 @@ export type StageState = {
   markers: PlaceId[];
   view: ViewId;
   callouts: { anchor: string; text: string }[];
+  stand?: { board: boolean; chassis: boolean; intro: boolean };
 };
 
 export type StageEvents = {
@@ -52,6 +55,7 @@ export type StageEvents = {
 };
 
 const FOV = 28;
+const INTRO = 4600;
 const durations: Partial<Record<StepId, number>> = {
   case: 5200,
   motherboard: 5600,
@@ -79,6 +83,9 @@ export class Stage {
   private onScreen = true;
   private explode = 0;
   private spinAngle = 0;
+  private intro = 1;
+  private introduced = false;
+  private hovered = false;
   private view: View = { target: new Vector3(), az: 0, el: 0.4, r: 20 };
   private goal: View = { target: new Vector3(), az: 0, el: 0.4, r: 20 };
   private labels: { element: HTMLSpanElement; anchor: string }[] = [];
@@ -170,6 +177,11 @@ export class Stage {
       const turn = Math.PI * 2;
       this.view.az =
         next.az + ((((this.view.az - next.az + Math.PI) % turn) + turn) % turn) - Math.PI;
+    }
+    if (state.stand?.intro && !this.introduced) {
+      this.introduced = true;
+      this.settle();
+      if (!this.reduced()) this.intro = 0;
     }
     if (this.reduced()) this.settle();
     this.wake();
@@ -283,7 +295,22 @@ export class Stage {
     }
 
     const target = this.state.explode;
-    if (Math.abs(this.explode - target) > 0.001) {
+    const turning = this.hovered && Boolean(this.state.stand) && !this.reduced();
+    if (this.intro < 1) {
+      this.intro = Math.min(1, this.intro + delta / INTRO);
+      const out = MathUtils.smoothstep(this.intro, 0, 0.32);
+      const back = MathUtils.smoothstep(this.intro, 0.42, 1);
+      this.explode = this.intro < 1 ? out * (1 - back) : target;
+      const next = viewFor(this.state.view, this.rig, this.explode);
+      this.goal.target.copy(next.target);
+      this.goal.r = next.r;
+      this.posed = false;
+    }
+    if (this.intro < 1 || turning) {
+      this.spinAngle += (delta / 1000) * 9;
+      this.rig.spin(this.spinAngle);
+    }
+    if (this.intro >= 1 && Math.abs(this.explode - target) > 0.001) {
       this.explode = MathUtils.damp(this.explode, target, 5, delta / 1000);
       if (Math.abs(this.explode - target) <= 0.001) this.explode = target;
       this.posed = false;
@@ -294,7 +321,15 @@ export class Stage {
     this.draw();
     this.dirty = false;
     if (ended) this.events.onEnd();
-    if (this.playing || moving || !this.posed || this.dirty || this.explode !== target) {
+    if (
+      this.playing ||
+      this.intro < 1 ||
+      turning ||
+      moving ||
+      !this.posed ||
+      this.dirty ||
+      this.explode !== target
+    ) {
       this.frame ||= requestAnimationFrame(this.tick);
     }
   };
@@ -327,6 +362,7 @@ export class Stage {
     const progress = { ...state.done };
     if (state.active) progress[state.active] = this.t;
     this.rig.apply(progress, state.active, state.caseReady, this.explode);
+    if (state.stand) this.rig.present(state.stand.board, state.stand.chassis);
     const finished = this.t >= 0.97 && !this.reduced();
     this.rig.showMarkers(
       state.active && finished ? [] : state.markers,
@@ -433,6 +469,14 @@ export class Stage {
       }
       if (this.moved < 6) return;
       this.turn(-dx * 0.0075, event.pointerType === 'touch' ? 0 : dy * 0.006);
+    });
+    on('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      this.hovered = true;
+      if (this.state?.stand) this.wake();
+    });
+    on('pointerleave', () => {
+      this.hovered = false;
     });
     const end = (event: PointerEvent) => {
       const click = this.pointers.size === 1 && this.moved < 6 && event.type === 'pointerup';

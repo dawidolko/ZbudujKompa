@@ -2,14 +2,15 @@
    the height and the radius that has to fit in the frame. The angles are the ones from which the slot is
    open to the eye, so nothing has to be turned by hand to see the part go in.
    flat: Height over width of a view that is wider than it is tall. It lets a wide canvas come closer.
-   overview: Bench and case together, for practice. finished: The whole build, for the free view. */
+   overview: Bench and case together, for practice. finished: The whole build, for the free view. show: The build on its
+   stand, with room around it for the parts to move out and back. */
 import { Vector3 } from 'three';
 import type { StepId } from '@/lib/build3d/steps';
 import type { Rig } from './rig';
 import { caseSpace } from './chassis';
 
 export type View = { target: Vector3; az: number; el: number; r: number; flat?: number };
-export type ViewId = StepId | 'overview' | 'finished';
+export type ViewId = StepId | 'overview' | 'finished' | 'show';
 
 export function viewFor(id: ViewId, rig: Rig, explode: number): View {
   const { layout, options } = rig;
@@ -94,6 +95,13 @@ export function viewFor(id: ViewId, rig: Rig, explode: number): View {
         el: 0.42,
         r: ((box.depth - layout.bench[0]) / 2 + 3) * 1.3,
         flat: 0.52,
+      };
+    case 'show':
+      return {
+        target: middle.clone().add(new Vector3(0, -4.3, explode * 9)),
+        az: 0.52,
+        el: 0.2,
+        r: 33.5 + explode * 5,
       };
     case 'finished':
       return {

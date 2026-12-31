@@ -3,7 +3,8 @@
    wall its I/O window, fan opening, slot covers and power supply opening.
    covers: The blanking plates the graphics card replaces.
    caseSpace: A point of the board, seen from the case.
-   buildBench: The box the board lies on and the mat under everything. */
+   buildBench: The box the board lies on and the mat under everything.
+   buildStand: The round stand that takes the place of both when a build is on show. */
 import { Group, Shape } from 'three';
 import { Builder, circleHole, fan, rectHole, rectShape, type Fan } from './kit';
 import { BOARD_Z, SLOT_PITCH, type Layout, type Vec2, type Vec3 } from './layout';
@@ -124,7 +125,7 @@ export function buildChassis(layout: Layout, m: Materials): Chassis {
   b.slab(m.sheet, [0, shroud - 1.5, front - 0.75], [box.shroudLength, shroud, front - 0.6]);
   b.slab(m.sheet, [box.shroudLength - 0.14, 0.3, 0], [box.shroudLength, shroud, front - 0.6]);
   b.slab(
-    m.copper,
+    m.glowPsu,
     [box.shroudLength - 8.6, shroud - 0.85, front - 0.61],
     [box.shroudLength - 1.4, shroud - 0.7, front - 0.57],
   );
@@ -144,9 +145,9 @@ export function buildChassis(layout: Layout, m: Materials): Chassis {
     const z = back + 2.1 + i * 0.95;
     b.slab(m.graphiteDark, [depth + 0.5, 1.6, z], [depth + 1.55, height - 2, z + 0.5]);
   }
-  b.slab(m.copper, [depth + 1.68, height - 1.35, 7.2], [depth + 1.74, height - 1.2, 9.6]);
+  b.slab(m.glowCase, [depth + 1.68, height - 1.35, 7.2], [depth + 1.74, height - 1.2, 9.6]);
   b.cyl(m.steel, [depth - 2.4, height + 0.06, 15], 0.72, 0.16, 'y', 28);
-  b.cyl(m.copper, [depth - 2.4, height + 0.14, 15], 0.36, 0.06, 'y', 24);
+  b.cyl(m.glowCase, [depth - 2.4, height + 0.14, 15], 0.36, 0.06, 'y', 24);
   for (const z of [9.6, 11.6]) {
     b.slab(m.black, [depth - 2.8, height - 0.02, z], [depth - 2, height + 0.03, z + 1.3]);
   }
@@ -161,7 +162,12 @@ export function buildChassis(layout: Layout, m: Materials): Chassis {
   const fans: Fan[] = [];
   const fanHolders: Chassis['fanHolders'] = [];
   const mount = (home: Vec3, out: Vec3, flip: boolean) => {
-    const piece = fan(size, 2.5, { frame: m.fanFrame, blade: m.fanBlade, hub: m.fanHub });
+    const piece = fan(size, 2.5, {
+      frame: m.fanFrame,
+      blade: m.fanBlade,
+      hub: m.fanHub,
+      ring: m.glowCase,
+    });
     piece.rotation.y = flip ? -Math.PI / 2 : Math.PI / 2;
     const holder = new Group();
     holder.add(piece);
@@ -262,4 +268,14 @@ export function buildBench(layout: Layout, m: Materials): { box: Group; mat: Gro
     { r: 0.2 },
   );
   return { box: box.build('bench'), mat: mat.build('mat') };
+}
+
+export function buildStand(layout: Layout, m: Materials): Group {
+  const { depth } = layout.box;
+  const radius = Math.max(27, depth * 0.62);
+  const stand = new Builder();
+  const centre = [depth / 2, 0, 9] as const;
+  stand.cyl(m.stand, [centre[0], FLOOR - 0.9, centre[2]], radius, 1.8, 'y', 96);
+  stand.cyl(m.standTop, [centre[0], FLOOR + 0.02, centre[2]], radius - 1.1, 0.05, 'y', 96);
+  return stand.build('stand');
 }
