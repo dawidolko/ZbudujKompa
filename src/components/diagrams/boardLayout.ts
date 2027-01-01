@@ -1,35 +1,36 @@
-/* Box: The geometry of an ATX motherboard, in the 520 x 420 drawing units of the diagram. Proportions follow the
-   real 305 x 244 mm specification. The annotated diagram, the board on the home page and the configurator's
-   status board all draw from this one table, so they cannot disagree about where anything is.
+/* Box: The geometry of an ATX motherboard, in the 420 x 520 drawing units of the diagram. Proportions follow the
+   real 305 x 244 mm specification: 305 mm runs vertically along the rear I/O edge and 244 mm runs horizontally
+   towards the front, the same orientation as the 3D board. The annotated diagram and the configurator's status
+   board all draw from this one table, so they cannot disagree about where anything is.
    categoryRefs: Reference designators for each part of a build, as a board would print them. */
 import type { PartCategory } from '@/lib/parts';
 
 export type Box = { x: number; y: number; width: number; height: number };
 
-export const board: Box = { x: 10, y: 10, width: 500, height: 400 };
+export const board: Box = { x: 10, y: 10, width: 400, height: 500 };
 
 export const zones = {
-  io: { x: 20, y: 20, width: 150, height: 46 },
-  eps: { x: 188, y: 18, width: 72, height: 24 },
-  vrmSide: { x: 188, y: 52, width: 20, height: 96 },
-  vrmTop: { x: 112, y: 86, width: 68, height: 16 },
-  cpu: { x: 218, y: 70, width: 86, height: 86 },
-  cpuDie: { x: 234, y: 86, width: 54, height: 54 },
-  atx: { x: 446, y: 70, width: 26, height: 76 },
-  m2Top: { x: 60, y: 196, width: 180, height: 10 },
-  pcieMain: { x: 60, y: 238, width: 300, height: 16 },
-  m2Lower: { x: 60, y: 276, width: 180, height: 10 },
-  pcieShort: { x: 60, y: 306, width: 90, height: 14 },
-  pcieLower: { x: 60, y: 348, width: 300, height: 16 },
-  sata: { x: 446, y: 250, width: 26, height: 60 },
-  panel: { x: 392, y: 366, width: 80, height: 24 },
+  io: { x: 16, y: 36, width: 40, height: 200 },
+  eps: { x: 66, y: 18, width: 72, height: 24 },
+  vrmSide: { x: 66, y: 70, width: 20, height: 110 },
+  vrmTop: { x: 92, y: 52, width: 90, height: 16 },
+  cpu: { x: 100, y: 80, width: 86, height: 86 },
+  cpuDie: { x: 116, y: 96, width: 54, height: 54 },
+  atx: { x: 372, y: 90, width: 26, height: 90 },
+  m2Top: { x: 70, y: 250, width: 160, height: 10 },
+  pcieMain: { x: 70, y: 290, width: 250, height: 16 },
+  m2Lower: { x: 70, y: 330, width: 160, height: 10 },
+  pcieShort: { x: 70, y: 360, width: 90, height: 14 },
+  pcieLower: { x: 70, y: 410, width: 250, height: 16 },
+  sata: { x: 372, y: 280, width: 26, height: 70 },
+  panel: { x: 300, y: 470, width: 80, height: 24 },
 } satisfies Record<string, Box>;
 
 export const dimmSlots: Box[] = [0, 1, 2, 3].map((index) => ({
-  x: 332 + index * 22,
-  y: 60,
+  x: 210 + index * 22,
+  y: 50,
   width: 13,
-  height: 120,
+  height: 150,
 }));
 
 export const categoryRefs: Record<PartCategory, string> = {

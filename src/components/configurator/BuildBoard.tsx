@@ -15,7 +15,7 @@ export function BuildBoard({ selection }: { selection: BuildSelection }) {
   );
 
   return (
-    <svg viewBox="0 0 520 420" className="block h-auto w-full" aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 420 520" className="block h-auto w-full" aria-hidden="true" focusable="false">
       <rect
         {...rect(board)}
         rx="3"
@@ -29,7 +29,7 @@ export function BuildBoard({ selection }: { selection: BuildSelection }) {
       {part(zones.vrmTop, false)}
       {part(zones.cpu, filled('cpu'), 3)}
       {filled('cooler') ? (
-        <circle cx="261" cy="113" r="30" fill="none" stroke="var(--mask)" strokeWidth="4" />
+        <circle cx="143" cy="123" r="30" fill="none" stroke="var(--mask)" strokeWidth="4" />
       ) : null}
       {dimmSlots.map((slot, index) => (
         <g key={slot.x}>{part(slot, filled('ram') && (index === 1 || index === 3))}</g>
