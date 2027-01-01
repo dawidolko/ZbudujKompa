@@ -50,6 +50,9 @@ A PC you can put together in 3D.
   drive LED and reset share the bottom one.
 - The airflow drawing put the power supply at the front of the case. It now stands
   at the rear and blows out of the back.
+- The ATX board drawing showed the long side as horizontal. It now follows the real
+  board: 305 mm along the rear I/O edge (vertical) and 244 mm toward the front, in
+  Polish and English.
 
 ## [2.1.3] - 2026-12-26
 
