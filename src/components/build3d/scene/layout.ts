@@ -8,7 +8,7 @@
    ssd: Centre of the 2.5-inch drive on the tray.
    depth: A 360 mm liquid cooler is 39.6 cm long, so with one selected the case deepens to 46.4 cm: 3.4 cm
    for the front fans and 3.4 cm at the rear so the radiator clears the rear exhaust fan even while sliding in. */
-import type { BuildOptions } from '@/lib/build3d/options';
+import type { BuildOptions, SocketKind } from '@/lib/build3d/options';
 
 export type Vec3 = [number, number, number];
 export type Vec2 = [number, number];
@@ -18,6 +18,7 @@ export const BOARD_Z = 0.86;
 export const PCB = 0.16;
 
 export type Layout = {
+  socket: SocketKind;
   board: {
     w: number;
     h: number;
@@ -75,6 +76,7 @@ export function layoutFor(options: BuildOptions): Layout {
   const depth = options.cooler === 'aio' && options.radiatorSize === 360 ? 46.4 : baseDepth;
 
   return {
+    socket: options.socket,
     board: {
       w,
       h,

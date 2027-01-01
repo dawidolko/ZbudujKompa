@@ -1,15 +1,17 @@
-/* buildBoard: The motherboard in its own space (see `layout`), with the pieces that move kept apart: the frame
-   and the lever of the CPU socket, the clips of the memory slots and the latch of the graphics slot.
+/* buildBoard: The motherboard in its own space (see `layout`), with the pieces that move kept apart: the lever
+   (and, for LGA sockets, the load frame) of the CPU socket, the clips of the memory slots and the latch of the
+   graphics slot.
    header: A shrouded power socket seen from above, one well per pin, with the tab its latch clicks onto. */
 import { Group } from 'three';
-import { Builder, rectHole, rectShape } from './kit';
-import { PCB, SLOT_PITCH, type Layout, type Vec3 } from './layout';
+import { Builder, rectHole, rectShape } from './kit.ts';
+import { PCB, SLOT_PITCH, type Layout, type Vec3 } from './layout.ts';
 import type { Materials } from './materials';
 
 export type Board = {
   group: Group;
-  frame: Group;
+  frame: Group | null;
   lever: Group;
+  leverTip: Vec3;
   clips: Group[][];
   pcieLatch: Group;
 };
@@ -115,17 +117,34 @@ export function buildBoard(layout: Layout, m: Materials): Board {
     can(x, y, 0.22, 0.5);
   }
 
-  b.box(m.graphiteDark, [cx, cy, 0.09], [5.9, 6.1, 0.18], { r: 0.08, segments: 1 });
-  b.box(m.ivory, [cx, cy, 0.2], [4.5, 4.5, 0.22], { r: 0.08, segments: 1 });
-  b.decal(m.contacts, [cx, cy, 0.318], [3.7, 3.7]);
-  const wall = rectShape(-2.25, -2.25, 2.25, 2.25, 0.1);
-  wall.holes.push(rectHole(-2.04, -2.04, 2.04, 2.04, 0.06));
-  b.shape(m.ivory, wall, 0.26, [cx, cy, 0.2]);
-  for (const x of [-4.1, 4.1]) {
+  if (layout.socket === 'AM4') {
+    b.box(m.ivory, [cx, cy, 0.168], [4.4, 4.4, 0.335], { r: 0.06, segments: 1 });
+    b.box(m.ivory, [cx + 0.15, cy + 2.55, 0.19], [4.7, 0.78, 0.38], { r: 0.06, segments: 1 });
+    b.box(m.ivory, [cx + 2.35, cy, 0.16], [0.32, 4.4, 0.32], { r: 0.04, segments: 1 });
+    b.box(m.ivory, [cx + 2.48, cy - 2.0, 0.28], [0.22, 0.35, 0.18], { r: 0.03, segments: 1 });
+    b.decal(m.pinGrid, [cx, cy, 0.338], [3.84, 3.84]);
+  } else if (layout.socket === 'LGA') {
+    b.box(m.graphiteDark, [cx, cy, 0.09], [5.5, 6.6, 0.18], { r: 0.08, segments: 1 });
+    b.box(m.ivory, [cx, cy, 0.2], [4.25, 5, 0.22], { r: 0.08, segments: 1 });
+    b.decal(m.contacts, [cx, cy, 0.318], [3.45, 4.2]);
+    const wall = rectShape(-2.125, -2.5, 2.125, 2.5, 0.1);
+    wall.holes.push(rectHole(-1.92, -2.3, 1.92, 2.3, 0.05));
+    b.shape(m.ivory, wall, 0.26, [cx, cy, 0.2]);
+    b.box(m.ivory, [cx - 1.86, cy + 1.515, 0.33], [0.16, 0.24, 0.24]);
+    b.box(m.ivory, [cx + 1.86, cy + 1.515, 0.33], [0.16, 0.24, 0.24]);
+  } else {
+    b.box(m.graphiteDark, [cx, cy, 0.09], [5.9, 6.1, 0.18], { r: 0.08, segments: 1 });
+    b.box(m.ivory, [cx, cy, 0.2], [4.5, 4.5, 0.22], { r: 0.08, segments: 1 });
+    b.decal(m.contacts, [cx, cy, 0.318], [3.7, 3.7]);
+    const wall = rectShape(-2.25, -2.25, 2.25, 2.25, 0.1);
+    wall.holes.push(rectHole(-2.04, -2.04, 2.04, 2.04, 0.06));
+    b.shape(m.ivory, wall, 0.26, [cx, cy, 0.2]);
+  }
+  const mountX = layout.socket === 'LGA' ? 3.45 : 4.1 * (small ? 0.86 : 0.93);
+  for (const x of [-mountX, mountX]) {
     for (const y of [-3.1, 3.1]) {
-      const px = x * (small ? 0.86 : 0.93);
-      b.cyl(m.steel, [cx + px, cy + y, 0.14], 0.42, 0.28, 'z', 20);
-      b.cyl(m.blackSoft, [cx + px, cy + y, 0.29], 0.2, 0.04, 'z', 16);
+      b.cyl(m.steel, [cx + x, cy + y, 0.14], 0.42, 0.28, 'z', 20);
+      b.cyl(m.blackSoft, [cx + x, cy + y, 0.29], 0.2, 0.04, 'z', 16);
     }
   }
 
@@ -269,34 +288,77 @@ export function buildBoard(layout: Layout, m: Materials): Board {
 
   group.add(b.build('board'));
 
-  const plate = new Builder();
-  const steel = rectShape(-2.62, -5.35, 2.62, 0.1, 0.18);
-  steel.holes.push(rectHole(-1.78, -4.48, 1.78, -0.92, 0.12));
-  plate.shape(m.steel, steel, 0.12, [0, 0, 0]);
-  plate.box(m.steel, [0, -5.42, 0.05], [1.3, 0.3, 0.1], { r: 0.04, segments: 1 });
-  plate.cyl(m.steel, [0, 0.06, 0.04], 0.11, 4.6, 'x', 12);
-  const frame = hinged(plate.build(), [cx, cy + 2.7, 0.56]);
-  group.add(frame);
+  let frame: Group | null = null;
+  let lever: Group;
+  let leverTip: Vec3;
 
-  const rod = new Builder();
-  rod.tube(
-    m.steel,
-    [
-      [-0.5, 0, 0],
-      [0, 0, 0],
-      [0.04, -0.4, 0],
-      [0.04, -5, 0],
-      [0.16, -5.5, 0.08],
-      [0.62, -5.75, 0.12],
-    ],
-    0.085,
-    40,
-    8,
-  );
-  const lever = hinged(rod.build(), [cx + 2.86, cy + 2.8, 0.42]);
-  group.add(lever);
+  if (layout.socket === 'AM4') {
+    const rod = new Builder();
+    rod.cyl(m.steel, [-0.35, 0, 0], 0.09, 0.7, 'x', 12);
+    rod.cyl(m.steel, [0, -2.4, 0], 0.075, 4.8, 'y', 10);
+    rod.box(m.steel, [0.16, -4.95, 0.02], [0.42, 0.36, 0.08], { r: 0.02, segments: 1 });
+    lever = hinged(rod.build(), [cx + 2.52, cy + 2.55, 0.28]);
+    leverTip = [0.2, -4.95, 0.05];
+    group.add(lever);
+  } else if (layout.socket === 'LGA') {
+    const plate = new Builder();
+    const steel = rectShape(-2.42, -5.9, 2.42, 0.1, 0.18);
+    steel.holes.push(rectHole(-1.62, -5.02, 1.62, -0.88, 0.1));
+    plate.shape(m.steel, steel, 0.12, [0, 0, 0]);
+    plate.box(m.steel, [0, -5.97, 0.05], [1.2, 0.3, 0.1], { r: 0.04, segments: 1 });
+    plate.cyl(m.steel, [0, 0.06, 0.04], 0.11, 4.2, 'x', 12);
+    frame = hinged(plate.build(), [cx, cy + 2.95, 0.56]);
+    group.add(frame);
 
-  return { group, frame, lever, clips, pcieLatch };
+    const rod = new Builder();
+    rod.tube(
+      m.steel,
+      [
+        [-0.5, 0, 0],
+        [0, 0, 0],
+        [0.04, -0.4, 0],
+        [0.04, -5.5, 0],
+        [0.16, -6, 0.08],
+        [0.62, -6.25, 0.12],
+      ],
+      0.085,
+      40,
+      8,
+    );
+    lever = hinged(rod.build(), [cx + 2.66, cy + 3.05, 0.42]);
+    leverTip = [0.6, -6.2, 0.1];
+    group.add(lever);
+  } else {
+    const plate = new Builder();
+    const steel = rectShape(-2.62, -5.35, 2.62, 0.1, 0.18);
+    steel.holes.push(rectHole(-1.78, -4.48, 1.78, -0.92, 0.12));
+    plate.shape(m.steel, steel, 0.12, [0, 0, 0]);
+    plate.box(m.steel, [0, -5.42, 0.05], [1.3, 0.3, 0.1], { r: 0.04, segments: 1 });
+    plate.cyl(m.steel, [0, 0.06, 0.04], 0.11, 4.6, 'x', 12);
+    frame = hinged(plate.build(), [cx, cy + 2.7, 0.56]);
+    group.add(frame);
+
+    const rod = new Builder();
+    rod.tube(
+      m.steel,
+      [
+        [-0.5, 0, 0],
+        [0, 0, 0],
+        [0.04, -0.4, 0],
+        [0.04, -5, 0],
+        [0.16, -5.5, 0.08],
+        [0.62, -5.75, 0.12],
+      ],
+      0.085,
+      40,
+      8,
+    );
+    lever = hinged(rod.build(), [cx + 2.86, cy + 2.8, 0.42]);
+    leverTip = [0.6, -5.7, 0.1];
+    group.add(lever);
+  }
+
+  return { group, frame, lever, leverTip, clips, pcieLatch };
 }
 
 export function keyOffset([y0, y1]: [number, number]): number {

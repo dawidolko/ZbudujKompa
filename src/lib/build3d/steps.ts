@@ -8,7 +8,8 @@
    buildSteps: The steps for one set of options. A liquid cooler goes on after the board is in the case, since
    its radiator hangs from the case; an air cooler goes on before, while the back of the board can be reached.
    stepForGuide: The step of the scene that shows a given step of a guide, for the link from the guide.
-   Mini-ITX boards have two memory slots, so their memory step says something else. */
+   Mini-ITX boards have two memory slots, so their memory step says something else; AM4 is a pin-grid socket
+   with a lever and no load frame, so its CPU step says so. */
 import type { Localized } from '../types.ts';
 import { defaultOptions, memorySlots, type BuildOptions, type RadiatorSize } from './options.ts';
 
@@ -118,6 +119,26 @@ const cpu: BuildStep = {
     { anchor: 'cpu-triangle', text: { pl: 'trójkąt', en: 'triangle' } },
     { anchor: 'cpu-lever', text: { pl: 'dźwignia', en: 'lever' } },
   ],
+};
+
+const cpuAm4: BuildStep = {
+  ...cpu,
+  where: {
+    pl: 'Do gniazda procesora AM4. Płyta główna leży jeszcze poza obudową, na pudełku, w którym przyszła.',
+    en: 'Into the AM4 CPU socket. The motherboard is still outside the case, on the box it came in.',
+  },
+  how: {
+    pl: 'Podnieś samą dźwignię do pionu. Mały złoty trójkąt na rogu procesora musi trafić na taki sam znak przy rogu gniazda. Trzymaj procesor za krawędzie i opuść go pionowo: wpada pod własnym ciężarem, bez nacisku.',
+    en: 'Lift the lever straight up. The small gold triangle on one corner of the CPU has to meet the same mark at the corner of the socket. Hold the CPU by its edges and lower it straight down: it drops in by its own weight, without force.',
+  },
+  done: {
+    pl: 'Procesor leży płasko na gnieździe i żaden róg nie odstaje. Wtedy opuść dźwignię z powrotem pod zaczep.',
+    en: 'The CPU sits flat on the socket and no corner stands proud. Then lower the lever back under its tab.',
+  },
+  mistake: {
+    pl: 'Dociskanie procesora na siłę i dotykanie spodu: w AM4 piny są na spodzie procesora i łatwo je wygiąć. Drugim błędem jest kierowanie się napisem na pokrywie zamiast trójkątem.',
+    en: 'Forcing the CPU down or touching its underside: on AM4 the pins are on the underside of the CPU and bend easily. The other mistake is following the printing on the lid instead of the triangle.',
+  },
 };
 
 const ramFour: BuildStep = {
@@ -544,11 +565,12 @@ const check: BuildStep = {
 };
 
 export function buildSteps(options: BuildOptions = defaultOptions): BuildStep[] {
+  const processor = options.socket === 'AM4' ? cpuAm4 : cpu;
   const ram = memorySlots(options) === 2 ? ramTwo : ramFour;
   const inCase = [frontPanel, psu, ssd, atx24, eps, gpu, gpuPower, check];
   return options.cooler === 'aio'
-    ? [cpu, ram, m2, casePrep, motherboard, paste, coolerAio(options.radiatorSize), ...inCase]
-    : [cpu, ram, m2, paste, coolerAir, casePrep, motherboard, ...inCase];
+    ? [processor, ram, m2, casePrep, motherboard, paste, coolerAio(options.radiatorSize), ...inCase]
+    : [processor, ram, m2, paste, coolerAir, casePrep, motherboard, ...inCase];
 }
 
 export function stepForGuide(slug: string, step: string): StepId | null {

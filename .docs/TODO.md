@@ -9,7 +9,6 @@ What is open, and who can do it. Finished work is in the [changelog](../CHANGELO
 | Try the page on a real middling Android phone and on an iPhone: smoothness, two-finger zoom, battery | The owner, with the phone |
 | Read the fifteen steps once as a person who has built PCs, and say where the wording is off          | The owner                 |
 | Add screenshots of the page to the README once it is live                                            | Anyone, after the release |
-| Draw the Intel LGA socket and the AM4 pin grid as options: the scene shows an AM5-style socket only  | Anyone, code in `scene/`  |
 
 ## Prices
 

@@ -99,6 +99,32 @@ export function createMaterials(layout: Layout) {
     })(),
   });
 
+  const pinGrid = new MeshStandardMaterial({
+    roughness: 0.62,
+    metalness: 0,
+    map: canvasTexture(256, 256, (context) => {
+      context.fillStyle = '#e6e8f0';
+      context.fillRect(0, 0, 256, 256);
+      context.fillStyle = '#262a38';
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          if (x >= 6 && x <= 9 && y >= 6 && y <= 9) continue;
+          if (x === 0 && y === 15) continue;
+          context.beginPath();
+          context.arc(x * 16 + 8, y * 16 + 8, 3.6, 0, Math.PI * 2);
+          context.fill();
+        }
+      }
+      context.fillStyle = '#8a8e9c';
+      context.beginPath();
+      context.moveTo(2, 254);
+      context.lineTo(15, 254);
+      context.lineTo(2, 241);
+      context.closePath();
+      context.fill();
+    }),
+  });
+
   return {
     pcb: new MeshStandardMaterial({
       roughness: 0.5,
@@ -111,6 +137,7 @@ export function createMaterials(layout: Layout) {
     pcbDark: solid('#1a1a21', 0.15, 0.55),
     cpuGreen: solid('#2f7d4f', 0.15, 0.5),
     contacts,
+    pinGrid,
     black: solid('#1b1d26', 0.05, 0.62),
     blackSoft: solid('#2a2d3a', 0.05, 0.7),
     graphite: solid('#3c4152', 0.55, 0.42),
@@ -360,14 +387,20 @@ function drawBoard(
   context.lineWidth = 0.05 * s;
   const outline = (x0: number, y0: number, x1: number, y1: number) =>
     context.strokeRect(at(x0), at(y0), (x1 - x0) * s, (y1 - y0) * s);
-  outline(cx - 3.5, cy - 3.5, cx + 3.5, cy + 3.6);
+  const [sx0, sy0, sx1, sy1] =
+    layout.socket === 'LGA'
+      ? [cx - 3.2, cy - 3.7, cx + 3.2, cy + 3.7]
+      : layout.socket === 'AM4'
+        ? [cx - 2.9, cy - 3.3, cx + 3.1, cy + 2.9]
+        : [cx - 3.5, cy - 3.5, cx + 3.5, cy + 3.6];
+  outline(sx0, sy0, sx1, sy1);
   outline(board.m2[0] - 0.3, board.m2[1] - 1.35, board.m2[0] + 9.2, board.m2[1] + 1.35);
 
   context.fillStyle = silk;
   context.beginPath();
-  context.moveTo(at(cx - 3.5), at(cy + 3.6));
-  context.lineTo(at(cx - 2.8), at(cy + 3.6));
-  context.lineTo(at(cx - 3.5), at(cy + 2.9));
+  context.moveTo(at(sx0), at(sy1));
+  context.lineTo(at(sx0 + 0.7), at(sy1));
+  context.lineTo(at(sx0), at(sy1 - 0.7));
   context.fill();
 
   for (const [x, y] of board.holes) {
