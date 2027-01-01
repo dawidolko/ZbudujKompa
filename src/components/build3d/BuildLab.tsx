@@ -38,7 +38,14 @@ import {
 import { build3dTexts, type Build3dTexts } from '@/i18n/build3d';
 import { localePath, type Locale } from '@/i18n/config';
 import { partInfo, type InfoId } from '@/lib/build3d/info';
-import { defaultOptions, formFactors, parseQuery, type BuildOptions } from '@/lib/build3d/options';
+import {
+  defaultOptions,
+  formFactors,
+  parseQuery,
+  radiatorSizes,
+  type BuildOptions,
+  type RadiatorSize,
+} from '@/lib/build3d/options';
 import {
   PRACTICE_STORAGE_KEY,
   checkMove,
@@ -800,11 +807,14 @@ function Settings({
       <summary className="focus-ring">
         {texts.settings.title}
         <span className="spec-label">
-          {options.formFactor}, {options.cooler === 'air' ? texts.settings.air : texts.settings.aio}
+          {options.formFactor},{' '}
+          {options.cooler === 'air'
+            ? texts.settings.air
+            : `${texts.settings.aio}, ${options.radiatorSize} mm`}
         </span>
         <ChevronDownIcon className="size-4" />
       </summary>
-      <div className="b3d-settings-body">
+      <div className="b3d-settings-body" data-aio={options.cooler === 'aio' || undefined}>
         <Choice
           label={texts.settings.board}
           value={options.formFactor}
@@ -822,6 +832,16 @@ function Settings({
           ]}
           onChange={(value) => onChange({ ...options, cooler: value as BuildOptions['cooler'] })}
         />
+        {options.cooler === 'aio' ? (
+          <Choice
+            label={texts.settings.radiator}
+            value={String(options.radiatorSize)}
+            options={radiatorSizes.map((size) => ({ value: String(size), label: `${size} mm` }))}
+            onChange={(value) =>
+              onChange({ ...options, radiatorSize: Number(value) as RadiatorSize })
+            }
+          />
+        ) : null}
         <button
           type="button"
           className={cn(button, secondary, 'self-end')}
@@ -829,7 +849,7 @@ function Settings({
         >
           {texts.settings.load}
         </button>
-        <p role="status" className="text-sm text-text-secondary empty:hidden sm:col-span-3">
+        <p role="status" className="col-span-full text-sm text-text-secondary empty:hidden">
           {loaded === null ? null : loaded ? (
             texts.settings.loaded
           ) : (
@@ -844,7 +864,7 @@ function Settings({
             </>
           )}
         </p>
-        <p className="text-xs leading-relaxed text-text-muted sm:col-span-3">
+        <p className="col-span-full text-xs leading-relaxed text-text-muted">
           {texts.settings.note}
         </p>
       </div>

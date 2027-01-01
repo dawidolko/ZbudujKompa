@@ -10,7 +10,6 @@ What is open, and who can do it. Finished work is in the [changelog](../CHANGELO
 | Read the fifteen steps once as a person who has built PCs, and say where the wording is off          | The owner                 |
 | Add screenshots of the page to the README once it is live                                            | Anyone, after the release |
 | Draw the Intel LGA socket and the AM4 pin grid as options: the scene shows an AM5-style socket only  | Anyone, code in `scene/`  |
-| Draw a 360 mm radiator: today every liquid cooler is shown as 240 mm                                 | Anyone, code in `scene/`  |
 
 ## Prices
 

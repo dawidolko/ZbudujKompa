@@ -66,7 +66,7 @@ for (const shot of shots) {
     const stage = new Stage(
       canvas,
       overlay,
-      { formFactor: 'ATX', cooler: 'air', gpuLength: 30, gpuSlots: 2.5 },
+      { formFactor: 'ATX', cooler: 'air', radiatorSize: 240, gpuLength: 30, gpuSlots: 2.5 },
       { onProgress: nothing, onEnd: nothing, onPick: nothing, onPlace: nothing, onLost: nothing },
       () => true,
     );

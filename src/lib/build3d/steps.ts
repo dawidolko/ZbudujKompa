@@ -10,7 +10,7 @@
    stepForGuide: The step of the scene that shows a given step of a guide, for the link from the guide.
    Mini-ITX boards have two memory slots, so their memory step says something else. */
 import type { Localized } from '../types.ts';
-import { defaultOptions, memorySlots, type BuildOptions } from './options.ts';
+import { defaultOptions, memorySlots, type BuildOptions, type RadiatorSize } from './options.ts';
 
 export type StepId =
   | 'cpu'
@@ -247,12 +247,12 @@ const coolerAir: BuildStep = {
   ],
 };
 
-const coolerAio: BuildStep = {
+const coolerAio = (size: RadiatorSize): BuildStep => ({
   ...coolerAir,
   title: { pl: 'Chłodzenie wodne AiO', en: 'AiO liquid cooler' },
   where: {
-    pl: 'Chłodnica z wentylatorami pod górną ścianę obudowy, blok z pompą na procesor. Tu chłodnica ma 240 mm.',
-    en: 'The radiator with its fans under the top of the case, the pump block on the CPU. The radiator here is a 240 mm one.',
+    pl: `Chłodnica z wentylatorami pod górną ścianę obudowy, blok z pompą na procesor. Tu chłodnica ma ${size} mm.`,
+    en: `The radiator with its fans under the top of the case, the pump block on the CPU. The radiator here is a ${size} mm one.`,
   },
   how: {
     pl: 'Sprawdź w instrukcji obudowy, gdzie mieści się chłodnica twojego rozmiaru. Zdejmij folię z podstawy bloku, postaw go równo na procesorze i dokręcaj śruby na zmianę, po trochu.',
@@ -271,7 +271,7 @@ const coolerAio: BuildStep = {
     { anchor: 'radiator', text: { pl: 'chłodnica', en: 'radiator' } },
     { anchor: 'pump', text: { pl: 'blok z pompą', en: 'pump block' } },
   ],
-};
+});
 
 const casePrep: BuildStep = {
   id: 'case',
@@ -547,7 +547,7 @@ export function buildSteps(options: BuildOptions = defaultOptions): BuildStep[] 
   const ram = memorySlots(options) === 2 ? ramTwo : ramFour;
   const inCase = [frontPanel, psu, ssd, atx24, eps, gpu, gpuPower, check];
   return options.cooler === 'aio'
-    ? [cpu, ram, m2, casePrep, motherboard, paste, coolerAio, ...inCase]
+    ? [cpu, ram, m2, casePrep, motherboard, paste, coolerAio(options.radiatorSize), ...inCase]
     : [cpu, ram, m2, paste, coolerAir, casePrep, motherboard, ...inCase];
 }
 

@@ -58,9 +58,11 @@ check(
 
 for (const [name, options] of Object.entries({
   'ATX, air': defaultOptions,
-  'ATX, liquid': { ...defaultOptions, cooler: 'aio' },
+  'ATX, liquid 240': { ...defaultOptions, cooler: 'aio', radiatorSize: 240 },
+  'ATX, liquid 360': { ...defaultOptions, cooler: 'aio', radiatorSize: 360 },
   'Micro-ATX, air': { ...defaultOptions, formFactor: 'Micro-ATX' },
-  'Mini-ITX, liquid': { ...itx, cooler: 'aio' },
+  'Mini-ITX, liquid 240': { ...itx, cooler: 'aio', radiatorSize: 240 },
+  'Mini-ITX, liquid 360': { ...itx, cooler: 'aio', radiatorSize: 360 },
 })) {
   const done = new Set();
   const refused = partsFor(options).filter((part) => {
@@ -145,8 +147,40 @@ check(
   'an empty build gives the default scene',
   JSON.stringify(optionsFromBuild({})) === JSON.stringify(defaultOptions),
 );
+const from240 = optionsFromBuild({ cooler: 'liquid-freezer-iii-240' });
+const from360 = optionsFromBuild({ cooler: 'liquid-freezer-iii-360' });
+const from420 = optionsFromBuild({ cooler: 'liquid-freezer-iii-420' });
+const fromAir = optionsFromBuild({ cooler: 'nh-d15-g2' });
+check(
+  'radiator size follows the chosen cooler, with 420 mm drawn as 360 mm',
+  from240.cooler === 'aio' &&
+    from240.radiatorSize === 240 &&
+    from360.cooler === 'aio' &&
+    from360.radiatorSize === 360 &&
+    from420.cooler === 'aio' &&
+    from420.radiatorSize === 360 &&
+    fromAir.cooler === 'air' &&
+    fromAir.radiatorSize === 240,
+);
+const step240 = buildSteps({ ...defaultOptions, cooler: 'aio', radiatorSize: 240 }).find(
+  (step) => step.id === 'cooler',
+);
+const step360 = buildSteps({ ...defaultOptions, cooler: 'aio', radiatorSize: 360 }).find(
+  (step) => step.id === 'cooler',
+);
+check(
+  'the liquid cooler step names the radiator size in both languages',
+  Boolean(step240?.where.pl.includes('240 mm')) &&
+    Boolean(step240?.where.en.includes('240 mm')) &&
+    Boolean(step360?.where.pl.includes('360 mm')) &&
+    Boolean(step360?.where.en.includes('360 mm')),
+);
 
-const all = [...buildSteps(), ...buildSteps({ ...itx, cooler: 'aio' })];
+const all = [
+  ...buildSteps(),
+  ...buildSteps({ ...itx, cooler: 'aio', radiatorSize: 240 }),
+  ...buildSteps({ ...defaultOptions, cooler: 'aio', radiatorSize: 360 }),
+];
 check(
   'every step points at a real step of a guide',
   all.every((step) => getGuide(step.guide.slug)?.steps.some((item) => item.id === step.guide.step)),
