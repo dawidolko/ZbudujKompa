@@ -26,6 +26,9 @@ A PC you can put together in 3D.
 - A section about building in 3D on the home page.
 - The configurator shows your build in 3D: each part you choose flies to its
   place.
+- A 360 mm radiator with three fans in the 3D scene, selectable under the scene
+  settings and chosen automatically from a saved or configurator build (a 420 mm
+  cooler is shown as 360 mm).
 
 ### Changed
 

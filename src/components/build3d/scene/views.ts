@@ -41,7 +41,12 @@ export function viewFor(id: ViewId, rig: Rig, explode: number): View {
         : { target: rig.benchPoint(board.cpu[0] + 1, board.cpu[1], 2.4), az: 0.42, el: 0.66, r: 8 };
     case 'cooler':
       return options.cooler === 'aio'
-        ? { target: new Vector3(box.depth / 2 - 1, box.height - 13, 7), az: 0.42, el: 0.1, r: 21 }
+        ? {
+            target: new Vector3(box.depth / 2 - 1, box.height - 13, 7),
+            az: 0.42,
+            el: 0.1,
+            r: options.radiatorSize === 360 ? 25 : 21,
+          }
         : {
             target: rig.benchPoint(board.cpu[0] + 2, board.cpu[1] + 2, 8),
             az: 0.68,

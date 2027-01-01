@@ -12,7 +12,12 @@ export function optionsFromBuild(selection: BuildSelection): BuildOptions {
   const { motherboard, cooler, gpu } = resolveSelection(selection);
   const options = { ...defaultOptions };
   if (motherboard?.category === 'motherboard') options.formFactor = motherboard.formFactor;
-  if (cooler?.category === 'cooler') options.cooler = cooler.kind;
+  if (cooler?.category === 'cooler') {
+    options.cooler = cooler.kind;
+    if (cooler.kind === 'aio' && cooler.radiatorSize !== undefined) {
+      options.radiatorSize = cooler.radiatorSize >= 360 ? 360 : 240;
+    }
+  }
   if (gpu?.category === 'gpu') {
     options.gpuLength = Math.min(34, Math.max(17, gpu.length / 10));
     options.gpuSlots = Math.min(3, Math.max(2, gpu.slots));

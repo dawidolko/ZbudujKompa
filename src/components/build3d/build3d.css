@@ -507,6 +507,9 @@
     .b3d-settings-body {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+    .b3d-settings-body[data-aio] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .b3d-camera {
       border-top: 0;
     }
@@ -542,6 +545,9 @@
     }
   }
   @media (width >= 48rem) {
+    .b3d-settings-body[data-aio] {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
     .b3d-stage {
       margin-inline: 0;
     }

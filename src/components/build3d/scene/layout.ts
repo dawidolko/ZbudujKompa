@@ -5,7 +5,9 @@
    z points away from the board. An ATX board is 24.4 cm wide and 30.5 cm tall in this space, with its slots at
    the 2.032 cm pitch of the standard.
    bench: The cardboard box the board lies on for the first steps.
-   ssd: Centre of the 2.5-inch drive on the tray. */
+   ssd: Centre of the 2.5-inch drive on the tray.
+   depth: A 360 mm liquid cooler is 39.6 cm long, so with one selected the case deepens to 46.4 cm: 3.4 cm
+   for the front fans and 3.4 cm at the rear so the radiator clears the rear exhaust fan even while sliding in. */
 import type { BuildOptions } from '@/lib/build3d/options';
 
 export type Vec3 = [number, number, number];
@@ -69,7 +71,8 @@ export function layoutFor(options: BuildOptions): Layout {
   const shroud = 10.4;
   const gap = small ? 5.4 : 1.2;
   const height = shroud + gap + h + 4.8;
-  const depth = small ? 36 : tall ? 43 : 41;
+  const baseDepth = small ? 36 : tall ? 43 : 41;
+  const depth = options.cooler === 'aio' && options.radiatorSize === 360 ? 46.4 : baseDepth;
 
   return {
     board: {

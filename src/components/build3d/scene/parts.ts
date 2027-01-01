@@ -9,6 +9,7 @@
    buildPsu: Origin at the rear lower corner. The fan faces down and the mains socket the rear.
    screw: A Phillips screw with its head at the origin, pointing towards negative z. */
 import { Group, Shape, SphereGeometry } from 'three';
+import type { RadiatorSize } from '@/lib/build3d/options';
 import { Builder, circleHole, fan, rectHole, rectShape, type Fan } from './kit';
 import { SLOT_PITCH, type Layout, type Vec3 } from './layout';
 import { keyOffset } from './board';
@@ -237,10 +238,17 @@ export function buildPump(m: Materials): { group: Group; screws: Group[] } {
   return { group, screws };
 }
 
-export function buildRadiator(m: Materials): { group: Group; fans: Fan[] } {
+export function radiatorLength(size: RadiatorSize): number {
+  return size === 360 ? 39.6 : 27.6;
+}
+
+export function buildRadiator(
+  m: Materials,
+  size: RadiatorSize = 240,
+): { group: Group; fans: Fan[] } {
   const group = new Group();
   const b = new Builder();
-  const length = 27.6;
+  const length = radiatorLength(size);
   b.slab(m.black, [0, -2.7, 0], [2, 0, 12], { r: 0.15 });
   b.slab(m.black, [length - 2, -2.7, 0], [length, 0, 12], { r: 0.15 });
   b.slab(m.black, [2, -2.7, 0], [length - 2, 0, 0.35]);
@@ -248,11 +256,13 @@ export function buildRadiator(m: Materials): { group: Group; fans: Fan[] } {
   for (let i = 0; i < 9; i++) {
     b.slab(m.graphiteDark, [2, -2.45, 0.75 + i * 1.28], [length - 2, -0.2, 0.95 + i * 1.28]);
   }
-  for (let i = 0; i < 58; i++) {
+  const fins = Math.floor((length - 4.25) / 0.405) + 1;
+  for (let i = 0; i < fins; i++) {
     b.slab(m.graphite, [2.2 + i * 0.405, -2.35, 0.4], [2.25 + i * 0.405, -0.3, 11.6]);
   }
   group.add(b.build('radiator'));
-  const fans = [7.8, 19.8].map((x) => {
+  const centres = size === 360 ? [7.8, 19.8, 31.8] : [7.8, 19.8];
+  const fans = centres.map((x) => {
     const piece = fan(12, 2.5, {
       frame: m.fanFrame,
       blade: m.fanBlade,

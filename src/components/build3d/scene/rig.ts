@@ -50,6 +50,7 @@ import {
   buildRadiator,
   buildRam,
   buildSsd,
+  radiatorLength,
   screw,
   type AirCooler,
   type Gpu,
@@ -108,6 +109,7 @@ export class Rig {
   private readonly aio: {
     pump: ReturnType<typeof buildPump>;
     radiator: Group;
+    length: number;
     home: Vec3;
     pumpHome: Vec3;
     tubes: Mesh[];
@@ -177,8 +179,9 @@ export class Rig {
     } else {
       this.air = null;
       const pump = buildPump(m);
-      const radiator = buildRadiator(m);
-      const radiatorX = Math.min(6.4, box.depth - 3.4 - 27.6);
+      const length = radiatorLength(options.radiatorSize);
+      const radiator = buildRadiator(m, options.radiatorSize);
+      const radiatorX = Math.min(6.4, box.depth - 3.4 - length);
       const tubes = [0, 1].map(() => {
         const mesh = new Mesh(undefined, m.cable);
         mesh.castShadow = true;
@@ -190,6 +193,7 @@ export class Rig {
       this.aio = {
         pump,
         radiator: radiator.group,
+        length,
         home: [radiatorX, box.height - 0.35, 6.6],
         pumpHome: caseSpace(layout, board.cpu, 0.84),
         tubes,
@@ -799,7 +803,7 @@ export class Rig {
     e: number,
     tighten: (screws: Group[], from: number, until: number, drop: number) => void,
   ) {
-    const { pump, radiator, home, pumpHome, tubes } = this.aio!;
+    const { pump, radiator, length, home, pumpHome, tubes } = this.aio!;
     pump.group.visible = visible;
     radiator.visible = visible;
     for (const tube of tubes) tube.visible = visible;
@@ -811,7 +815,7 @@ export class Rig {
     place(
       pump.group,
       [pumpHome[0], pumpHome[1], pumpHome[2] + e * 12],
-      [4, -3, 15],
+      [4, -5, 15],
       [1 - span(t, 0.3, 0.56), 1 - span(t, 0.3, 0.56), above + intoCase * 0.8],
     );
     tighten(pump.screws, 0.66, 0.96, 0.9);
@@ -819,14 +823,15 @@ export class Rig {
       const side = index ? 0.9 : -0.9;
       const p = pump.group.position;
       const r = radiator.position;
-      const endX = r.x + 26.6;
+      const endX = r.x + length - 1;
       const endZ = r.z + (index ? 4.4 : 7.4);
+      const midY = Math.min(p.y + 6.2 + index * 0.4, r.y - 7.1 + index * 0.5);
       const curve = new CatmullRomCurve3(
         [
           new Vector3(p.x + side, p.y + 3.6, p.z + 1.9),
           new Vector3(p.x + side, p.y + 4.8, p.z + 2.6),
-          new Vector3(p.x + side + 5, p.y + 6.2 + index * 0.4, Math.max(p.z, 4) + 5.6),
-          new Vector3(endX - 5, r.y - 8.2 + index * 1.2, endZ + 1.2),
+          new Vector3(p.x + side + 5, midY, Math.max(p.z, 4) + 5.6 + e * 3.5),
+          new Vector3(endX - 5, r.y - 8.2 + index * 1.2 - e * 1.5, endZ + 1.2 + e * 9),
           new Vector3(endX - 0.3, r.y - 6.2, endZ + 0.2),
           new Vector3(endX, r.y - 2.6, endZ),
         ],
@@ -887,7 +892,9 @@ export class Rig {
         return onBoard(x, -y, 1.4);
       }
       case 'radiator':
-        return this.aio ? this.aio.radiator.localToWorld(out.set(13.8, -2.6, 12)) : null;
+        return this.aio
+          ? this.aio.radiator.localToWorld(out.set(this.aio.length / 2, -2.6, 12))
+          : null;
       case 'pump':
         return this.aio ? this.aio.pump.group.localToWorld(out.set(0, 0, 3.1)) : null;
       case 'standoff':
