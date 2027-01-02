@@ -1,7 +1,12 @@
 /* build3d: The rules behind the 3D assembly page, checked without a browser: the order of the steps for every
-   set of options, the judgement of practice mode, the score and its record, and the texts in both languages.
+   set of options, the judgement of practice mode, the score and its record, the texts in both languages, and
+   the CPU socket geometry of AM5, AM4 and Intel LGA.
    Order: Practice mode and the guide have to agree. Walking the steps in order must never be called too early,
    or the page would contradict itself. */
+import { Box3, MeshStandardMaterial, Vector3 } from 'three';
+import { buildBoard } from '../src/components/build3d/scene/board.ts';
+import { layoutFor } from '../src/components/build3d/scene/layout.ts';
+import { buildCpu } from '../src/components/build3d/scene/parts.ts';
 import { build3dTexts } from '../src/i18n/build3d/index.ts';
 import { partInfo } from '../src/lib/build3d/info.ts';
 import { optionsFromBuild } from '../src/lib/build3d/from-build.ts';
@@ -58,6 +63,8 @@ check(
 
 for (const [name, options] of Object.entries({
   'ATX, air': defaultOptions,
+  'ATX, AM4': { ...defaultOptions, socket: 'AM4' },
+  'ATX, LGA': { ...defaultOptions, socket: 'LGA' },
   'ATX, liquid 240': { ...defaultOptions, cooler: 'aio', radiatorSize: 240 },
   'ATX, liquid 360': { ...defaultOptions, cooler: 'aio', radiatorSize: 360 },
   'Micro-ATX, air': { ...defaultOptions, formFactor: 'Micro-ATX' },
@@ -147,6 +154,86 @@ check(
   'an empty build gives the default scene',
   JSON.stringify(optionsFromBuild({})) === JSON.stringify(defaultOptions),
 );
+const fromAm4 = optionsFromBuild({ motherboard: 'b550-a-pro', cpu: 'ryzen-5-5600' });
+const fromAm5 = optionsFromBuild({ motherboard: 'tuf-b650-plus-wifi', cpu: 'ryzen-5-7600' });
+const fromLga1700 = optionsFromBuild({ motherboard: 'prime-b760m-a', cpu: 'core-i5-14600k' });
+const fromLga1851 = optionsFromBuild({ motherboard: 'z890-tomahawk', cpu: 'core-ultra-5-245k' });
+const fromCpuAm4 = optionsFromBuild({ cpu: 'ryzen-5-5600' });
+const fromCpuLga = optionsFromBuild({ cpu: 'core-i5-14600k' });
+const fromCpuAm5 = optionsFromBuild({ cpu: 'ryzen-5-7600' });
+const fromBoardWins = optionsFromBuild({ motherboard: 'b550-a-pro', cpu: 'core-i5-14600k' });
+check(
+  'socket follows the board for AM4, AM5, LGA1700 and LGA1851 builds',
+  fromAm4.socket === 'AM4' &&
+    fromAm5.socket === 'AM5' &&
+    fromLga1700.socket === 'LGA' &&
+    fromLga1851.socket === 'LGA' &&
+    fromBoardWins.socket === 'AM4',
+  [fromAm4.socket, fromAm5.socket, fromLga1700.socket, fromLga1851.socket].join(' '),
+);
+check(
+  'socket falls back to the CPU when there is no board',
+  fromCpuAm4.socket === 'AM4' && fromCpuLga.socket === 'LGA' && fromCpuAm5.socket === 'AM5',
+  [fromCpuAm4.socket, fromCpuLga.socket, fromCpuAm5.socket].join(' '),
+);
+const cpuStepAm4 = buildSteps({ ...defaultOptions, socket: 'AM4' }).find(
+  (step) => step.id === 'cpu',
+);
+const cpuStepLga = buildSteps({ ...defaultOptions, socket: 'LGA' }).find(
+  (step) => step.id === 'cpu',
+);
+const cpuStepAm5 = buildSteps({ ...defaultOptions, socket: 'AM5' }).find(
+  (step) => step.id === 'cpu',
+);
+const am4Text = (lang) =>
+  [cpuStepAm4.where[lang], cpuStepAm4.how[lang], cpuStepAm4.done[lang], cpuStepAm4.mistake[lang]]
+    .join(' ')
+    .toLowerCase();
+check(
+  'the AM4 CPU step has no load frame and describes the pins on the CPU',
+  !am4Text('pl').includes('ramk') &&
+    !am4Text('en').includes('frame') &&
+    am4Text('pl').includes('piny') &&
+    am4Text('en').includes('pins') &&
+    cpuStepLga.how.en.includes('frame') &&
+    cpuStepAm5.how.en.includes('frame'),
+);
+
+const matCache = new Map();
+const materialHandler = {
+  get(_, prop) {
+    if (!matCache.has(prop)) matCache.set(prop, new MeshStandardMaterial());
+    return matCache.get(prop);
+  },
+};
+const fakeMaterials = new Proxy({}, materialHandler);
+const boardAm5 = buildBoard(layoutFor({ ...defaultOptions, socket: 'AM5' }), fakeMaterials);
+const boardLga = buildBoard(layoutFor({ ...defaultOptions, socket: 'LGA' }), fakeMaterials);
+const boardAm4 = buildBoard(layoutFor({ ...defaultOptions, socket: 'AM4' }), fakeMaterials);
+check(
+  'AM4 has no steel load frame in the scene while AM5 and LGA do',
+  boardAm4.frame === null &&
+    boardAm4.lever !== null &&
+    boardAm5.frame !== null &&
+    boardLga.frame !== null,
+);
+const measure = (socket) => {
+  const box = new Box3().setFromObject(buildCpu(fakeMaterials, socket));
+  const size = box.getSize(new Vector3());
+  return { box, size };
+};
+const cpuAm5Box = measure('AM5');
+const cpuLgaBox = measure('LGA');
+const cpuAm4Box = measure('AM4');
+check(
+  'all three CPUs share the same lid height, LGA is rectangular and AM4 has underside pins',
+  Math.abs(cpuAm5Box.box.max.z - 0.402) < 0.01 &&
+    Math.abs(cpuLgaBox.box.max.z - 0.402) < 0.01 &&
+    Math.abs(cpuAm4Box.box.max.z - 0.402) < 0.01 &&
+    cpuLgaBox.size.y > cpuLgaBox.size.x + 0.5 &&
+    cpuAm4Box.box.min.z < -0.1 &&
+    cpuAm5Box.box.min.z > -0.02,
+);
 const from240 = optionsFromBuild({ cooler: 'liquid-freezer-iii-240' });
 const from360 = optionsFromBuild({ cooler: 'liquid-freezer-iii-360' });
 const from420 = optionsFromBuild({ cooler: 'liquid-freezer-iii-420' });
@@ -178,6 +265,8 @@ check(
 
 const all = [
   ...buildSteps(),
+  ...buildSteps({ ...defaultOptions, socket: 'AM4' }),
+  ...buildSteps({ ...defaultOptions, socket: 'LGA' }),
   ...buildSteps({ ...itx, cooler: 'aio', radiatorSize: 240 }),
   ...buildSteps({ ...defaultOptions, cooler: 'aio', radiatorSize: 360 }),
 ];

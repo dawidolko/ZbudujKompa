@@ -43,8 +43,10 @@ import {
   formFactors,
   parseQuery,
   radiatorSizes,
+  socketKinds,
   type BuildOptions,
   type RadiatorSize,
+  type SocketKind,
 } from '@/lib/build3d/options';
 import {
   PRACTICE_STORAGE_KEY,
@@ -807,7 +809,7 @@ function Settings({
       <summary className="focus-ring">
         {texts.settings.title}
         <span className="spec-label">
-          {options.formFactor},{' '}
+          {options.formFactor}, {texts.settings.socketShort[options.socket]},{' '}
           {options.cooler === 'air'
             ? texts.settings.air
             : `${texts.settings.aio}, ${options.radiatorSize} mm`}
@@ -822,6 +824,12 @@ function Settings({
           onChange={(value) =>
             onChange({ ...options, formFactor: value as BuildOptions['formFactor'] })
           }
+        />
+        <Choice
+          label={texts.settings.socket}
+          value={options.socket}
+          options={socketKinds.map((value) => ({ value, label: texts.settings.sockets[value] }))}
+          onChange={(value) => onChange({ ...options, socket: value as SocketKind })}
         />
         <Choice
           label={texts.settings.cooling}

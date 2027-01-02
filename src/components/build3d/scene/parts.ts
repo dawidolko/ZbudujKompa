@@ -9,10 +9,10 @@
    buildPsu: Origin at the rear lower corner. The fan faces down and the mains socket the rear.
    screw: A Phillips screw with its head at the origin, pointing towards negative z. */
 import { Group, Shape, SphereGeometry } from 'three';
-import type { RadiatorSize } from '@/lib/build3d/options';
-import { Builder, circleHole, fan, rectHole, rectShape, type Fan } from './kit';
-import { SLOT_PITCH, type Layout, type Vec3 } from './layout';
-import { keyOffset } from './board';
+import type { RadiatorSize, SocketKind } from '@/lib/build3d/options';
+import { Builder, circleHole, fan, rectHole, rectShape, type Fan } from './kit.ts';
+import { SLOT_PITCH, type Layout, type Vec3 } from './layout.ts';
+import { keyOffset } from './board.ts';
 import type { Materials } from './materials';
 
 export function screw(m: Materials, radius = 0.3, length = 0.6, material = m.steel): Group {
@@ -31,8 +31,64 @@ export function standoff(m: Materials): Group {
   return b.build('standoff');
 }
 
-export function buildCpu(m: Materials): Group {
+export function buildCpu(m: Materials, socket: SocketKind = 'AM5'): Group {
   const b = new Builder();
+  if (socket === 'LGA') {
+    const w = 1.875;
+    const h = 2.25;
+    const ny0 = 1.35;
+    const ny1 = 1.68;
+    const nd = 0.16;
+    const pcb = new Shape();
+    pcb.moveTo(-w, -h);
+    pcb.lineTo(w, -h);
+    pcb.lineTo(w, ny0);
+    pcb.lineTo(w - nd, ny0);
+    pcb.lineTo(w - nd, ny1);
+    pcb.lineTo(w, ny1);
+    pcb.lineTo(w, h);
+    pcb.lineTo(-w, h);
+    pcb.lineTo(-w, ny1);
+    pcb.lineTo(-w + nd, ny1);
+    pcb.lineTo(-w + nd, ny0);
+    pcb.lineTo(-w, ny0);
+    pcb.closePath();
+    b.shape(m.cpuGreen, pcb, 0.13, [0, 0, 0.005]);
+    b.box(m.lid, [0, 0, 0.175], [3.56, 2.4, 0.08], { r: 0.03 });
+    b.box(m.lid, [0, 0, 0.27], [3.12, 4.04, 0.26], { r: 0.06 });
+    b.decal(m.cpuLabel, [0, 0, 0.402], [2.4, 2.4]);
+    const corner = new Shape();
+    corner.moveTo(-1.85, -2.23);
+    corner.lineTo(-1.37, -2.23);
+    corner.lineTo(-1.85, -1.75);
+    corner.closePath();
+    b.shape(m.gold, corner, 0.02, [0, 0, 0.135]);
+    const under = new Builder();
+    under.decal(m.contacts, [0, 0, -0.001], [3.45, 4.2], [Math.PI, 0, 0]);
+    const group = b.build('cpu');
+    group.add(under.build());
+    return group;
+  }
+  if (socket === 'AM4') {
+    b.box(m.cpuGreen, [0, 0, 0.07], [4, 4, 0.13]);
+    b.box(m.lid, [0, 0, 0.18], [3.52, 3.52, 0.09], { r: 0.04 });
+    b.box(m.lid, [0, 0, 0.3], [3.36, 3.36, 0.2], { r: 0.06 });
+    b.decal(m.cpuLabel, [0.1, 0.1, 0.402], [2.6, 2.6]);
+    const corner = new Shape();
+    corner.moveTo(-1.98, -1.98);
+    corner.lineTo(-1.58, -1.98);
+    corner.lineTo(-1.98, -1.58);
+    corner.closePath();
+    b.shape(m.gold, corner, 0.02, [0, 0, 0.135]);
+    for (let ix = 0; ix < 16; ix++) {
+      for (let iy = 0; iy < 16; iy++) {
+        if (ix >= 6 && ix <= 9 && iy >= 6 && iy <= 9) continue;
+        if (ix === 0 && iy === 0) continue;
+        b.box(m.gold, [-1.8 + ix * 0.24, -1.8 + iy * 0.24, -0.085], [0.06, 0.06, 0.18]);
+      }
+    }
+    return b.build('cpu');
+  }
   b.box(m.cpuGreen, [0, 0, 0.07], [4, 4, 0.13]);
   b.box(m.lid, [0, 0, 0.2], [3.62, 3.62, 0.12], { r: 0.05 });
   b.box(m.lid, [0, 0, 0.3], [3.3, 3.3, 0.2], { r: 0.06 });

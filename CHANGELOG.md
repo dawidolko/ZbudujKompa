@@ -29,6 +29,9 @@ A PC you can put together in 3D.
 - A 360 mm radiator with three fans in the 3D scene, selectable under the scene
   settings and chosen automatically from a saved or configurator build (a 420 mm
   cooler is shown as 360 mm).
+- Intel LGA (1700/1851) and AMD AM4 pin-grid sockets in the 3D scene, selectable
+  under the scene settings and chosen automatically from a saved or configurator
+  build, with matching CPU shapes, movement and step texts.
 
 ### Changed
 

@@ -51,7 +51,7 @@ for (const shot of shots) {
     if (path.startsWith('/node_modules/') || path.endsWith('.woff2')) {
       return route.fulfill({ path: join(root, path) });
     }
-    const source = await readFile(join(root, `${path}.ts`), 'utf8');
+    const source = await readFile(join(root, path.endsWith('.ts') ? path : `${path}.ts`), 'utf8');
     const { outputText } = ts.transpileModule(source, {
       compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
     });
@@ -66,7 +66,14 @@ for (const shot of shots) {
     const stage = new Stage(
       canvas,
       overlay,
-      { formFactor: 'ATX', cooler: 'air', radiatorSize: 240, gpuLength: 30, gpuSlots: 2.5 },
+      {
+        formFactor: 'ATX',
+        socket: 'AM5',
+        cooler: 'air',
+        radiatorSize: 240,
+        gpuLength: 30,
+        gpuSlots: 2.5,
+      },
       { onProgress: nothing, onEnd: nothing, onPick: nothing, onPlace: nothing, onLost: nothing },
       () => true,
     );

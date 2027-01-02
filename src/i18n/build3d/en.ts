@@ -99,12 +99,24 @@ export const build3dEn: typeof build3dPl = {
   settings: {
     title: 'Scene settings',
     board: 'Board size',
+    socket: 'Socket',
+    sockets: {
+      AM5: 'AM5 (AMD)',
+      AM4: 'AM4 (AMD, pins)',
+      LGA: 'LGA1700 / 1851 (Intel)',
+    },
+    socketShort: {
+      AM5: 'AM5',
+      AM4: 'AM4',
+      LGA: 'Intel LGA',
+    },
     cooling: 'Cooling',
     radiator: 'Radiator',
     air: 'Air, tower cooler',
     aio: 'AiO liquid',
     load: 'Load my build',
-    loaded: 'Loaded the board size, the cooling and the card length from the configurator.',
+    loaded:
+      'Loaded the board size, the socket, the cooling and the card length from the configurator.',
     nothing: 'There is no saved build on this device.',
     configurator: 'Open the configurator',
     note: 'The scene shows a typical tower case. The power supply shroud is cut away so that you can see inside. Your parts may look different, but the places and the order are the same.',

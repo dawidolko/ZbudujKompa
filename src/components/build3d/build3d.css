@@ -91,6 +91,7 @@
     }
   }
   .b3d-settings summary svg {
+    flex: none;
     margin-left: auto;
     transition: rotate 160ms ease-out;
   }
@@ -99,6 +100,7 @@
   }
   .b3d-settings-body {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.875rem;
     margin-top: 0.5rem;
     padding: 1rem;
@@ -505,9 +507,6 @@
       width: 100%;
     }
     .b3d-settings-body {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    .b3d-settings-body[data-aio] {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .b3d-camera {
@@ -545,14 +544,17 @@
     }
   }
   @media (width >= 48rem) {
-    .b3d-settings-body[data-aio] {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
     .b3d-stage {
       margin-inline: 0;
     }
   }
   @media (width >= 64rem) {
+    .b3d-settings-body {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .b3d-settings-body[data-aio] {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
     .b3d {
       grid-template-columns: minmax(0, 1fr) minmax(20rem, 25rem);
       gap: 1.25rem 2.25rem;

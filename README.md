@@ -226,7 +226,7 @@ The [3D assembly page](https://zbudujkompa.dawidolko.pl/pl/skladanie-3d/) shows 
 
 Every shape is code: there are no downloaded models and no requests to other servers. The scene draws only when something changes. The steps are ordinary HTML, so the page works with a keyboard, a screen reader, reduced motion and without WebGL, where the site's own diagrams stand in for the scene.
 
-A link can open a step (`?krok=gpu`), and the configurator hands its build over (`?zestaw=moj`): the board size, the kind of cooling (air, 240 mm or 360 mm liquid) and the length of the graphics card. The rules live in [`src/lib/build3d`](src/lib/build3d) and are tested without a browser. How the scene is put together is in [`.docs/architecture.md`](.docs/architecture.md).
+A link can open a step (`?krok=gpu`), and the configurator hands its build over (`?zestaw=moj`): the board size, the CPU socket (AM5, AM4 or Intel LGA), the kind of cooling (air, 240 mm or 360 mm liquid) and the length of the graphics card. The rules live in [`src/lib/build3d`](src/lib/build3d) and are tested without a browser. How the scene is put together is in [`.docs/architecture.md`](.docs/architecture.md).
 
 ## The Chat Assistant
 

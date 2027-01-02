@@ -6,12 +6,23 @@
 import { readSavedBuild } from '../parts/saved-build.ts';
 import { resolveSelection } from '../parts/selection.ts';
 import type { BuildSelection } from '../parts/types.ts';
-import { defaultOptions, type BuildOptions } from './options.ts';
+import { defaultOptions, type BuildOptions, type SocketKind } from './options.ts';
+
+function socketKind(socket: string): SocketKind {
+  if (socket === 'am4') return 'AM4';
+  if (socket.startsWith('lga')) return 'LGA';
+  return 'AM5';
+}
 
 export function optionsFromBuild(selection: BuildSelection): BuildOptions {
-  const { motherboard, cooler, gpu } = resolveSelection(selection);
+  const { cpu, motherboard, cooler, gpu } = resolveSelection(selection);
   const options = { ...defaultOptions };
-  if (motherboard?.category === 'motherboard') options.formFactor = motherboard.formFactor;
+  if (motherboard?.category === 'motherboard') {
+    options.formFactor = motherboard.formFactor;
+    options.socket = socketKind(motherboard.socket);
+  } else if (cpu?.category === 'cpu') {
+    options.socket = socketKind(cpu.socket);
+  }
   if (cooler?.category === 'cooler') {
     options.cooler = cooler.kind;
     if (cooler.kind === 'aio' && cooler.radiatorSize !== undefined) {

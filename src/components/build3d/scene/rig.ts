@@ -147,7 +147,7 @@ export class Rig {
     this.root.add(this.boardGroup);
     this.tag(this.board.group, 'motherboard');
 
-    this.cpu = buildCpu(m);
+    this.cpu = buildCpu(m, options.socket);
     this.boardGroup.add(this.cpu);
     this.tag(this.cpu, 'cpu');
 
@@ -501,9 +501,16 @@ export class Rig {
       centre: [9.3, -y, 0.6] as Vec3,
       size: [10.2, 1, 1.2] as Vec3,
     });
+    const socketSize: Vec3 =
+      layout.socket === 'LGA'
+        ? [5.5, 6.6, 0.8]
+        : layout.socket === 'AM4'
+          ? [5.2, 5.4, 0.7]
+          : [5.8, 6, 0.8];
+    const lidSize: Vec3 = layout.socket === 'LGA' ? [4.1, 4.8, 1] : [4.4, 4.4, 1];
     const onBoard: Partial<Record<PlaceId, { centre: Vec3; size: Vec3 }[]>> = {
-      socket: [{ centre: [cx, -down, 0.4], size: [5.8, 6, 0.8] }],
-      'cpu-lid': [{ centre: [cx, -down, 1], size: [4.4, 4.4, 1] }],
+      socket: [{ centre: [cx, -down, 0.4], size: socketSize }],
+      'cpu-lid': [{ centre: [cx, -down, 1], size: lidSize }],
       'dimm-pair': board.dimmX.length === 2 ? [slot(0), slot(1)] : [slot(1), slot(3)],
       'm2-top': [{ centre: [board.m2[0] + 4.5, -board.m2[1], 0.35], size: [9.5, 2.6, 0.8] }],
       'pcie-top': [slotBox(board.pcieY)],
@@ -581,10 +588,15 @@ export class Rig {
     const cpuAside = 1 - span(cpu, 0.22, 0.5);
     place(this.cpu, [cx, cy, 0.34 + e * 7], [1.5, -5.5, 7.5], [cpuAside, cpuAside, cpuHigh]);
     this.cpu.rotation.set(cpuAside * 0.55, 0, cpuAside * -0.25);
-    const plateOpen = cpu < 0.5 ? span(cpu, 0.06, 0.24) : 1 - span(cpu, 0.72, 0.88);
-    const leverOpen = cpu < 0.5 ? span(cpu, 0, 0.16) : 1 - span(cpu, 0.84, 1);
-    this.board.frame.rotation.x = -1.95 * Math.max(plateOpen, e);
-    this.board.lever.rotation.x = -2.1 * Math.max(leverOpen, e);
+    if (this.board.frame) {
+      const plateOpen = cpu < 0.5 ? span(cpu, 0.06, 0.24) : 1 - span(cpu, 0.72, 0.88);
+      const leverOpen = cpu < 0.5 ? span(cpu, 0, 0.16) : 1 - span(cpu, 0.84, 1);
+      this.board.frame.rotation.x = -1.95 * Math.max(plateOpen, e);
+      this.board.lever.rotation.x = -2.1 * Math.max(leverOpen, e);
+    } else {
+      const leverOpen = cpu < 0.5 ? span(cpu, 0, 0.2) : 1 - span(cpu, 0.76, 0.96);
+      this.board.lever.rotation.x = -1.55 * Math.max(leverOpen, e);
+    }
 
     const ram = at('ram');
     this.sticks.forEach((stick, index) => {
@@ -872,9 +884,15 @@ export class Rig {
     }
     switch (name) {
       case 'cpu-triangle':
-        return this.cpu.localToWorld(out.set(-1.8, -1.8, 0.3));
+        return this.cpu.localToWorld(
+          layout.socket === 'LGA'
+            ? out.set(-1.68, -2.05, 0.16)
+            : layout.socket === 'AM4'
+              ? out.set(-1.8, -1.8, 0.16)
+              : out.set(-1.8, -1.8, 0.3),
+        );
       case 'cpu-lever':
-        return this.board.lever.localToWorld(out.set(0.6, -5.7, 0.1));
+        return this.board.lever.localToWorld(out.set(...this.board.leverTip));
       case 'ram-notch':
         return this.sticks[1]!.localToWorld(
           out.set(0.1, keyOffset(board.dimmY) + (board.dimmY[0] + board.dimmY[1]) / 2, 0.2),
